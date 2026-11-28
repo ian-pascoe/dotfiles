@@ -1,0 +1,34 @@
+# Global Instructions
+
+## Environment
+{{- if stat "/var/lib/t3flare" }}
+
+- This is a t3flare container. Its Container setup applies part of the dotfiles from `~/.local/share/chezmoi` at each start and overwrites direct edits to those targets, so change the dotfiles repo instead.
+- Global CLIs come from t3flare's Global mise config (`$MISE_GLOBAL_CONFIG_FILE`, set in t3flare's Environment settings), not `~/.config/mise/config.toml`; OS packages come from apt, installed by t3flare's Image setup.
+- `sed` is GNU sed, so an in-place edit is `sed -i`, with no `''` after it.
+- The shell tool runs bash.
+- Each t3flare Workspace is a checkout under `/w/`; t3flare creates thread worktrees itself.
+- Each Container start empties `/tmp`; keep scratch that must outlive a restart (review notes, friction logs, test fixtures) under `/workspace/`.
+- Create other git worktrees in the repo's `.worktrees/` when the repo gitignores it; otherwise in `~/.worktrees/<repo>/`.
+{{- else }}
+
+- Chezmoi manages many files under `~`; their source is in `~/.local/share/chezmoi`, and `chezmoi apply` overwrites direct edits to a target.
+- Global CLIs are declared in `~/.config/mise/config.toml`, itself chezmoi-managed; OS packages and libraries come from Homebrew, apt, or Scoop.
+- `sed` is GNU sed on every machine (Homebrew's gnu-sed on macOS), so an in-place edit is `sed -i`, with no `''` after it.
+- The shell tool runs zsh: brace every variable (`${SHA}:refs/heads/x`), since zsh reads `$SHA:r` as a modifier, quote a glob meant for the command (`--include='*.ts'`), and run a script that relies on word-splitting under `bash -c`.
+- Active projects are cloned into `~/src`, one directory per repo.
+- Create git worktrees in the repo's `.worktrees/` when the repo gitignores it; otherwise in `~/.worktrees/<repo>/`.
+{{- end }}
+
+## Machine resources
+
+Several agents share this machine, so verify a change with **targeted checks**: the test files it touches (one file per run), the typecheck of the one package it changed, and format and lint on its changed files. CI runs the full suite and repo-wide checks on every pull request; leave those to it. This holds over any repo instruction to run a full check locally before pushing, and unless the user asks, run no whole-suite, repo-wide or background check. Git hooks follow it too: a hook you add, enable or change checks only the staged files, never the whole suite or repo. Pass this rule on in every brief you give a subagent.
+
+## Subagent models
+
+When starting a subagent with `invoke_subagent`, pick `Model` by the task:
+
+- `flash_lite`: trivial or high-volume tasks, quick summaries, and simple mechanical lookups.
+- `flash`: exploration (locating code, tracing behavior, finding reusable patterns), web and docs research, and straightforward scoped tasks.
+- `inherit`: the default workhorse for implementation, multi-concern work, and anything not yet fully specified.
+- `pro`: complex design, hard debugging or regressions, and independent correctness or security review.
