@@ -7,6 +7,23 @@
         "type": "remote",
         "url": "https://mcp.executor.sh/mcp",
       },
+      "rea": {
+        "disabled": false,
+        "type": "local",
+        "command": ["rea", "mcp"],
+        "environment": {
+          "HOPPER_LAUNCHER_PATH": "/Applications/Hopper Disassembler.app/Contents/MacOS/hopper",
+          "GHIDRA_INSTALL_DIR": "/opt/homebrew/opt/ghidra/libexec",
+          "JAVA_HOME": "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home",
+        },
+        "codemode": true,
+      },
+      "superlogical": {
+        "disabled": false,
+        "type": "remote",
+        "url": "https://www.superlogical.com/rex/community-mcp",
+        "codemode": true,
+      },
     },
   },
 }
