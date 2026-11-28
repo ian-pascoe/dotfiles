@@ -2,6 +2,7 @@ README.md
 LICENSE
 AGENTS.md
 CLAUDE.md
+GLOBAL_AGENTS.md
 tern/**
 t3/**
 hex/**
