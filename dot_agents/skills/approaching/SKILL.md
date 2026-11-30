@@ -3,14 +3,25 @@ name: approaching
 description: Take a change to a reviewed PR with passing checks, stopping short of the merge for a person's sign-off. Use when the user wants a change built and its PR opened, but not merged.
 ---
 
-Bring the **change** the user approved onto **approach**: built, its PR open, its current diff passed review, its current head passed its checks, and nothing left between it and the merge but a person's **sign-off**. Run `landing` as written through **Start**, **Build**, **Review**, **Open the PR**, and **Pass checks**, keeping its friction log, cycles, and escalations; this skill replaces its **Merge** with a stop at sign-off.
+Bring the **change** the user approved **on approach**: built, PR open, current diff passed review, current head passed checks, waiting only for a person's **sign-off**.
+
+Run `landing` as written through **Start**, **Build**, **Review**, **Open the PR**, and **Pass checks** — keeping its friction log, cycles, and escalations. Replace its **Merge** phase with **Stop at sign-off** below.
 
 ## Stop at sign-off
 
-Once the PR has passed **Pass checks**, re-read it and confirm the gates landing's **Merge** confirms just before merging, all but the approvals: missing approvals, and the block the host's readiness check shows for them, are the sign-off this skill stops for, so they don't hold the change. Anything else blocking, such as a conflict, holds it: escalate.
+**Hard stop — do not merge.**
 
-Leave the PR open with auto-merge off, and its tickets open for the merge to close. Done when every gate but approvals holds, or the change is held with its escalations.
+1. Once **Pass checks** finishes, re-read the PR and confirm every pre-merge gate in `landing`'s **Merge** **except** approvals:
+   - Missing approvals (and the readiness block for them) are the sign-off this skill stops for — they do not hold the change.
+   - Any other blocker (such as a conflict or failing check) holds the change: escalate.
+2. Leave the PR open with auto-merge off, and leave its tickets open for the eventual merge to close.
+
+Done when every gate except approvals holds, or the change is held with its escalations.
 
 ## Retro and ledger
 
-Run `closing-the-loop` as landing's **Retro** does, then present landing's ledger with the change on approach in place of landed: its PR link and the head that passed review and checks. Name every provisional answer the PR rests on, since the sign-off settles them. Tell the user how to land it once they sign off: merge it on the host, or run `landing` on the branch, which resumes at **Pass checks** and merges once its gates hold. A reviewer's threads in the meantime go to `addressing-pr-review`.
+1. Run `closing-the-loop` as `landing`'s **Retro** does.
+2. Present all of `landing`'s ledger with **on approach** in place of landed, additionally including:
+   - the PR link and exact head SHA that passed review and checks;
+   - every provisional answer the PR rests on (the user's sign-off settles them);
+   - how to land after sign-off: merge on the host, or run `landing` on the branch, which resumes at **Pass checks** and merges once gates hold. Note that reviewer threads raised in the meantime go to `addressing-pr-review`.

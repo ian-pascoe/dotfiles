@@ -3,28 +3,41 @@ name: subagent-grilling
 description: Grill a strong-model subagent down a plan's whole design tree in the user's place, escalating only what needs the user. Use when the user wants a stronger model to answer a plan's design questions.
 ---
 
-Run the `grilling` skill with a subagent, the **interviewee**, in the user's seat: you ask, it answers. A strong model makes the calls, you keep the interview relentless, and the user hears only what the `escalating-to-user` skill escalates. Both skills hold except where this skill overrides them.
+Run the `grilling` skill with a subagent — the **interviewee** — in the user's seat: you ask, it answers. A strong model makes the calls, you keep the interview relentless, and the user hears only what `escalating-to-user` escalates. Both skills hold except where this skill overrides them.
 
-## Confirm the interviewee's model
+## 1. Confirm the interviewee's model
 
-Before spawning, confirm the interviewee's model with the user, unless they already named one or the harness offers no choice. List the available models or configured roles, recommend the strongest at design reasoning with high effort, and word the question so "yes" accepts. Spawn nothing until they answer.
+If the user already named a model or the harness offers no choice, skip this step and proceed.
 
-## Brief the interviewee
+Otherwise:
 
-Spawn a persistent subagent you can send round after round. It shares none of your context, so the brief carries:
+1. List the available models or configured roles.
+2. Recommend the strongest at design reasoning with high effort, worded so "yes" accepts.
+3. **Stop and wait for the user's reply before spawning anything.**
 
-- The goal and the plan as it stands, with the decisions and constraints the user has already settled.
-- Paths to the files, docs, and code it bears on.
-- Its role: answering a design interview on the user's behalf under the `escalating-to-user` skill. Answer every question in a round, numbered to match, with a decision, a one-line why, and the strongest alternative rejected. Flag an answer that passes the escalation tests as **ESCALATE**, keeping its recommendation. Flag an answer whose load-bearing decision rests on a public fact as **RESEARCH**, naming the fact it assumed and leaving the lookup to the asker.
+## 2. Brief the interviewee
 
-## Run the rounds
+Spawn a persistent subagent you can message across rounds. It shares none of your context, so its initial brief must include:
 
-Send each round to the interviewee in place of the user. Challenge an answer that is thin or clashes with what the user has said; the challenge joins the next round.
+- **Context**: the goal, the plan as it stands, and every decision or constraint the user has already settled.
+- **Paths**: the files, docs, and code the plan bears on.
+- **Role & response contract**: answer a design interview on the user's behalf under `escalating-to-user`:
+  - Answer every question in the round, numbered to match.
+  - Give a concrete decision, a one-line why, and the strongest rejected alternative for each.
+  - Flag any answer that passes the escalation tests as **ESCALATE**, keeping its recommendation.
+  - Flag any load-bearing answer resting on a public fact as **RESEARCH**, naming the assumed fact and leaving the lookup to you.
 
-Settle each **RESEARCH** flag, and any public fact you spot a load-bearing decision resting on, with the `research` skill, and put its findings to the interviewee in the next round; the findings file is the decision's artifact.
+## 3. Run the rounds
 
-The escalation call is yours, since you hold the user's context: run each answer through `escalating-to-user`'s tests, whether flagged or not. An escalated answer becomes your provisional recommendation; tell the interviewee it is provisional.
+Send each frontier round to the interviewee in place of the user. On every reply:
 
-## Present the ledger
+1. **Challenge thin answers.** If an answer is vague, ducks a trade-off, or clashes with what the user settled, push back in the next round.
+2. **Settle research.** Run the `research` skill for every **RESEARCH** flag — and any unflagged public fact you spot under a load-bearing decision — feed the findings into the next round, and attach the findings file as the decision's artifact.
+3. **Own the escalation call.** Run every answer through `escalating-to-user`'s tests yourself, whether flagged or not, since you hold the user's context. Treat an escalated answer as your provisional recommendation and tell the interviewee it is provisional.
+4. **Expand and repeat.** Add child decisions unblocked by the round, recompute the frontier, and send the next round.
 
-When the frontier is empty, every node is decided or escalated. Present the ledger with the design tree as its decisions. Send the user's answers and overrides to the interviewee as settled, and reopen the subtrees they change in new rounds.
+Done when the frontier is empty, no thin answers remain unchallenged, and every **RESEARCH** flag is settled.
+
+## 4. Present the ledger
+
+Present the ledger with the design tree as its decisions. When the user replies with answers and overrides, send them to the interviewee as settled and reopen the subtrees they change in new rounds.

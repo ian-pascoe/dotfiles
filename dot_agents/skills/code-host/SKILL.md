@@ -3,11 +3,26 @@ name: code-host
 description: Find a repo's code host and the commands for its PRs, reviews, checks, and merges. Use when acting on a PR, or when another skill names it.
 ---
 
-Find the repo's **code host** and load its **code host reference** from `references/`: that host's commands, under the same headings in every reference. A skill that runs this one points at a heading in parentheses, like (**Checks**), and takes the command from there.
+Find the repo's **code host** and load its **code host reference** from `references/`: that host's commands, under the same headings in every reference. A skill that runs this one points at a heading in parentheses, like (**Checks**), and takes the command from there. If your harness provides native PR or check-watching tools for the detected host, prefer them where they preserve the reference's semantics and safety guards (such as pinning merges to a head commit and leaving merge rules intact); use the reference for anything else.
 
-## Find the code host
+## 1. Pick the push remote
 
-The code host is the service holding the remote the branch pushes to: its push remote, else the one the **code host config** (`docs/agents/code-host.md`) names, else `origin`. Take the host you were told, by the user or a brief, else the config's host and reference when it names that remote, else the one the tracker doc (`docs/agents/issue-tracker.md`) names, else the remote's hostname from this table:
+Resolve the remote in order:
+
+1. The branch's configured push remote.
+2. The remote named in the **code host config** (`docs/agents/code-host.md`).
+3. `origin`.
+
+If `docs/agents/code-host.md` names a remote this repo doesn't have, stop and report it as **stale** rather than detecting past it.
+
+## 2. Identify the code host
+
+Resolve the host in order:
+
+1. A host explicitly told to you by the user or a brief.
+2. The host and reference in `docs/agents/code-host.md` (when it names this remote).
+3. The host named in `docs/agents/issue-tracker.md`.
+4. The remote's hostname from this table:
 
 | Hostname                                                   | Reference         |
 | ---------------------------------------------------------- | ----------------- |
@@ -19,12 +34,16 @@ The code host is the service holding the remote the branch pushes to: its push r
 | `gitea.com`                                                | `gitea.md`        |
 | `git.cafe`                                                 | `gitcafe.md`      |
 
-For any other hostname, probe in order: `https://<host>/api/forgejo/v1/version` answers, Forgejo; `https://<host>/api/v1/version` answers, Gitea; otherwise the host whose CLI (`gh`, `glab`, `cafe`) recognises the repo. When none does, or more than one, the host is **ambiguous**.
+5. For any other hostname, probe in order:
+   - `https://<host>/api/forgejo/v1/version` answers → Forgejo (`forgejo.md`).
+   - `https://<host>/api/v1/version` answers → Gitea (`gitea.md`).
+   - Otherwise, the host whose CLI (`gh`, `glab`, `cafe`) recognises the repo.
+   - If none recognises it, or more than one does, report the host as **ambiguous**.
 
-Take the code host config's merge method too, if it names one, when it names that remote, for the skill that ran this one. A code host config naming a remote this repo doesn't have is **stale**: report it rather than detecting past it.
+Take the merge method from `docs/agents/code-host.md` too, if listed and it names this remote, for the calling skill.
 
-## Check access
+## 3. Check access
 
-Check that the host's tool or token works and that you can push to that remote, or learn it from the first push where the host can't tell (**Detect & auth**).
+Verify that the host's tool or token works and that you can push to the remote — or learn push access on the first push where the host can't check ahead of time (**Detect & auth**).
 
-Done when you hold one reference whose tool works and can push, plus the code host config's merge method if you took it; or can name what's missing: no remote, a stale code host config, an ambiguous host, a host or edition no reference covers, missing auth, or no push access.
+Done when you hold one reference whose tool works and can push (plus the config's merge method, if taken); or can name exactly what is missing: no remote, a stale code host config, an ambiguous host, an uncovered host or edition, missing auth, or no push access.

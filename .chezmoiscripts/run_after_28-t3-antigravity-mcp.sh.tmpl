@@ -1,0 +1,35 @@
+{{ if ne .chezmoi.os "windows" -}}
+#!/bin/sh
+# Share standalone `agy` CLI MCP config and OAuth tokens with every T3 Code
+# isolated Antigravity profile (~/.t3/userdata/providers/antigravity/*):
+# - config/mcp_config.json: symlinked to ~/.gemini/config/mcp_config.json
+#   (replacing any stale file or link) because T3 intentionally omits it.
+# - antigravity-acp/mcp_oauth_tokens.json: symlinked to
+#   ~/.gemini/antigravity-cli/mcp_oauth_tokens.json when both the token file
+#   and T3's antigravity-acp directory exist, leaving an existing entry alone.
+set -eu
+providers_dir="$HOME/.t3/userdata/providers/antigravity"
+config_src="$HOME/.gemini/config/mcp_config.json"
+auth_src="$HOME/.gemini/antigravity-cli/mcp_oauth_tokens.json"
+
+[ -d "$providers_dir" ] || exit 0
+
+for profile in "$providers_dir"/*/; do
+  [ -d "$profile" ] || continue
+  profile=${profile%/}
+
+  if [ -f "$config_src" ]; then
+    mkdir -p "$profile/config"
+    config_dst="$profile/config/mcp_config.json"
+    if [ ! -L "$config_dst" ] || [ "$(readlink "$config_dst")" != "$config_src" ]; then
+      ln -sfn "$config_src" "$config_dst"
+    fi
+  fi
+
+  auth_dir="$profile/antigravity-acp"
+  auth_dst="$auth_dir/mcp_oauth_tokens.json"
+  if [ -f "$auth_src" ] && [ -d "$auth_dir" ]; then
+    [ -e "$auth_dst" ] || [ -L "$auth_dst" ] || ln -s "$auth_src" "$auth_dst"
+  fi
+done
+{{ end -}}

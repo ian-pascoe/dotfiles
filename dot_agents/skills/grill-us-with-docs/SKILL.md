@@ -1,6 +1,6 @@
 ---
 name: grill-us-with-docs
-description: Grill you on a plan's architecture and itself on the implementation detail, writing the glossary and ADRs as decisions settle.
+description: Grill you on a plan's architecture and itself or a subagent on the implementation detail, writing the glossary and ADRs as decisions settle.
 disable-model-invocation: true
 ---
 

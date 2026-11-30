@@ -15,10 +15,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/pbakaus/impeccable.git",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
-      "skillFolderHash": "235e068f9d3fc2402691a14e3e0f4b8ca4b070cb",
+      "skillFolderHash": "5bfd574e6bc344bde0bb7d30bcbf3e0590a877e3",
       "installedAt": "2026-04-16T13:30:50.747Z",
-      "updatedAt": "2026-11-27T11:53:11.476Z",
-      "commit": "2fc5e1459efbbf06d92c7306517c286bf12490cf"
+      "updatedAt": "2026-11-29T11:20:24.541Z",
+      "commit": "89dd7ea1627fa5a68fc528212293fa9e46ee8972"
     },
     "grill-me": {
       "source": "mattpocock/skills",
@@ -74,9 +74,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
-      "skillFolderHash": "b644b684781fd5baae57f6be000a180a4d4448d7",
+      "skillFolderHash": "edea9f8e67fbcf585ec0f84af6bc9b9f2eadd83f",
       "installedAt": "2026-06-02T18:41:50.600Z",
-      "updatedAt": "2026-10-28T11:26:37.218Z"
+      "updatedAt": "2026-11-30T11:24:54.690Z",
+      "commit": "9d775f407fb793553675fbe2c12749c89263825d"
     },
     "tdd": {
       "source": "mattpocock/skills",
@@ -147,11 +148,11 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
-      "skillFolderHash": "db8ef024fb9a7b2022d57289359ae96cff0d8483",
+      "skillFolderHash": "e6ad07cda2c7debcb9cdcf796d6101898b4eb158",
       "pluginName": "mattpocock-skills",
       "installedAt": "2026-06-26T01:17:29.447Z",
-      "updatedAt": "2026-11-25T12:11:32.505Z",
-      "commit": "6f7f7831a625f040a8e06a0e7954826b87ce775a"
+      "updatedAt": "2026-11-30T11:24:54.743Z",
+      "commit": "9d775f407fb793553675fbe2c12749c89263825d"
     },
     "grilling": {
       "source": "mattpocock/skills",
@@ -204,10 +205,11 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "skillPath": "skills/engineering/to-tickets/SKILL.md",
-      "skillFolderHash": "2dee20ad722a31c04ededf9f2d83842473573045",
+      "skillFolderHash": "bf9012dd0781987ec693a52e3820f0dffc954824",
       "pluginName": "mattpocock-skills",
       "installedAt": "2026-07-09T16:48:12.427Z",
-      "updatedAt": "2026-10-07T09:20:28.329Z"
+      "updatedAt": "2026-11-30T11:24:54.781Z",
+      "commit": "9d775f407fb793553675fbe2c12749c89263825d"
     },
     "wayfinder": {
       "source": "mattpocock/skills",
@@ -508,11 +510,11 @@
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "commit": "9d093dd72ad4743890cdf55e4e71c6e17941f740",
+      "commit": "cf5fe03f609a51c599977abe337af747329bcb35",
       "skillPath": "skills/escalating-to-user/SKILL.md",
-      "skillFolderHash": "30268e3aff4610d765fc672f7ea1cf73acbc2c4a",
+      "skillFolderHash": "6877bd13ff91b796471558f4c21e9a6aec2f689b",
       "installedAt": "2026-10-30T10:09:06.229Z",
-      "updatedAt": "2026-11-22T11:59:21.535Z"
+      "updatedAt": "2026-11-30T11:24:54.804Z"
     },
     "grill-subagent": {
       "source": "ian-pascoe/skills",
@@ -558,21 +560,21 @@
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "commit": "9d093dd72ad4743890cdf55e4e71c6e17941f740",
+      "commit": "cf5fe03f609a51c599977abe337af747329bcb35",
       "skillPath": "skills/internal-grilling/SKILL.md",
-      "skillFolderHash": "7ee334949019e94f8b36598da743fe54b0bb7caa",
+      "skillFolderHash": "eb95d03d17fb579a8eb8a89b5f60cbfec6f5d1f4",
       "installedAt": "2026-10-30T10:09:06.239Z",
-      "updatedAt": "2026-11-22T11:59:21.543Z"
+      "updatedAt": "2026-11-30T11:24:54.832Z"
     },
     "subagent-grilling": {
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "commit": "9d093dd72ad4743890cdf55e4e71c6e17941f740",
+      "commit": "cf5fe03f609a51c599977abe337af747329bcb35",
       "skillPath": "skills/subagent-grilling/SKILL.md",
-      "skillFolderHash": "1a4755274bf2adeb165f32f7822c7a32726499a8",
+      "skillFolderHash": "5a79393f8511e193607da4abac4b9bba19cd5ae2",
       "installedAt": "2026-10-30T10:09:06.240Z",
-      "updatedAt": "2026-11-22T11:59:21.548Z"
+      "updatedAt": "2026-11-30T11:24:54.854Z"
     },
     "land": {
       "source": "ian-pascoe/skills",
@@ -598,21 +600,21 @@
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "commit": "9d093dd72ad4743890cdf55e4e71c6e17941f740",
+      "commit": "cf5fe03f609a51c599977abe337af747329bcb35",
       "skillPath": "skills/landing/SKILL.md",
-      "skillFolderHash": "bd9ad06d7a4b093ccb5a50e8a00de3c2810910c3",
+      "skillFolderHash": "7ac6f0913ba68336a045b196397d65b9177e790e",
       "installedAt": "2026-10-30T12:27:08.346Z",
-      "updatedAt": "2026-11-22T11:59:21.545Z"
+      "updatedAt": "2026-11-30T11:24:54.881Z"
     },
     "lane-landing": {
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "commit": "e037e46e3f973c9dd7305fdb3177f70008fb925e",
+      "commit": "cf5fe03f609a51c599977abe337af747329bcb35",
       "skillPath": "skills/lane-landing/SKILL.md",
-      "skillFolderHash": "9d3f55934282f93f2adcb2ba55b0ff44b7cb2738",
+      "skillFolderHash": "4dcf4540d62c60f36f586fe5410194a126fbf0d0",
       "installedAt": "2026-10-30T12:27:08.347Z",
-      "updatedAt": "2026-11-23T09:01:06.909Z"
+      "updatedAt": "2026-11-30T11:24:54.904Z"
     },
     "address-pr-review": {
       "source": "ian-pascoe/skills",
@@ -628,21 +630,21 @@
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "commit": "9d093dd72ad4743890cdf55e4e71c6e17941f740",
+      "commit": "cf5fe03f609a51c599977abe337af747329bcb35",
       "skillPath": "skills/addressing-pr-review/SKILL.md",
-      "skillFolderHash": "ad7250d15cb56eff49b180a91f13eddf130b25be",
+      "skillFolderHash": "4f4bfcc947ba941e5963650a275ba4dbfeea237a",
       "installedAt": "2026-10-31T11:59:33.683Z",
-      "updatedAt": "2026-11-22T11:59:21.529Z"
+      "updatedAt": "2026-11-30T11:24:54.928Z"
     },
     "code-host": {
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "commit": "9d093dd72ad4743890cdf55e4e71c6e17941f740",
+      "commit": "cf5fe03f609a51c599977abe337af747329bcb35",
       "skillPath": "skills/code-host/SKILL.md",
-      "skillFolderHash": "e649c2be94c5b1a86089fe5970a785cfcd70117d",
+      "skillFolderHash": "20b6da3b3b479e7829cb8db037cac611566e867c",
       "installedAt": "2026-10-31T11:59:33.683Z",
-      "updatedAt": "2026-11-22T11:59:21.534Z"
+      "updatedAt": "2026-11-30T11:24:54.979Z"
     },
     "agent-browser": {
       "source": "vercel-labs/agent-browser",
@@ -659,59 +661,60 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/agent-desktop.git",
       "skillPath": "skills/agent-desktop/SKILL.md",
-      "skillFolderHash": "2b8dc2b7d5927a1e21713db09683e1ca3e87f2bc",
+      "skillFolderHash": "b509439767dfc7cb042a658b69bb21147bc3cfcc",
       "installedAt": "2026-11-03T13:46:38.618Z",
-      "updatedAt": "2026-11-15T11:24:10.969Z"
+      "updatedAt": "2026-11-29T11:20:24.609Z",
+      "commit": "e3d65c25fd9a5271b6cbc0c98b7761a4815377c0"
     },
     "setup-ian-pascoe-skills": {
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "commit": "9d093dd72ad4743890cdf55e4e71c6e17941f740",
+      "commit": "cf5fe03f609a51c599977abe337af747329bcb35",
       "skillPath": "skills/setup-ian-pascoe-skills/SKILL.md",
-      "skillFolderHash": "d668c4eb26697f8f46a1c70c534eaf79b9b0a3c9",
+      "skillFolderHash": "27f0ac84911ad922416c951609e9a7cc24d84992",
       "installedAt": "2026-11-04T19:02:29.043Z",
-      "updatedAt": "2026-11-22T11:59:21.547Z"
+      "updatedAt": "2026-11-30T11:24:55.002Z"
     },
     "closing-the-loop": {
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "commit": "9d093dd72ad4743890cdf55e4e71c6e17941f740",
+      "commit": "cf5fe03f609a51c599977abe337af747329bcb35",
       "skillPath": "skills/closing-the-loop/SKILL.md",
-      "skillFolderHash": "f13f232210cade82d4fc7e667718ec0c6babf366",
+      "skillFolderHash": "c1f500a05fd09dac3b93bfb402c23c8303974f14",
       "installedAt": "2026-11-15T11:23:57.025Z",
-      "updatedAt": "2026-11-22T11:59:21.533Z"
+      "updatedAt": "2026-11-30T11:24:55.028Z"
     },
     "grill-us": {
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "commit": "9d093dd72ad4743890cdf55e4e71c6e17941f740",
+      "commit": "cf5fe03f609a51c599977abe337af747329bcb35",
       "skillPath": "skills/grill-us/SKILL.md",
-      "skillFolderHash": "41fb640715f43fc3bc72f65d86dcc011bb65dfbe",
+      "skillFolderHash": "37d32dfef50567a01bb6ecf3e2454c2121c077dc",
       "installedAt": "2026-11-20T18:07:56.088Z",
-      "updatedAt": "2026-11-22T11:59:21.539Z"
+      "updatedAt": "2026-11-30T11:24:55.050Z"
     },
     "grill-us-with-docs": {
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "commit": "9d093dd72ad4743890cdf55e4e71c6e17941f740",
+      "commit": "cf5fe03f609a51c599977abe337af747329bcb35",
       "skillPath": "skills/grill-us-with-docs/SKILL.md",
-      "skillFolderHash": "903f2a33f8d8d88f3e30b87b85553f09e10beace",
+      "skillFolderHash": "3cd2a2174ed8b9d638be07e8b3b8d3edb5800d5f",
       "installedAt": "2026-11-20T18:07:56.088Z",
-      "updatedAt": "2026-11-22T11:59:21.540Z"
+      "updatedAt": "2026-11-30T11:24:55.073Z"
     },
     "split-grilling": {
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "commit": "9d093dd72ad4743890cdf55e4e71c6e17941f740",
+      "commit": "cf5fe03f609a51c599977abe337af747329bcb35",
       "skillPath": "skills/split-grilling/SKILL.md",
-      "skillFolderHash": "6b12e7eb65d6170aa117387b3681c02720cd0b16",
+      "skillFolderHash": "8e6dbb18904caa3d491740d42995fbaf37c7ee2d",
       "installedAt": "2026-11-20T18:07:56.093Z",
-      "updatedAt": "2026-11-22T11:59:21.547Z"
+      "updatedAt": "2026-11-30T11:24:55.106Z"
     },
     "approach": {
       "source": "ian-pascoe/skills",
@@ -727,21 +730,21 @@
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "commit": "9d093dd72ad4743890cdf55e4e71c6e17941f740",
+      "commit": "cf5fe03f609a51c599977abe337af747329bcb35",
       "skillPath": "skills/approaching/SKILL.md",
-      "skillFolderHash": "639456fa228c04c8e5a8b9630522ef5982b904b2",
+      "skillFolderHash": "26176ffd32764ec4d36c3d0904eb484adca14792",
       "installedAt": "2026-11-22T11:59:21.531Z",
-      "updatedAt": "2026-11-22T11:59:21.531Z"
+      "updatedAt": "2026-11-30T11:24:55.131Z"
     },
     "validating-ui": {
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "commit": "9d093dd72ad4743890cdf55e4e71c6e17941f740",
+      "commit": "cf5fe03f609a51c599977abe337af747329bcb35",
       "skillPath": "skills/validating-ui/SKILL.md",
-      "skillFolderHash": "3ab99c1fcdf5d5e4f575385e84280e23973366e2",
+      "skillFolderHash": "bfcf8214a5d24037aab4e998d84cb7734b2da3b7",
       "installedAt": "2026-11-22T11:59:21.549Z",
-      "updatedAt": "2026-11-22T11:59:21.549Z"
+      "updatedAt": "2026-11-30T11:24:55.155Z"
     }
   },
   "dismissed": {

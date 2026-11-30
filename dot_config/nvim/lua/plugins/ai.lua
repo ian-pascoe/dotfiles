@@ -61,12 +61,20 @@ return {
       },
       cli = {
         tools = {
+          agy = {
+            cmd = { 'agy' },
+            is_proc = '\\<agy\\>',
+            resume = { '--resume' },
+            continue = { '--continue' },
+            url = 'https://antigravity.google/',
+            native_scroll = false,
+          },
           omp = {
             cmd = { 'omp' },
             is_proc = '\\<omp\\>',
             resume = { '--resume' },
             continue = { '--continue' },
-            url = 'https://omp.sh',
+            url = 'https://omp.sh/',
             native_scroll = false,
           },
         },
