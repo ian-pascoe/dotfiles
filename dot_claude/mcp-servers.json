@@ -14,10 +14,6 @@
         "GHIDRA_INSTALL_DIR": "/opt/homebrew/opt/ghidra/libexec",
         "JAVA_HOME": "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
       }
-    },
-    "superlogical": {
-      "type": "http",
-      "url": "https://www.superlogical.com/rex/community-mcp"
     }
   }
 }

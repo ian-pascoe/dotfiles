@@ -15,10 +15,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/pbakaus/impeccable.git",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
-      "skillFolderHash": "5bfd574e6bc344bde0bb7d30bcbf3e0590a877e3",
+      "skillFolderHash": "9973a53f67eac935471cb81711a0307740a691a4",
       "installedAt": "2026-04-16T13:30:50.747Z",
-      "updatedAt": "2026-11-29T11:20:24.541Z",
-      "commit": "89dd7ea1627fa5a68fc528212293fa9e46ee8972"
+      "updatedAt": "2026-12-01T12:33:17.305Z",
+      "commit": "20cd237d3fe0a8b800390e104064df5221b3ee3c"
     },
     "grill-me": {
       "source": "mattpocock/skills",
@@ -177,9 +177,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "skillPath": "skills/engineering/implement/SKILL.md",
-      "skillFolderHash": "4804b466ab26c9b9d8d42917547db133d1f20a9f",
+      "skillFolderHash": "40ddffb52da65368e3377acaa3fbc7b5683dc304",
       "installedAt": "2026-07-09T16:48:12.423Z",
-      "updatedAt": "2026-10-07T14:59:47.017Z"
+      "updatedAt": "2026-12-01T12:33:17.346Z",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
     },
     "research": {
       "source": "mattpocock/skills",
@@ -234,10 +235,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/remotion-dev/skills.git",
       "skillPath": "skills/remotion-best-practices/SKILL.md",
-      "skillFolderHash": "769fbbcce0d6ec89de602ca8da0c90fcec58bd67",
+      "skillFolderHash": "1b28c48c02369815d9d8f66de7f4fd2c964ce709",
       "installedAt": "2026-07-21T10:41:08.762Z",
-      "updatedAt": "2026-11-25T12:11:32.991Z",
-      "commit": "a3f4098a2afd0e13f6a6f8c8760e275f75457ea9"
+      "updatedAt": "2026-12-01T12:33:17.860Z",
+      "commit": "10b5cd071dbddba63e0cf14f651a0dea529eae53"
     },
     "herdr": {
       "source": "herdrdev/herdr",

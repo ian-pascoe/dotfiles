@@ -15,11 +15,6 @@
         "JAVA_HOME": "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
       },
       "exposure": "codemode"
-    },
-    "superlogical": {
-      "enabled": true,
-      "url": "https://www.superlogical.com/rex/community-mcp",
-      "exposure": "codemode"
     }
   }
 }

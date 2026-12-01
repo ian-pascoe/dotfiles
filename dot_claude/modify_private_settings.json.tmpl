@@ -16,7 +16,7 @@ printf '%s\n' "$input" |
   jq --indent 2 --slurpfile defaults "$dir/settings.defaults.json" \
     --slurpfile managed "$dir/settings.managed.json" \
 {{- if lookPath "op" }}
-    --arg token {{ onepasswordRead "op://Agents/Commissary Pi/credential" | trim | squote }} \
+    --arg token {{ onepasswordRead "op://Agents/Commissary/credential" | trim | squote }} \
 {{- end }}
     --arg marketplace {{ joinPath .chezmoi.homeDir ".claude" "dotfiles-marketplace" | quote }} \
     '$defaults[0] * . * $managed[0]

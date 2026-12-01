@@ -1,0 +1,25 @@
+{{- /* Executor PAT (Agents / Executor) is read from 1Password at apply time, which is why this target is
+private. Without the 1Password CLI (e.g. a t3flare container), fall back to the OAuth endpoint without headers. */ -}}
+{
+  "mcpServers": {
+    "executor": {
+{{- if lookPath "op" }}
+      "url": "https://mcp.executor.sh/org/spiritledsoftware/mcp",
+      "headers": {
+        "Authorization": {{ printf "Bearer %s" (onepasswordRead "op://Agents/f7m6mz57kv7h5t2eyhm222w3ce/credential" | trim) | toJson }}
+      }
+{{- else }}
+      "url": "https://mcp.executor.sh/mcp"
+{{- end }}
+    },
+    "rea": {
+      "command": "rea",
+      "args": ["mcp"],
+      "env": {
+        "HOPPER_LAUNCHER_PATH": "/Applications/Hopper Disassembler.app/Contents/MacOS/hopper",
+        "GHIDRA_INSTALL_DIR": "/opt/homebrew/opt/ghidra/libexec",
+        "JAVA_HOME": "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
+      }
+    }
+  }
+}

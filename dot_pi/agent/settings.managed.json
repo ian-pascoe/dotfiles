@@ -21,13 +21,9 @@
     "npm:@ff-labs/pi-fff",
     "npm:@plannotator/pi-extension",
     "npm:pi-autoresearch",
-    "git:github.com/ian-pascoe/pi-extensions",
-    "git:github.com/ian-pascoe/cloudpid"
+    "git:github.com/ian-pascoe/pi-extensions"
   ],
   "themes": ["~/.themes", "~/.themes/**/pi.json"],
-  "cloudpid": {
-    "baseUrl": "https://pi.ianpascoe.dev"
-  },
   "skillGates": {
     "agent-browser": { "requires-bin": "agent-browser", "requires-tool": "bash|powershell" },
     "agent-desktop": { "requires-bin": "agent-desktop", "requires-tool": "bash|powershell" },

@@ -70,6 +70,7 @@ Library/LaunchAgents/local.clean-tmp.plist
 Library/Application Support/Tern
 Library/Application Support/hex
 Library/KeyBindings
+Library/Preferences/pnpm
 .hammerspoon
 .config/aerospace
 .agents/skills/aerospace
@@ -103,6 +104,7 @@ Documents/PowerShell
 {{ if eq .chezmoi.os "windows" }}
 # Zed reads %APPDATA%\Zed there, whose stubs include dot_config/zed
 .config/zed
+.config/pnpm
 .local/bin/*
 !.local/bin/*.ps1
 !.local/bin/*.cmd

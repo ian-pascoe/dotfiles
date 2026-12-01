@@ -18,12 +18,6 @@
         },
         "codemode": true,
       },
-      "superlogical": {
-        "disabled": false,
-        "type": "remote",
-        "url": "https://www.superlogical.com/rex/community-mcp",
-        "codemode": true,
-      },
     },
   },
 }

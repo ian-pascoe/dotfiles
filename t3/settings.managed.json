@@ -32,7 +32,12 @@
   "textGenerationModelSelection": {
     "instanceId": "opencode",
     "model": "opencode-go/deepseek-v4.1-flash",
-    "options": []
+    "options": [
+      {
+        "id": "variant",
+        "value": "low"
+      }
+    ]
   },
   "providerInstances": {
     "claudeAgent": {
@@ -41,7 +46,8 @@
     },
     "antigravity": {
       "driver": "antigravity",
-      "enabled": true
+      "enabled": true,
+      "usageAccess": "allowed"
     },
     "codex": {
       "driver": "codex",
@@ -53,7 +59,8 @@
     },
     "opencode": {
       "driver": "opencode",
-      "enabled": true
+      "enabled": true,
+      "usageAccess": "allowed"
     },
     "pi": {
       "driver": "pi",
