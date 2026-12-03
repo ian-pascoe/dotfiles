@@ -3,6 +3,7 @@ tap "anomalyco/tap"
 tap "felixkratz/formulae", "https://github.com/FelixKratz/homebrew-formulae", trusted: true
 tap "homebrew/core"
 tap "nikitabobko/tap", trusted: true
+tap "spiritledsoftware/tap"
 tap "steipete/tap", trusted: true
 tap "yakitrak/yakitrak", trusted: true
 # Automatic configure script builder
@@ -136,16 +137,23 @@ cask "1password-cli"
 cask "nikitabobko/tap/aerospace", trusted: true
 # Menu bar tool to limit maximum charging percentage
 cask "aldente"
+# Agent orchestration platform
+cask "antigravity"
 # Tool to flash OS images to SD cards & USB drives
 cask "balenaetcher"
 # Display management tool
 cask "betterdisplay"
 # Menu bar usage monitor for Codex and Claude
 cask "steipete/tap/codexbar", trusted: true
+# Neo-grotesque sans serif typeface for Latin and Cyrillic
 cask "font-geist"
+# Geist Mono patched with Nerd Fonts developer icons
 cask "font-geist-mono-nerd-font"
+# San Francisco system typeface for Apple platforms
 cask "font-sf-pro"
+# Transitional serif typeface for Latin, Greek and Cyrillic
 cask "font-source-serif-4"
+# Icon-only font providing Nerd Fonts symbols for terminal fallback
 cask "font-symbols-only-nerd-font"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"

@@ -2,10 +2,10 @@
 # Prune regenerable caches and stores that grow without bound.
 #
 # Each step removes only what its tool considers unused, so nothing a project
-# or running program needs is lost; anything removed is re-downloaded on
-# demand. Tools that are missing, and Docker when no daemon is running, are
-# skipped, and a failing step is logged without stopping the others. Set
-# CLEAN_CACHES_DRY_RUN=1 to report what would be removed instead.
+# or running program needs is lost; anything removed is re-downloaded or
+# rebuilt on demand. Tools that are missing, and Docker when no daemon is
+# running, are skipped, and a failing step is logged without stopping the
+# others. Set CLEAN_CACHES_DRY_RUN=1 to report what would be removed instead.
 set -u
 export LC_ALL=C
 
@@ -83,6 +83,208 @@ if has docker && docker info >/dev/null 2>&1; then
 else
 	log "no Docker daemon running; skipping Docker"
 fi
+
+# Rust: Cargo target/ directories untouched for 3 days (worktrees) or 7 days
+# (~/src checkouts), provided no process has files open inside them.
+prune_rust_targets() {
+	work="$(mktemp -d)" || {
+		log "failed to create temp dir; skipping Rust targets"
+		return 1
+	}
+	trap 'rm -rf "$work"' EXIT INT TERM HUP
+
+	: >"$work/targets"
+	for root in "$HOME/src" "$HOME/.worktrees"; do
+		[ -d "$root" ] || continue
+		find "$root" -maxdepth 4 \
+			\( -name .git -o -name node_modules -o -name .venv -o -name dist -o -name build -o -name vendor \) -prune \
+			-o -type d -name target -prune -print 2>/dev/null >>"$work/targets"
+	done
+
+	lsof_loaded=""
+	lsof_ok=""
+	checked=0
+	removed=0
+
+	while IFS= read -r target_dir; do
+		[ -d "$target_dir" ] || continue
+
+		# Only touch verified Cargo target directories (must carry CACHEDIR.TAG
+		# and either sit beside Cargo.toml or explicitly identify Cargo).
+		[ -f "$target_dir/CACHEDIR.TAG" ] || continue
+		project_dir="${target_dir%/target}"
+		if [ ! -f "$project_dir/Cargo.toml" ] &&
+			! grep -qi 'cargo' "$target_dir/CACHEDIR.TAG" 2>/dev/null; then
+			continue
+		fi
+
+		checked=$((checked + 1))
+		case "$target_dir" in
+			"$HOME/.worktrees/"* | *"/.worktrees/"*) max_age=3 ;;
+			*) max_age=7 ;;
+		esac
+
+		# Keep warm targets that have any entry modified within the window.
+		if [ -n "$(find "$target_dir" -mtime -"$max_age" -print -quit 2>/dev/null)" ]; then
+			if [ -n "$dry_run" ]; then
+				log "keeping Rust target $target_dir (modified within ${max_age}d)"
+			fi
+			continue
+		fi
+
+		# Guard against active builds, rust-analyzer, or running binaries from target/.
+		if has lsof; then
+			if [ -z "$lsof_loaded" ]; then
+				lsof -n -P -w -u "$(id -u)" -Fcn 2>/dev/null >"$work/lsof" || true
+				lsof_loaded=1
+				[ -s "$work/lsof" ] && lsof_ok=1
+			fi
+			if [ -z "$lsof_ok" ]; then
+				log "lsof returned nothing; skipping Rust target $target_dir"
+				continue
+			fi
+			if TARGET_DIR="$target_dir" PROJECT_DIR="$project_dir" awk '
+				BEGIN { t = ENVIRON["TARGET_DIR"]; p = ENVIRON["PROJECT_DIR"]; cmd = "" }
+				/^c/ { cmd = substr($0, 2); next }
+				/^n/ {
+					path = substr($0, 2)
+					if (path == t || index(path, t "/") == 1) { found = 1; exit }
+					if ((cmd == "cargo" || cmd == "rustc") && (path == p || index(path, p "/") == 1)) {
+						found = 1; exit
+					}
+				}
+				END { exit !found }
+			' "$work/lsof"; then
+				log "skipping in-use Rust target $target_dir"
+				continue
+			fi
+		elif has pgrep; then
+			if pgrep -f "$project_dir" >/dev/null 2>&1; then
+				log "skipping active Rust target $target_dir"
+				continue
+			fi
+		fi
+
+		size="$(du -sh "$target_dir" 2>/dev/null | cut -f1)"
+		if [ -n "$dry_run" ]; then
+			log "would remove Rust target $target_dir (${size:-?}, idle >= ${max_age}d)"
+			removed=$((removed + 1))
+		else
+			log "removing Rust target $target_dir (${size:-?}, idle >= ${max_age}d)"
+			if rm -rf "$target_dir" 2>&1; then
+				removed=$((removed + 1))
+			else
+				log "failed ($?): rm -rf $target_dir"
+			fi
+		fi
+	done <"$work/targets"
+
+	log "Rust targets: $checked checked, $removed ${dry_run:+would be }removed"
+	rm -rf "$work"
+	trap - EXIT INT TERM HUP
+}
+
+# Rust: shared Cargo build-dir ({cargo-cache-home}/build). Prune stale per-hash
+# build units (>= 7d idle) and incremental sessions (>= 3d idle) when no build
+# holds files open there.
+prune_cargo_build_dir() {
+	build_dir="${CARGO_HOME:-$HOME/.cargo}/build"
+	[ -d "$build_dir" ] || return 0
+	[ -f "$build_dir/CACHEDIR.TAG" ] || return 0
+
+	work="$(mktemp -d)" || {
+		log "failed to create temp dir; skipping shared Cargo build-dir"
+		return 1
+	}
+	trap 'rm -rf "$work"' EXIT INT TERM HUP
+
+	# Skip entirely if any process has files open inside the shared build-dir.
+	if has lsof; then
+		lsof -n -P -w -u "$(id -u)" -Fn 2>/dev/null >"$work/lsof" || true
+		if [ ! -s "$work/lsof" ]; then
+			log "lsof returned nothing; skipping shared Cargo build-dir $build_dir"
+			rm -rf "$work"
+			trap - EXIT INT TERM HUP
+			return 0
+		fi
+		if BUILD_DIR="$build_dir" awk '
+			BEGIN { b = ENVIRON["BUILD_DIR"] }
+			/^n/ {
+				path = substr($0, 2)
+				if (path == b || index(path, b "/") == 1) { found = 1; exit }
+			}
+			END { exit !found }
+		' "$work/lsof"; then
+			log "skipping in-use shared Cargo build-dir $build_dir"
+			rm -rf "$work"
+			trap - EXIT INT TERM HUP
+			return 0
+		fi
+	elif has pgrep; then
+		if pgrep -x cargo >/dev/null 2>&1 || pgrep -x rustc >/dev/null 2>&1; then
+			log "skipping shared Cargo build-dir $build_dir (cargo/rustc active)"
+			rm -rf "$work"
+			trap - EXIT INT TERM HUP
+			return 0
+		fi
+	fi
+
+	# Collect per-hash build unit dirs (<profile>/build/<crate>/<hash> and
+	# <triple>/<profile>/build/<crate>/<hash>) and incremental session dirs.
+	: >"$work/entries"
+	for kind in build incremental; do
+		if [ "$kind" = "build" ]; then
+			max_age=7
+			depth_opts="-mindepth 2 -maxdepth 2"
+		else
+			max_age=3
+			depth_opts="-mindepth 1 -maxdepth 1"
+		fi
+		find "$build_dir" -mindepth 2 -maxdepth 3 -type d -name "$kind" -prune -print 2>/dev/null |
+			while IFS= read -r parent; do
+				# shellcheck disable=SC2086
+				find "$parent" $depth_opts -type d -print 2>/dev/null |
+					while IFS= read -r entry; do
+						printf '%s\t%s\n' "$max_age" "$entry"
+					done
+			done >>"$work/entries"
+	done
+
+	checked=0
+	removed=0
+	while IFS='	' read -r max_age entry; do
+		[ -d "$entry" ] || continue
+		checked=$((checked + 1))
+		if [ -n "$(find "$entry" -mtime -"$max_age" -print -quit 2>/dev/null)" ]; then
+			continue
+		fi
+		if [ -n "$dry_run" ]; then
+			removed=$((removed + 1))
+		else
+			if rm -rf "$entry" 2>&1; then
+				removed=$((removed + 1))
+			else
+				log "failed ($?): rm -rf $entry"
+			fi
+		fi
+	done <"$work/entries"
+
+	if [ -z "$dry_run" ] && [ "$removed" -gt 0 ]; then
+		# Clean up empty <crate> dirs under build/ after removing stale hashes.
+		find "$build_dir" -mindepth 2 -maxdepth 3 -type d -name build -prune -print 2>/dev/null |
+			while IFS= read -r bdir; do
+				find "$bdir" -mindepth 1 -maxdepth 1 -type d -empty -delete 2>/dev/null || true
+			done
+	fi
+
+	size="$(du -sh "$build_dir" 2>/dev/null | cut -f1)"
+	log "Cargo build-dir ($build_dir, ${size:-?}): $checked entries checked, $removed ${dry_run:+would be }removed"
+	rm -rf "$work"
+	trap - EXIT INT TERM HUP
+}
+
+prune_rust_targets
+prune_cargo_build_dir
 
 after="$(free_kib)"
 log "done; $((after / 1048576)) GiB free ($(((after - before) / 1024)) MiB reclaimed)"

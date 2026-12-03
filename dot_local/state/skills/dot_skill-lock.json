@@ -15,10 +15,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/pbakaus/impeccable.git",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
-      "skillFolderHash": "9973a53f67eac935471cb81711a0307740a691a4",
+      "skillFolderHash": "19e0d5c8a00c4e57398a3f731660ebe0435cb385",
       "installedAt": "2026-04-16T13:30:50.747Z",
-      "updatedAt": "2026-12-01T12:33:17.305Z",
-      "commit": "20cd237d3fe0a8b800390e104064df5221b3ee3c"
+      "updatedAt": "2026-12-03T11:05:06.987Z",
+      "commit": "85c3eeb74b44bf31aa9a3e88f29d92eb166b41c1"
     },
     "grill-me": {
       "source": "mattpocock/skills",
@@ -413,9 +413,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/plannotator/plannotator-tui.git",
       "skillPath": "skills/plannotator-tui/SKILL.md",
-      "skillFolderHash": "ce25cbed0963e5739d688a7d922e1381df18fbd8",
+      "skillFolderHash": "f5103b0a246cece6667b95ec210a8c6ab208752d",
       "installedAt": "2026-09-24T18:42:51.969Z",
-      "updatedAt": "2026-11-27T12:10:33.000Z"
+      "updatedAt": "2026-12-03T11:05:07.034Z",
+      "commit": "c26dadb999c63a035580ba5baaa16ce056c51a45"
     },
     "pr": {
       "source": "mattpocock/skills",
@@ -662,10 +663,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/agent-desktop.git",
       "skillPath": "skills/agent-desktop/SKILL.md",
-      "skillFolderHash": "b509439767dfc7cb042a658b69bb21147bc3cfcc",
+      "skillFolderHash": "ce703da2cd7b4a83054ee631d26528ae8bb8a29b",
       "installedAt": "2026-11-03T13:46:38.618Z",
-      "updatedAt": "2026-11-29T11:20:24.609Z",
-      "commit": "e3d65c25fd9a5271b6cbc0c98b7761a4815377c0"
+      "updatedAt": "2026-12-03T11:05:07.045Z",
+      "commit": "ae0ebde7055adf08990b02e92cbd47dddf2c56ef"
     },
     "setup-ian-pascoe-skills": {
       "source": "ian-pascoe/skills",
@@ -746,6 +747,16 @@
       "skillFolderHash": "bfcf8214a5d24037aab4e998d84cb7734b2da3b7",
       "installedAt": "2026-11-22T11:59:21.549Z",
       "updatedAt": "2026-11-30T11:24:55.155Z"
+    },
+    "offrig": {
+      "source": "spiritledsoftware/offrig",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/spiritledsoftware/offrig.git",
+      "commit": "3f70721deb58d1143c48c5588139e48336b1eaeb",
+      "skillPath": "skills/offrig/SKILL.md",
+      "skillFolderHash": "7487d18e5ca893afb4121b6a47e502d2854561b2",
+      "installedAt": "2026-12-03T11:24:01.432Z",
+      "updatedAt": "2026-12-03T11:24:01.432Z"
     }
   },
   "dismissed": {
@@ -765,7 +776,6 @@
     "opencode",
     "pi",
     "warp",
-    "zed",
-    "claude-code"
+    "zed"
   ]
 }
