@@ -40,34 +40,59 @@
     ]
   },
   "providerInstances": {
-    "claudeAgent": {
-      "driver": "claudeAgent",
-      "enabled": false
-    },
     "antigravity": {
       "driver": "antigravity",
       "enabled": true,
       "usageAccess": "allowed"
     },
-    "codex": {
-      "driver": "codex",
-      "enabled": false
-    },
-    "grok": {
-      "driver": "grok",
-      "enabled": false
-    },
     "opencode": {
       "driver": "opencode",
       "enabled": true,
       "usageAccess": "allowed"
+    }
+  },
+  "mcpGatewayEnabled": true,
+  "mcpServers": {
+    "executor": {
+      "enabled": true,
+      "transport": {
+        "type": "http",
+        "url": "https://mcp.executor.sh/mcp",
+        "headers": []
+      }
     },
-    "pi": {
-      "driver": "pi",
-      "displayName": "Pi",
-      "enabled": false,
-      "config": {
-        "binaryPath": "pi-t3"
+    "rea": {
+      "enabled": true,
+      "transport": {
+        "type": "stdio",
+        "command": "rea",
+        "args": ["mcp"],
+        "env": [
+          {
+            "name": "HOPPER_LAUNCHER_PATH",
+            "value": "/Applications/Hopper Disassembler.app/Contents/MacOS/hopper",
+            "sensitive": false
+          },
+          {
+            "name": "GHIDRA_INSTALL_DIR",
+            "value": "/opt/homebrew/opt/ghidra/libexec",
+            "sensitive": false
+          },
+          {
+            "name": "JAVA_HOME",
+            "value": "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home",
+            "sensitive": false
+          }
+        ]
+      }
+    },
+    "offrig": {
+      "enabled": true,
+      "transport": {
+        "type": "stdio",
+        "command": "offrig",
+        "args": ["mcp"],
+        "env": []
       }
     }
   }
