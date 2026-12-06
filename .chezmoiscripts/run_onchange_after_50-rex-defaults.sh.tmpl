@@ -8,8 +8,10 @@
 # Left out on purpose:
 #   appearance, lightThemeID, darkThemeID, customThemes: set-theme owns them
 #     (init.lua's sync_theme action)
-#   window frames, open windows, session order, activity history, cached
-#     server routes: app state, not settings
+#   NSUserKeyEquivalents: run_onchange_after_50-keyboard-shortcuts.sh.tmpl owns it
+#   window frames, open windows, session order, sidebarCollapsed, activity
+#     history, cached server routes, Sparkle/onboarding/migration state: app
+#     state, not settings
 set -eu
 
 domain=com.superlogical.rex
@@ -22,23 +24,31 @@ str Workspace.terminalFontName "GeistMono Nerd Font" # match Ghostty's font-fami
 num Workspace.terminalFontPointSize 12               # match Ghostty's font-size
 bool Workspace.terminalFontSmoothing false
 num Workspace.terminalCellHeightPercent 1 # line height, 1 = 100%
+num Workspace.terminalPaddingX 8
+num Workspace.terminalPaddingY 4
 bool Workspace.terminalSmoothScrolling true
+bool Workspace.cursorShadersEnabled true
+str Workspace.cursorShader comet
 
 # --- Panes -------------------------------------------------------------------
 bool Workspace.balancesSplitsOnCreation false # closing a pane keeps the others' ratios
-str Workspace.paneDensity compact
+str Workspace.paneDensity comfortable
+str Workspace.paneHeaderVisibility never
 str Workspace.inactivePaneFadeMode both
-bool Workspace.usesStandardInactiveWindowPaneStyles true
 
 # --- Sidebar and tabs --------------------------------------------------------
 str Workspace.tabStyle vertical
-num Workspace.sidebarWidth 196
+str Workspace.sidebarPosition left
+num Workspace.sidebarWidth 167
 bool Workspace.sidebarShowsActivity false
+str Workspace.activityGrouping priority
 str Workspace.tabIconTintMode off
 
 # --- Interface ---------------------------------------------------------------
 str Workspace.interfaceStyle useTheme
 str Workspace.animationStyle natural
+str Workspace.appIcon default
+str Workspace.appIconVisibility dockAndMenuBar
 
 # --- Keyboard ----------------------------------------------------------------
 bool Workspace.showsKeySequenceHints false # no which-key panel after ctrl+a or in resize mode
@@ -46,9 +56,15 @@ bool Workspace.showsKeySequenceHints false # no which-key panel after ctrl+a or 
 # --- Agents ------------------------------------------------------------------
 bool rex.agents.names-sessions true
 
+# --- Updates -----------------------------------------------------------------
+str RexAppUpdateChannel stable
+bool SUEnableAutomaticChecks true
+bool SUAutomaticallyUpdate true
+
 # --- Server ------------------------------------------------------------------
 bool rex.client.remoteControl true # `rex focus` (nvim) and Sidekick need it
 str rex.server.run-mode bundled
+str rex.server.version-channel bundled
 bool rex.server.automatic-restart-enabled true
 bool rex.server.tailnet-enabled true
 defaults write "$domain" rex.server.web-client-origin-patterns -array "https://rex.superlogical.com"
@@ -60,8 +76,12 @@ bool rex.server.block-plugin-reload-enabled false
 # Other settings this Rex version knows, unset here so Rex's defaults apply.
 # Types are unconfirmed: set one in Settings, then check it with
 # `defaults read-type com.superlogical.rex <key>` before adding it above.
-#   Workspace.terminalFontStyle, terminalFontWeight, terminalFallbackFontNames,
-#     terminalAllowsLigatures, terminalImproveTextContrast,
+#   Workspace.terminalFontStyle, terminalFontWeight, terminalBoldFaceStyle,
+#     terminalItalicFaceStyle, terminalBoldItalicFaceStyle,
+#     terminalFallbackFontNames, terminalAllowsLigatures,
+#     terminalImproveTextContrast, terminalCharacterSpacing,
+#     terminalUsesBoldFace, terminalUsesItalicFace,
+#     terminalSynthesizesMissingStyles, terminalUsesDisplayP3,
 #     terminalCursorStyle, terminalCursorStyleForced,
 #     terminalCursorBlinkUsesCustomInterval,
 #     terminalCursorBlinkIntervalMilliseconds, terminalCopyOnSelect,
@@ -70,21 +90,32 @@ bool rex.server.block-plugin-reload-enabled false
 #     terminalSelectionRoundedCorners, terminalUseThemePalette,
 #     terminalStartupCommand, terminalCustomSchemeLinks,
 #     terminalTrustedLinkHandlers
-#   Workspace.showsPaneHeaders, showsActivePaneBorder, activePaneBorderColor,
+#   Workspace.showsActivePaneBorder, activePaneBorderColor,
 #     activePaneBorderOpacity, activePaneBorderTransition, fadesInactivePanes,
-#     inactiveWindowPaneFadeMode, usesInactivePaneStylesInInactiveWindows,
-#     usesPaneGlass, tintsPanesWithProgramBackground, focusFollowsMouse,
-#     hiddenPaneButtons
-#   Workspace.sidebarPosition, sidebarSwipe,
-#     preservesWindowWidthOnSidebarToggle, tabsFillAvailableSpace,
+#     inactivePaneContentOpacity, inactivePaneSurfaceOpacity,
+#     usesInactiveWindowStyles, usesPaneGlass, prefersSampledPaneRim,
+#     tintsPanesWithProgramBackground, focusFollowsMouse, hiddenPaneButtons
+#   Workspace.sidebarSwipe, sidebarShowsNavigation, sidebarTextPointSize,
+#     sidebarHostFilter, sidebarShownHostIDs, sidebarShowsOnlyOnlineHosts,
+#     preservesWindowWidthOnSidebarToggle, tabBarEdge, tabsFillAvailableSpace,
 #     tabIconColorMode, tabIconCount, usesThemeColorsForTabIcons,
 #     bouncesTabIcons, showsProgramStatusInTabs, prefersGeneratedTitles,
-#     shellIconTheme, hiddenChromeButtons
+#     shellIconTheme, toolbarBehavior, hiddenChromeButtons
 #   Workspace.showsProgramActivityNotifications, showsProgramActivityDockBadge,
-#     playsProgramActivitySounds, programActivityStatusPreferences,
-#     showsIdleProgramsInActivity, showsProcessesInActivity,
+#     playsProgramActivitySounds, programActivitySoundVolume,
+#     programActivityStatusPreferences, showsIdleProgramsInActivity,
+#     showsProcessesInActivity, showsNotificationProgramIcons,
 #     allowsTerminalNotifications, notificationPosition
-#   Workspace.appIcon, appIconVisibility, showsWindowOnLaunch,
-#     darkUsesExtendedThemePalette, lightUsesExtendedThemePalette,
-#     insertPathShowsRecentPaths
+#   Workspace.showsWindowOnLaunch, darkUsesExtendedThemePalette,
+#     lightUsesExtendedThemePalette, insertPathShowsRecentPaths,
+#     listSearchVimMotions, usesAdvancedCustomization, usesGestures,
+#     showsSpecularHighlights, floatingTaskbarCorner,
+#     windowTransparencyPercent, windowBlurPercent, windowBrightnessPercent,
+#     windowSaturationPercent, sshAgentChoice, sshAgentCustomPath
+#   Workspace.quickTerminalStyle, quickTerminalDisplay, quickTerminalPin,
+#     quickTerminalPinWidthPercent, quickTerminalPinHeightPercent,
+#     quickTerminalPaneDensity, quickTerminalToolbarBehavior,
+#     quickTerminalTransparencyPercent, quickTerminalHidesOnFocusLoss,
+#     quickTerminalHidesDuringScreenSharing, quickTerminalHostID
+#   Workspace.smoothResizeEnabled, smoothResize*
 {{ end -}}

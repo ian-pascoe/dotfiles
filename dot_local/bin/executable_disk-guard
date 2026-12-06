@@ -1,0 +1,104 @@
+#!/bin/sh
+# Lightweight hourly disk-pressure guard.
+#
+# Exits immediately when free space is healthy. When free space on $HOME drops
+# below DISK_GUARD_TRIGGER_GIB (default 20 GiB), triggers clean-caches (with a
+# 6h cooldown unless below DISK_GUARD_CRITICAL_GIB=10 GiB). If free space is
+# still below DISK_GUARD_ALERT_GIB (default 15 GiB), posts a macOS notification
+# (rate-limited to once per 6h). Set DISK_GUARD_DRY_RUN=1 to test without side
+# effects.
+set -u
+export LC_ALL=C
+
+PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+export PATH
+
+dry_run="${DISK_GUARD_DRY_RUN:-}"
+trigger_gib="${DISK_GUARD_TRIGGER_GIB:-20}"
+critical_gib="${DISK_GUARD_CRITICAL_GIB:-10}"
+alert_gib="${DISK_GUARD_ALERT_GIB:-15}"
+cooldown_sec="${DISK_GUARD_COOLDOWN_SEC:-21600}"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/disk-guard"
+
+log() {
+	echo "$(date '+%Y-%m-%dT%H:%M:%S%z') $*"
+}
+
+free_gib() {
+	df -k "$HOME" | awk 'NR == 2 { printf "%d\n", $4 / 1048576 }'
+}
+
+now_epoch() {
+	date '+%s'
+}
+
+read_epoch() {
+	if [ -f "$1" ]; then
+		val="$(cat "$1" 2>/dev/null || true)"
+		case "$val" in
+			'' | *[!0-9]*) echo 0 ;;
+			*) echo "$val" ;;
+		esac
+	else
+		echo 0
+	fi
+}
+
+notify_low_disk() {
+	avail="$1"
+	msg="Only ${avail} GiB free on your startup disk (after automatic cache cleanup). Check ~/Library/Logs/clean-caches.log."
+	if [ -n "$dry_run" ]; then
+		log "would notify: $msg"
+		return 0
+	fi
+	if command -v osascript >/dev/null 2>&1; then
+		osascript -e "display notification \"$msg\" with title \"Low Disk Space\"" 2>/dev/null ||
+			log "warning: osascript notification failed"
+	fi
+}
+
+avail="$(free_gib)"
+if [ "$avail" -ge "$trigger_gib" ]; then
+	if [ -n "$dry_run" ]; then
+		log "healthy (${avail} GiB free >= ${trigger_gib} GiB trigger); nothing to do"
+	fi
+	exit 0
+fi
+
+now="$(now_epoch)"
+[ -z "$dry_run" ] && mkdir -p "$state_dir"
+
+last_clean="$(read_epoch "$state_dir/last-clean")"
+elapsed_clean=$((now - last_clean))
+
+log "low disk detected: ${avail} GiB free (trigger < ${trigger_gib} GiB)"
+
+if [ "$avail" -lt "$critical_gib" ] || [ "$elapsed_clean" -ge "$cooldown_sec" ]; then
+	if [ -x "$HOME/.local/bin/clean-caches" ]; then
+		if [ -n "$dry_run" ]; then
+			log "would run $HOME/.local/bin/clean-caches"
+		else
+			echo "$now" >"$state_dir/last-clean"
+			log "triggering clean-caches (last run ${elapsed_clean}s ago)"
+			"$HOME/.local/bin/clean-caches" >>"$HOME/Library/Logs/clean-caches.log" 2>&1 ||
+				log "clean-caches exited with status $?"
+			avail="$(free_gib)"
+			log "post-cleanup free space: ${avail} GiB"
+		fi
+	else
+		log "warning: $HOME/.local/bin/clean-caches not found or not executable"
+	fi
+else
+	log "skipping clean-caches (cooldown active: ${elapsed_clean}s < ${cooldown_sec}s)"
+fi
+
+if [ "$avail" -lt "$alert_gib" ]; then
+	last_alert="$(read_epoch "$state_dir/last-alert")"
+	elapsed_alert=$((now - last_alert))
+	if [ "$elapsed_alert" -ge "$cooldown_sec" ] || [ -n "${DISK_GUARD_FORCE_NOTIFY:-}" ]; then
+		notify_low_disk "$avail"
+		[ -z "$dry_run" ] && echo "$now" >"$state_dir/last-alert"
+	else
+		log "suppressing notification (cooldown active: ${elapsed_alert}s < ${cooldown_sec}s)"
+	fi
+fi

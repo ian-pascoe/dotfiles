@@ -6,7 +6,7 @@ Load this reference when configuring `offrig.toml`, triaging `offrig doctor` / *
 
 `offrig` layers configuration in ascending precedence:
 
-1. User-global `~/.config/offrig/config.toml` (override path via `OFFRIG_CONFIG`): **Rigs**, `default_rig`, user-local `[secrets.<NAME>]`, and **Shim** policy.
+1. User-global `~/.config/offrig/config.toml` (override path via `OFFRIG_CONFIG`): **Rigs**, `default_rig`, user-local `[secrets.<NAME>]`, **Shim** policy, and `[update] notify = false` (opt-out for interactive terminal update notices).
 2. Repository `offrig.toml` (checked in): declarative **Environment** (`[env]`), **Deps Snapshot** dependencies (`[deps]`), `[sync]`, `[resources]`, and `[run]`.
 3. Worktree-local gitignored `offrig.local.toml`: per-machine overrides and local `[secrets.<NAME>]`.
 
@@ -49,4 +49,4 @@ If a client registers multiple MCP roots, always pass `cwd` explicitly on **Work
 
 ## Operations Kept CLI-Only
 
-Interactive sessions (`offrig shell`), foreground port-forward holds (`offrig sandbox forward`), **Rig** provisioning/mutations (`offrig rig add|rm|default|deploy|upgrade|rotate-token|destroy`), **Shim** setup (`offrig shim`), **Local daemon** lifecycle (`offrig daemon start|stop`), `offrig init`, `offrig skill`, and bulk multi-**Worktree** `--all` flags on `offrig sandbox stop` / `offrig sandbox rm` remain CLI-only by design.
+Interactive sessions (`offrig shell`), foreground port-forward holds (`offrig sandbox forward`), **Rig** provisioning/mutations (`offrig rig add|rm|default|deploy|upgrade|rotate-token|destroy`), **Shim** setup (`offrig shim`), **Local daemon** lifecycle (`offrig daemon start|stop`), `offrig init`, `offrig skill`, `offrig update`, and bulk multi-**Worktree** `--all` flags on `offrig sandbox stop` / `offrig sandbox rm` remain CLI-only by design.

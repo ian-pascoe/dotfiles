@@ -7,7 +7,7 @@ Host *
   ForwardX11Trusted yes
   HashKnownHosts yes
   IdentitiesOnly yes
-  IdentityFile ~/.ssh/id_ed25519
+  IdentityFile ~/.ssh/id_rsa
 {{- if eq .chezmoi.os "darwin" }}
   KexAlgorithms ^mlkem768x25519-sha256,sntrup761x25519-sha512
 {{- end }}
