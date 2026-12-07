@@ -60,14 +60,14 @@
       "updatedAt": "2026-12-05T12:51:13.272Z"
     },
     "ai-seo": {
-      "commit": "7f27586ad939437a79600c5643278073cdbc089d",
+      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
       "installedAt": "2026-12-05T12:51:25.546Z",
-      "skillFolderHash": "c1229d03e77865320ab3463b96b3636f601b5e18",
+      "skillFolderHash": "6baeec64eebe745ec593fc8e583575722cf9312d",
       "skillPath": "skills/ai-seo/SKILL.md",
       "source": "coreyhaines31/marketingskills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
-      "updatedAt": "2026-12-05T12:51:44.180Z"
+      "updatedAt": "2026-12-07T10:16:13.826Z"
     },
     "approach": {
       "commit": "9d093dd72ad4743890cdf55e4e71c6e17941f740",
@@ -394,15 +394,6 @@
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "updatedAt": "2026-12-05T12:51:13.368Z"
     },
-    "herdr": {
-      "installedAt": "2026-08-01T09:26:32.630Z",
-      "skillFolderHash": "2be0d86d481d1bb29c62e11ef37b78d27d01b478",
-      "skillPath": "skills/herdr/SKILL.md",
-      "source": "herdrdev/herdr",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/herdrdev/herdr.git",
-      "updatedAt": "2026-10-14T09:14:04.216Z"
-    },
     "impeccable": {
       "commit": "fd00b34ef636a3b69b82e500b18370664dc9274e",
       "installedAt": "2026-04-16T13:30:50.747Z",
@@ -513,14 +504,14 @@
       "updatedAt": "2026-11-30T11:24:54.904Z"
     },
     "launch": {
-      "commit": "7f27586ad939437a79600c5643278073cdbc089d",
+      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
       "installedAt": "2026-12-05T12:51:25.561Z",
-      "skillFolderHash": "23e69b3f4eb4293d77ae1d07a8550613d5f028eb",
+      "skillFolderHash": "929d676b9b108e11c3feea61c739a622f1c156a8",
       "skillPath": "skills/launch/SKILL.md",
       "source": "coreyhaines31/marketingskills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
-      "updatedAt": "2026-12-05T12:51:44.191Z"
+      "updatedAt": "2026-12-07T10:16:13.898Z"
     },
     "loop-me": {
       "installedAt": "2026-09-15T15:00:56.150Z",
@@ -550,43 +541,6 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/spiritledsoftware/offrig.git",
       "updatedAt": "2026-12-03T21:28:04.032Z"
-    },
-    "plannotator-compound": {
-      "installedAt": "2026-08-13T18:00:35.960Z",
-      "skillFolderHash": "73dcebd303714bcc3fbdffae162068435eb49d97",
-      "skillPath": "apps/skills/extra/plannotator-compound/SKILL.md",
-      "source": "backnotprop/plannotator",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/backnotprop/plannotator.git",
-      "updatedAt": "2026-10-31T11:40:34.542Z"
-    },
-    "plannotator-setup-goal": {
-      "installedAt": "2026-08-13T18:00:35.961Z",
-      "skillFolderHash": "29d5d60c2b8a88c1786d7bbdbbfa37e44b64f6a5",
-      "skillPath": "apps/skills/extra/plannotator-setup-goal/SKILL.md",
-      "source": "backnotprop/plannotator",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/backnotprop/plannotator.git",
-      "updatedAt": "2026-08-13T18:00:35.961Z"
-    },
-    "plannotator-tui": {
-      "commit": "c26dadb999c63a035580ba5baaa16ce056c51a45",
-      "installedAt": "2026-09-24T18:42:51.969Z",
-      "skillFolderHash": "f5103b0a246cece6667b95ec210a8c6ab208752d",
-      "skillPath": "skills/plannotator-tui/SKILL.md",
-      "source": "plannotator/plannotator-tui",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/plannotator/plannotator-tui.git",
-      "updatedAt": "2026-12-03T11:05:07.034Z"
-    },
-    "plannotator-visual-explainer": {
-      "installedAt": "2026-08-13T18:00:35.962Z",
-      "skillFolderHash": "48b1d39f317db181b75c8c4dafba6b78bb8f17a4",
-      "skillPath": "apps/skills/extra/plannotator-visual-explainer/SKILL.md",
-      "source": "backnotprop/plannotator",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/backnotprop/plannotator.git",
-      "updatedAt": "2026-10-25T08:58:22.968Z"
     },
     "pr": {
       "installedAt": "2026-10-05T14:04:42.837Z",
@@ -640,14 +594,14 @@
       "updatedAt": "2026-10-28T11:17:14.487Z"
     },
     "remotion-best-practices": {
-      "commit": "10b5cd071dbddba63e0cf14f651a0dea529eae53",
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
       "installedAt": "2026-07-21T10:41:08.762Z",
-      "skillFolderHash": "1b28c48c02369815d9d8f66de7f4fd2c964ce709",
+      "skillFolderHash": "f438f055e7a098290c91838ffdf3f93f3e1411fe",
       "skillPath": "skills/remotion-best-practices/SKILL.md",
       "source": "remotion-dev/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/remotion-dev/skills.git",
-      "updatedAt": "2026-12-01T12:33:17.860Z"
+      "updatedAt": "2026-12-07T15:58:16.616Z"
     },
     "research": {
       "installedAt": "2026-07-09T16:48:12.424Z",
@@ -680,14 +634,14 @@
       "updatedAt": "2026-11-30T11:24:55.002Z"
     },
     "setup-matt-pocock-skills": {
-      "commit": "5da0a4333732cf4228a9a8cdb3559d0032ae96ef",
+      "commit": "3744ea927a04433bce380acf70dcb4e7aa18c217",
       "installedAt": "2026-06-02T18:41:50.600Z",
-      "skillFolderHash": "131dbe69c098a7de16ab3f765d293db1fcc1324a",
+      "skillFolderHash": "7379433cdc4d65a022cf6747153be29e38a54fbf",
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-04T15:46:19.986Z"
+      "updatedAt": "2026-12-07T10:16:14.051Z"
     },
     "sharpen": {
       "installedAt": "2026-10-28T11:17:14.487Z",
@@ -709,14 +663,14 @@
       "updatedAt": "2026-09-18T09:28:06.098Z"
     },
     "social": {
-      "commit": "7f27586ad939437a79600c5643278073cdbc089d",
+      "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
       "installedAt": "2026-12-05T12:51:25.566Z",
-      "skillFolderHash": "626361ee6813c9b2ecc7696f0c85d131cd0db398",
+      "skillFolderHash": "865ab965fe864c9a205a4746bd5ca324e6aa1564",
       "skillPath": "skills/social/SKILL.md",
       "source": "coreyhaines31/marketingskills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
-      "updatedAt": "2026-12-05T12:51:44.193Z"
+      "updatedAt": "2026-12-07T10:16:14.003Z"
     },
     "split-grilling": {
       "commit": "cf5fe03f609a51c599977abe337af747329bcb35",
@@ -758,13 +712,14 @@
       "updatedAt": "2026-10-07T14:59:41.685Z"
     },
     "teach": {
+      "commit": "3744ea927a04433bce380acf70dcb4e7aa18c217",
       "installedAt": "2026-06-09T18:54:06.101Z",
-      "skillFolderHash": "3fd617b610e59acbb99644de1ef37e394ff53cd1",
+      "skillFolderHash": "d4df5a54aa4c4d5f105c0822446896f296d23867",
       "skillPath": "skills/productivity/teach/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-10-07T14:59:42.380Z"
+      "updatedAt": "2026-12-07T10:16:14.095Z"
     },
     "to-questionnaire": {
       "installedAt": "2026-08-05T10:46:49.747Z",

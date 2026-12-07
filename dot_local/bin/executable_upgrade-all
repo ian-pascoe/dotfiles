@@ -221,18 +221,6 @@ if has_cmd camoufox; then
   echo "Camoufox browser updated successfully!"
 fi
 ####################################################################
-# Plannotator
-if has_cmd plannotator; then
-  echo "Updating Plannotator..."
-  plannotator update
-  echo "Plannotator updated successfully!"
-fi
-if has_cmd plannotator-tui && has_cmd rex; then
-  echo "Updating Rex Annotate..."
-  plannotator-tui rex install
-  echo "Rex Annotate updated successfully!"
-fi
-####################################################################
 # Package manifests
 if has_cmd sync-package-manifests; then
   echo "Exporting package inventory..."

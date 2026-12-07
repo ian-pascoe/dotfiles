@@ -9,8 +9,7 @@
 //
 // chezmoi also fills in the OS below. macOS and Linux run the actions'
 // commands through zsh and sh; Windows runs them through PowerShell 7
-// (pwsh), opens Neovim where the others open neopane (macOS and Linux only),
-// and has no Plannotator review (herdr-app-plannotator is a bash script).
+// (pwsh) and opens Neovim where the others open neopane (macOS and Linux only).
 
 import { View, div } from "gpui-kit";
 import {
@@ -34,7 +33,6 @@ import {
 const WINDOWS = "{{ .chezmoi.os }}" === "windows";
 const HOME = home();
 const TERMINAL_BROWSER = WINDOWS ? "terminal-browser" : HOME + "/.local/bin/terminal-browser";
-const PLANNOTATOR = HOME + "/.local/bin/herdr-app-plannotator";
 const CACHE = HOME + "/.cache/herdr-app";
 
 // ---------------------------------------------------------------------------
@@ -411,25 +409,6 @@ function worktree(action) {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Plannotator (herdr-annotate's document review)
-// ---------------------------------------------------------------------------
-
-// plannotator-tui's review in a popup over the focused pane, sending the
-// feedback to the agent there (else to the clipboard), as herdr-annotate's
-// annotate.* actions do in Herdr. ~/.local/bin/herdr-app-plannotator runs
-// plannotator-tui's Herdr pane and stands in for herdr behind it.
-async function annotate(cx, flags) {
-  if (WINDOWS)
-    throw new Error(
-      "Plannotator review needs herdr-app-plannotator, a bash script, so it isn't set up on Windows",
-    );
-  const f = focused();
-  if (!f?.terminal) return;
-  const fg = await foreground(f.terminal);
-  await popup(cx, [PLANNOTATOR, "review", "--target", f.terminal, ...flags], fg?.cwd ?? f.cwd);
-}
-
 // `herdr-app-popup`: a command a script asked for, in a popup.
 async function popupRequest(cx) {
   const request = await readJson(CACHE + "/popup-request.json");
@@ -451,7 +430,6 @@ const ACTIONS = {
   open_in_neopane: openInNeopane,
   browser,
   worktree: (_cx, args) => worktree(args.action),
-  annotate: (cx, args) => annotate(cx, args.flags ?? []),
   popup: popupRequest,
 };
 

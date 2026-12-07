@@ -19,7 +19,6 @@
   "enableInstallTelemetry": false,
   "packages": [
     "npm:@ff-labs/pi-fff",
-    "npm:@plannotator/pi-extension",
     "npm:pi-autoresearch",
     "git:github.com/ian-pascoe/pi-extensions"
   ],
@@ -30,17 +29,9 @@
     "ast-grep": { "requires-bin": "ast-grep", "requires-tool": "bash|powershell" },
     "ast-grep-outline": { "requires-bin": "ast-grep", "requires-tool": "bash|powershell" },
     "code-review": { "requires-tool": "subagent" },
-    "herdr": { "requires-env": "HERDR_ENV=1", "requires-tool": "bash|powershell" },
-    "hunk-review": { "requires-bin": "hunk", "requires-tool": "bash|powershell" },
     "lane-landing": { "requires-tool": "subagent" },
-    "plannotator-tui": { "requires-env": "HERDR_ENV=1", "requires-tool": "bash|powershell" },
     "rex": { "requires-env": "REX_BLOCK", "requires-tool": "bash|powershell" },
-    "subagent-grilling": { "requires-tool": "subagent" },
-    "terminal-browser": {
-      "requires-bin": "terminal-browser",
-      "requires-env": "!PI_HOST=t3code",
-      "requires-tool": "bash|powershell"
-    }
+    "subagent-grilling": { "requires-tool": "subagent" }
   },
   "guardian": {
     "enabled": false,

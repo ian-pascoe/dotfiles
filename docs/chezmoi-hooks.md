@@ -17,7 +17,7 @@ including input checksums, and records successful runs. Unchanged applies do not
 repeat installation or reloads. Failures remain eligible for retry.
 
 The skill-link hook is a `run_after_` script because skills also arrive outside
-chezmoi (`skills add`, Plannotator); it is idempotent, never replaces an existing
+chezmoi (`skills add`); it is idempotent, never replaces an existing
 `~/.claude/skills` entry, and prunes only dangling links into `~/.agents/skills`.
 It has no Windows variant.
 

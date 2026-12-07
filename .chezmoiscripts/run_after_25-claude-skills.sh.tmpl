@@ -4,7 +4,7 @@
 # into ~/.claude/skills one by one (never the whole directory, which also holds
 # Claude Code's own synced skills). Existing entries are left alone; links into
 # ~/.agents/skills whose skill is gone are pruned. Runs on every apply because
-# skills also arrive outside chezmoi (`skills add`, Plannotator).
+# skills also arrive outside chezmoi (`skills add`).
 set -eu
 src="$HOME/.agents/skills"
 dst="$HOME/.claude/skills"

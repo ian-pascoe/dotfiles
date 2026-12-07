@@ -5,7 +5,7 @@
 # skills alone). T3 Code already symlinks ~/.gemini/config/skills into its
 # isolated GEMINI_HOME, so both standalone `agy` and T3 Code pick these up.
 # Links into ~/.agents/skills whose skill is gone are pruned. Runs on every
-# apply because skills also arrive outside chezmoi (`skills add`, Plannotator).
+# apply because skills also arrive outside chezmoi (`skills add`).
 set -eu
 src="$HOME/.agents/skills"
 dst="$HOME/.gemini/config/skills"

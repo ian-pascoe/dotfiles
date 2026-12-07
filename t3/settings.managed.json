@@ -43,7 +43,17 @@
     "antigravity": {
       "driver": "antigravity",
       "enabled": true,
-      "usageAccess": "allowed"
+      "usageAccess": "allowed",
+      "config": {
+        "binaryPath": "~/.local/share/mise/installs/antigravity-cli/latest/agy"
+      },
+      "environment": [
+        {
+          "name": "AGY_CLI_FORCE_FILE_TOKEN_STORAGE",
+          "value": "1",
+          "sensitive": false
+        }
+      ]
     },
     "opencode": {
       "driver": "opencode",
@@ -59,31 +69,6 @@
         "type": "http",
         "url": "https://mcp.executor.sh/mcp",
         "headers": []
-      }
-    },
-    "rea": {
-      "enabled": true,
-      "transport": {
-        "type": "stdio",
-        "command": "rea",
-        "args": ["mcp"],
-        "env": [
-          {
-            "name": "HOPPER_LAUNCHER_PATH",
-            "value": "/Applications/Hopper Disassembler.app/Contents/MacOS/hopper",
-            "sensitive": false
-          },
-          {
-            "name": "GHIDRA_INSTALL_DIR",
-            "value": "/opt/homebrew/opt/ghidra/libexec",
-            "sensitive": false
-          },
-          {
-            "name": "JAVA_HOME",
-            "value": "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home",
-            "sensitive": false
-          }
-        ]
       }
     },
     "offrig": {

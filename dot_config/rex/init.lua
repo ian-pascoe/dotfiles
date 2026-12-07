@@ -559,24 +559,6 @@ rex.action({
 })
 
 ----------------------------------------------------------------------------
--- Plannotator (Rex Annotate)
-----------------------------------------------------------------------------
-
--- plannotator-tui's own Rex actions (annotate_open, annotate_last, ...):
--- reviews of the focused pane's documents, agent replies, output and changes,
--- with the feedback sent to the agent there. `plannotator-tui rex install`
--- writes the module next to this file (chezmoi's rex-annotate script and
--- upgrade-all run it); until it exists, the rest of init.lua loads without it.
-local has_annotate, annotate = pcall(require, "plannotator.annotate")
-if has_annotate then
-  -- In a popup, on the prefix keys, as before upstream had Rex support.
-  annotate.setup({ placement = "popup", keys = false })
-  bind_prefixed("o", "annotate_open")
-  bind_prefixed("alt+o", "annotate_last") -- shift+o renames the pane
-  bind_prefixed("ctrl+o", "annotate_newest")
-end
-
-----------------------------------------------------------------------------
 -- Vim navigation (vim-herdr-navigation)
 ----------------------------------------------------------------------------
 
