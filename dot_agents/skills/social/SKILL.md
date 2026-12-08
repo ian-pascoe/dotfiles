@@ -299,7 +299,7 @@ Keep the platform's raw metrics and show your review separately. Reply volume ca
 - Increase engagement with others
 
 **If reach is declining:**
-- Avoid external links in post body
+- Avoid bare link-card posts (keep links in comments on LinkedIn; on X, pair the main URL with native video/image instead of a bare link card — see [x-algorithm.md](references/x-algorithm.md))
 - Increase posting frequency
 - Engage more in comments
 - Test video/visual content

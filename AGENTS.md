@@ -31,9 +31,8 @@
 - Installed skill changes are complete only when `dot_agents/skills/` and the
   provenance lockfile at `dot_local/state/skills/dot_skill-lock.json` agree.
 - Global agent instructions live in `GLOBAL_AGENTS.md.tmpl` (repo-only);
-  `dot_claude/CLAUDE.md.tmpl`, `dot_pi/agent/AGENTS.md.tmpl`,
-  `dot_gemini/AGENTS.md.tmpl`, and `dot_config/opencode/AGENTS.md.tmpl` are
-  stubs that include it.
+  `dot_pi/agent/AGENTS.md.tmpl`, `dot_gemini/AGENTS.md.tmpl`, and
+  `dot_config/opencode/AGENTS.md.tmpl` are stubs that include it.
 
 ## Agent skills
 

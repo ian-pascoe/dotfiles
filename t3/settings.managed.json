@@ -59,6 +59,16 @@
       "driver": "opencode",
       "enabled": true,
       "usageAccess": "allowed"
+    },
+    "claudeAgent": {
+      "driver": "claudeAgent",
+      "enabled": false,
+      "usageAccess": "allowed"
+    },
+    "codex": {
+      "driver": "codex",
+      "enabled": false,
+      "usageAccess": "allowed"
     }
   },
   "mcpGatewayEnabled": true,

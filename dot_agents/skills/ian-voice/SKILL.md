@@ -47,7 +47,7 @@ Pick the register that matches the recipient and medium before drafting:
 | --- | --- | --- | --- | --- |
 | **Casual text / group chat** | `Hey bro`, `Hey guys`, `Yall`, or straight in | Relaxed, warm, spoken; `gonna`, `wanna`, `tho`, `lol`, `dang`, `yall` fit naturally | Short bursts; drop final period; `!!` / `??` for real emotion; light commas | None |
 | **Peer DM / Discord / cold outreach** | `Hey [Name],` (never `bro` to strangers) | Builder-to-builder, low-pressure, concrete; `lmk`, `cool`, `pretty` ok; no pitch voice | 2–4 plain sentences in 1–2 short paragraphs; no bullets, no backticks | None (or quick `Thanks!`) |
-| **Social post (X, Reddit, Show & Tell)** | Lead with what you built, hit, or noticed | Grounded developer talking to peers; specific technical facts in plain English; zero hype | 2–4 plain sentences or 2 short paragraphs; put links in first reply on X | None |
+| **Social post (X, Reddit, Show & Tell)** | Lead with what you built, hit, or noticed | Grounded developer talking to peers; specific technical facts in plain English; zero hype | 2–4 plain sentences or 2 short paragraphs; on X, put the main link in post 1 paired with native media (video/image) rather than a bare link card | None |
 | **Email / logistics / formal** | `Hello [Name],` or `Hi [Name],` (omit on rapid back-and-forth) | Crisp, polite, factual; standard contractions ok; no `tho`/`gonna`/`lol`/`bro` | 1–3 direct sentences; standard periods; parentheses for clarifying details | `Thank you,\nIan Pascoe` or `Thanks,\nIan` |
 
 ## Calibration Examples

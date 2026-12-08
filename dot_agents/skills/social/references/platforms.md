@@ -78,6 +78,7 @@ One thing holds on every platform below: storytelling and connecting with your a
 - Threads: Hook in tweet 1, promise value, deliver
 - Quote tweets with added insight beat plain retweets — quote engagement scores twice
 - Video needs ~8+ seconds and captions to earn video credit
+- External links: X removed hard-coded link penalties in 2025–2026, so put the main URL directly in post 1 paired with native media (video or image) rather than a bare link card — especially when relying on reposts, since followers of reposting accounts do not see reply 1. See [x-algorithm.md](x-algorithm.md).
 
 **Algorithm tips** (from xAI's open-sourced For You algorithm):
 - Write for the DM-share and the follow, not the like — both are separately scored signals

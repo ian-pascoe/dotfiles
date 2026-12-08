@@ -62,6 +62,12 @@ Every signal below is a separate weighted term in the scoring code:
 - **Posting bursts** — author-diversity decay (rule 2). Your second post in an hour starts handicapped.
 - **Already-seen content** — reposting the same content quickly hits the previously-seen/served filters. Evergreen reruns need spacing.
 
+## External links (no hard penalty, but avoid bare link cards)
+
+- **No hard-coded link penalty:** X's May 2026 Phoenix ranker ([xai-org/x-algorithm](https://github.com/xai-org/x-algorithm)) contains no explicit URL-downrank flag **[verified]**. After rolling out an in-app browser overlay that keeps the like/reply/repost bar visible under web pages ([Nieman Lab, Oct 2025](https://www.niemanlab.org/2025/10/x-makes-overtures-to-journalists-with-new-feature-designed-to-improve-reach-for-links/); [Business Insider, Oct 2025](https://www.businessinsider.com/twitter-x-links-policy-nikita-bier-elon-musk-2025-10)), X Head of Product Nikita Bier and Elon Musk publicly confirmed that X stopped explicitly penalizing link posts and told users they no longer need to hide URLs in replies ([Free Press Journal, Jul 2026](https://www.freepressjournal.in/tech/x-product-head-nikita-bier-confirms-link-penalty-removed-over-a-year-ago-tells-mark-zuckerberg-he-can-post-them-directly)).
+- **Why bare link-card posts still underperform:** Outbound link clicks are not a scored positive signal in Phoenix, and users who tap out to a webpage often forget to like, reply, or repost. Multi-million-post datasets still show bare link posts ranking last in engagement, especially on non-Premium accounts ([Buffer](https://buffer.com/resources/links-on-x/)).
+- **Practical rule:** If your goal is clicks (especially when relying on reposts from bigger accounts, whose followers only see Post 1 and never see Reply 1), **put the main URL directly in Post 1 paired with native media** (a >8s video or image so X renders native media rather than a bare link card). Put secondary links and setup snippets in Reply 1. Only drop links from Post 1 when optimizing purely for reply/dwell reach on a text-only post.
+
 ## Caveats
 
 - **Weights are unpublished.** Claims like "shares are worth N× likes" are inference, not source. The safe conclusion is which behaviors are scored *at all* — and that private shares, follows, profile clicks, and dwell each matter independently.
