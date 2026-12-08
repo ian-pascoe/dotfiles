@@ -4,8 +4,15 @@
 # into ~/.gemini/config/skills one by one (leaving any Antigravity-installed
 # skills alone). T3 Code already symlinks ~/.gemini/config/skills into its
 # isolated GEMINI_HOME, so both standalone `agy` and T3 Code pick these up.
-# Links into ~/.agents/skills whose skill is gone are pruned. Runs on every
-# apply because skills also arrive outside chezmoi (`skills add`).
+# Links into ~/.agents/skills whose skill is gone are pruned.
+{{- $names := list -}}
+{{- range glob (joinPath .chezmoi.sourceDir "dot_agents/skills/*/SKILL.md") -}}
+  {{- $names = append $names (base (dir .)) -}}
+{{- end -}}
+{{- range glob (joinPath .chezmoi.homeDir ".agents/skills/*/SKILL.md") -}}
+  {{- $names = append $names (base (dir .)) -}}
+{{- end }}
+# skills: {{ $names | uniq | sortAlpha | join "\n" | sha256sum }}
 set -eu
 src="$HOME/.agents/skills"
 dst="$HOME/.gemini/config/skills"

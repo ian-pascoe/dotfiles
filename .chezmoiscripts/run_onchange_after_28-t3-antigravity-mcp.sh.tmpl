@@ -7,6 +7,25 @@
 # - antigravity-acp/mcp_oauth_tokens.json: symlinked to
 #   ~/.gemini/antigravity-cli/mcp_oauth_tokens.json when both the token file
 #   and T3's antigravity-acp directory exist, leaving an existing entry alone.
+{{- $providers := joinPath .chezmoi.homeDir ".t3/userdata/providers/antigravity" -}}
+{{- $state := list -}}
+{{- if or (stat (joinPath .chezmoi.homeDir ".gemini/config/mcp_config.json")) (stat (joinPath .chezmoi.sourceDir "dot_gemini/config/private_mcp_config.json.tmpl")) -}}
+  {{- $state = append $state "config_src" -}}
+{{- end -}}
+{{- if stat (joinPath .chezmoi.homeDir ".gemini/antigravity-cli/mcp_oauth_tokens.json") -}}
+  {{- $state = append $state "auth_src" -}}
+{{- end -}}
+{{- range glob (joinPath $providers "*") -}}
+  {{- $p := . -}}
+  {{- $st := stat $p -}}
+  {{- if and $st (eq $st.type "dir") -}}
+    {{- $state = append $state (base $p) -}}
+    {{- if stat (joinPath $p "antigravity-acp") -}}
+      {{- $state = append $state (printf "%s/antigravity-acp" (base $p)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end }}
+# state: {{ $state | sortAlpha | join "\n" | sha256sum }}
 set -eu
 providers_dir="$HOME/.t3/userdata/providers/antigravity"
 config_src="$HOME/.gemini/config/mcp_config.json"

@@ -50,14 +50,14 @@
       "updatedAt": "2026-11-13T14:44:14.124Z"
     },
     "agent-desktop": {
-      "commit": "0cb38a8aa9f52837420cd891da51698d7fea81e4",
+      "commit": "6956fe0716d9f34741482e9eb7a355c1c7d5b37f",
       "installedAt": "2026-11-03T13:46:38.618Z",
-      "skillFolderHash": "9e34fdde92f7e4e72f8a202b5f559aacf4bbdddc",
+      "skillFolderHash": "c174d37f44316b3bb1daa664e26ce223cdb07b8d",
       "skillPath": "skills/agent-desktop/SKILL.md",
       "source": "vercel-labs/agent-desktop",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/agent-desktop.git",
-      "updatedAt": "2026-12-05T12:51:13.272Z"
+      "updatedAt": "2026-12-08T10:06:34.725Z"
     },
     "ai-seo": {
       "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
