@@ -1,9 +1,9 @@
 {{- /* Executor PAT (Agents / Executor) is read from 1Password at apply time, which is why this target is
-private. Without the 1Password CLI (e.g. a t3flare container), fall back to the OAuth endpoint without headers. */ -}}
+private. On t3flare containers or without the 1Password CLI, fall back to the OAuth endpoint without headers. */ -}}
 {
   "mcpServers": {
     "executor": {
-{{- if lookPath "op" }}
+{{- if and (not (stat "/var/lib/t3flare")) (lookPath "op") }}
       "url": "https://mcp.executor.sh/org/spiritledsoftware/mcp",
       "headers": {
         "Authorization": {{ printf "Bearer %s" (onepasswordRead "op://Agents/f7m6mz57kv7h5t2eyhm222w3ce/credential" | trim) | toJson }}

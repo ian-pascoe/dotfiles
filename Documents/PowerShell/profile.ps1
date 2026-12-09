@@ -1216,3 +1216,39 @@ $scriptblock = {
     }
 }
 Register-ArgumentCompleter -Native -CommandName dotnet -ScriptBlock $scriptblock
+
+# 1Password service account for CLI agents
+# Scopes standalone agent CLIs to the Agents vault without desktop prompts while
+# keeping interactive `op` in this shell on the 1Password desktop app.
+function Invoke-WithAgentOpToken {
+  param(
+    [Parameter(Mandatory = $true)]
+    [string]$Command,
+    [Parameter(ValueFromRemainingArguments = $true)]
+    [object[]]$Arguments
+  )
+  $tokenFile = Join-Path $HOME '.config/op/agent-service-account-token'
+  $exe = Get-Command -Name $Command -CommandType Application -ErrorAction Stop | Select-Object -First 1
+  if (-not $env:OP_SERVICE_ACCOUNT_TOKEN -and (Test-Path -LiteralPath $tokenFile -PathType Leaf)) {
+    $previous = $env:OP_SERVICE_ACCOUNT_TOKEN
+    try {
+      $env:OP_SERVICE_ACCOUNT_TOKEN = (Get-Content -Raw -LiteralPath $tokenFile).Trim()
+      & $exe @Arguments
+    } finally {
+      if ($null -eq $previous) {
+        Remove-Item Env:OP_SERVICE_ACCOUNT_TOKEN -ErrorAction SilentlyContinue
+      } else {
+        $env:OP_SERVICE_ACCOUNT_TOKEN = $previous
+      }
+    }
+  } else {
+    & $exe @Arguments
+  }
+}
+
+foreach ($agentCmd in @('agy', 'opencode', 'pi', 'claude', 'codex', 'hermes')) {
+  if (Get-Command -Name $agentCmd -CommandType Application -ErrorAction SilentlyContinue) {
+    Set-Item -Path "Function:global:$agentCmd" -Value ([scriptblock]::Create("Invoke-WithAgentOpToken '$agentCmd' @args"))
+  }
+}
+Remove-Variable -Name agentCmd -ErrorAction SilentlyContinue

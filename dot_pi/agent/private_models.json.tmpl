@@ -1,7 +1,7 @@
-{{- /* Commissary API key for the ai.ianpascoe.dev proxy; read from 1Password at apply time. Without the
-1Password CLI (a t3flare container, whose own routing supplies the models) the template renders empty, so
+{{- /* Commissary API key for the ai.ianpascoe.dev proxy; read from 1Password at apply time. Skipped on
+t3flare containers (whose own routing supplies the models) and whenever the 1Password CLI is absent, so
 chezmoi deploys no models.json. */ -}}
-{{- if lookPath "op" -}}
+{{- if and (not (stat "/var/lib/t3flare")) (lookPath "op") -}}
 {{- $commissaryKey := onepasswordRead "op://Agents/Commissary/credential" | trim | toJson -}}
 {
   "$schema": "https://raw.githubusercontent.com/earendil-works/pi/refs/heads/main/packages/coding-agent/schemas/models.schema.json",

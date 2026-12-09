@@ -8,5 +8,11 @@ export PI_HOST=t3code
 # pi-tps-tracker's styled notices show up as raw escape codes in T3 Code.
 export PI_DISABLED_EXTENSIONS="pi-tps-tracker,pi-git-checkpoints${PI_DISABLED_EXTENSIONS:+,$PI_DISABLED_EXTENSIONS}"
 
+_op_token_file="${XDG_CONFIG_HOME:-$HOME/.config}/op/agent-service-account-token"
+if [ -z "${OP_SERVICE_ACCOUNT_TOKEN:-}" ] && [ -r "$_op_token_file" ]; then
+  OP_SERVICE_ACCOUNT_TOKEN="$(tr -d '\r\n' <"$_op_token_file")"
+  export OP_SERVICE_ACCOUNT_TOKEN
+fi
+
 # mcp__t3__*: the user-level t3 MCP server duplicates the tools T3 Code injects.
 exec pi --exclude-tools 'subagent*,agent_message,secret_*,mcp__t3__*' "$@"

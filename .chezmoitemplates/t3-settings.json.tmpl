@@ -1,18 +1,47 @@
 {{- /*
   A T3 Code settings file (settings.json or client-settings.json) with the keys
-  of t3/<name>.managed.json replaced at the top level, objects as a whole. The
+  of t3/<name>.managed.json replaced at the top level, objects as a whole
+  (except mcpServers, which merges per-server keys so UI-added servers survive). The
   rest is state T3 Code writes: onboarding, project and environment ids, the
-  model lists, and the defaultTheme set-theme publishes. Go templates can't
-  keep key order, so when nothing managed changed, the file is returned
-  untouched instead of re-sorted.
-  Called with dict "stdin" (the current file) and "managed" (the repo path).
+  model lists, and the defaultTheme set-theme publishes. When opToken is given,
+  OP_SERVICE_ACCOUNT_TOKEN is injected (marked sensitive) into every provider
+  instance's environment list. Go templates can't keep key order, so when
+  nothing managed changed, the file is returned untouched instead of re-sorted.
+  Called with dict "stdin" (the current file), "managed" (the repo path), and
+  optional "opToken" (1Password service account token for agents).
 */ -}}
 {{- $current := .stdin | trim -}}
 {{- $settings := dict -}}
 {{- if $current }}{{ $settings = fromJson $current }}{{ end -}}
 {{- $before := toJson $settings -}}
 {{- range $key, $value := include .managed | fromJson -}}
-{{-   $_ := set $settings $key $value -}}
+{{-   if and (eq $key "mcpServers") (hasKey $settings "mcpServers") -}}
+{{-     $merged := index $settings "mcpServers" -}}
+{{-     range $srvName, $srvCfg := $value -}}
+{{-       $_ := set $merged $srvName $srvCfg -}}
+{{-     end -}}
+{{-     $_ := set $settings "mcpServers" $merged -}}
+{{-   else -}}
+{{-     $_ := set $settings $key $value -}}
+{{-   end -}}
+{{- end -}}
+{{- $opToken := get . "opToken" | default "" | trim -}}
+{{- if and $opToken (hasKey $settings "providerInstances") -}}
+{{-   $providers := index $settings "providerInstances" -}}
+{{-   range $providerName, $provider := $providers -}}
+{{-     $env := list -}}
+{{-     if hasKey $provider "environment" -}}
+{{-       range (index $provider "environment") -}}
+{{-         if ne (get . "name") "OP_SERVICE_ACCOUNT_TOKEN" -}}
+{{-           $env = append $env . -}}
+{{-         end -}}
+{{-       end -}}
+{{-     end -}}
+{{-     $env = append $env (dict "name" "OP_SERVICE_ACCOUNT_TOKEN" "value" $opToken "sensitive" true) -}}
+{{-     $_ := set $provider "environment" $env -}}
+{{-     $_ := set $providers $providerName $provider -}}
+{{-   end -}}
+{{-   $_ := set $settings "providerInstances" $providers -}}
 {{- end -}}
 {{- if eq $before (toJson $settings) -}}
 {{-   .stdin -}}

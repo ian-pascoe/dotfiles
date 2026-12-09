@@ -1,0 +1,12 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- $tokenPath := joinPath .chezmoi.homeDir ".config" "op" "agent-service-account-token" -}}
+{{- $opToken := "" -}}
+{{- $tokenStat := stat $tokenPath -}}
+{{- if and $tokenStat (eq $tokenStat.type "file") -}}
+{{-   if eq .chezmoi.os "windows" -}}
+{{-     $opToken = output "pwsh" "-NoProfile" "-Command" (printf "(Get-Content -Raw -LiteralPath %s).Trim()" ($tokenPath | quote)) | trim -}}
+{{-   else -}}
+{{-     $opToken = output "cat" $tokenPath | trim -}}
+{{-   end -}}
+{{- end -}}
+{{- includeTemplate "t3-settings.json.tmpl" (dict "stdin" .chezmoi.stdin "managed" "t3/settings.managed.json" "opToken" $opToken) -}}

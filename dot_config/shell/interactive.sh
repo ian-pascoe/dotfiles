@@ -256,4 +256,34 @@ if _shell_init_cache "zoxide.$_shell_name" zoxide init "$_shell_name"; then
   alias cd='zd'
 fi
 
+## 1Password service account for CLI agents
+# Scopes standalone agent CLIs to the Agents vault without desktop prompts while
+# keeping interactive `op` in this shell on the 1Password desktop app.
+_run_with_agent_op_token() {
+  local _op_token_file="${XDG_CONFIG_HOME:-$HOME/.config}/op/agent-service-account-token"
+  if [ -z "${OP_SERVICE_ACCOUNT_TOKEN:-}" ] && [ -r "$_op_token_file" ]; then
+    OP_SERVICE_ACCOUNT_TOKEN="$(tr -d '\r\n' <"$_op_token_file")" command "$@"
+  else
+    command "$@"
+  fi
+}
+if command -v agy &>/dev/null; then
+  agy() { _run_with_agent_op_token agy "$@"; }
+fi
+if command -v opencode &>/dev/null; then
+  opencode() { _run_with_agent_op_token opencode "$@"; }
+fi
+if command -v pi &>/dev/null; then
+  pi() { _run_with_agent_op_token pi "$@"; }
+fi
+if command -v claude &>/dev/null; then
+  claude() { _run_with_agent_op_token claude "$@"; }
+fi
+if command -v codex &>/dev/null; then
+  codex() { _run_with_agent_op_token codex "$@"; }
+fi
+if command -v hermes &>/dev/null; then
+  hermes() { _run_with_agent_op_token hermes "$@"; }
+fi
+
 unset _shell_name
