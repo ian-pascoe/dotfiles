@@ -50,14 +50,14 @@
       "updatedAt": "2026-11-13T14:44:14.124Z"
     },
     "agent-desktop": {
-      "commit": "6956fe0716d9f34741482e9eb7a355c1c7d5b37f",
+      "commit": "76cee7d3800d2031c2b67da1f5f04b463ed88e2a",
       "installedAt": "2026-11-03T13:46:38.618Z",
-      "skillFolderHash": "c174d37f44316b3bb1daa664e26ce223cdb07b8d",
+      "skillFolderHash": "a2b495aff5d88c793f60eed411ceae4915c153db",
       "skillPath": "skills/agent-desktop/SKILL.md",
       "source": "vercel-labs/agent-desktop",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/agent-desktop.git",
-      "updatedAt": "2026-12-08T10:06:34.725Z"
+      "updatedAt": "2026-12-09T12:09:34.491Z"
     },
     "ai-seo": {
       "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4",
@@ -216,14 +216,14 @@
       "updatedAt": "2026-08-28T11:28:58.025Z"
     },
     "copywriting": {
-      "commit": "7f27586ad939437a79600c5643278073cdbc089d",
+      "commit": "911ac974ec2f6891e99622f6fa4b5233fde86878",
       "installedAt": "2026-12-05T12:51:25.559Z",
-      "skillFolderHash": "1987bb2691c0de702a0563bc805be6185c9bf683",
+      "skillFolderHash": "c786cae5ccd6a1c7b7d06ae9ee5a93e8f11ff2f6",
       "skillPath": "skills/copywriting/SKILL.md",
       "source": "coreyhaines31/marketingskills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/coreyhaines31/marketingskills.git",
-      "updatedAt": "2026-12-05T12:51:44.189Z"
+      "updatedAt": "2026-12-09T12:09:34.567Z"
     },
     "deslop": {
       "installedAt": "2026-08-21T17:54:16.644Z",
@@ -374,14 +374,14 @@
       "updatedAt": "2026-11-22T11:59:21.542Z"
     },
     "grilling": {
-      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "commit": "1fffdf0c54d934d4cde43044cdf7477ec5284dfd",
       "installedAt": "2026-06-26T01:17:29.448Z",
-      "skillFolderHash": "cc8ff87b358cf0330007c7538574bc274154869a",
+      "skillFolderHash": "0c1baffd5df8c711b6cb2c68948d671fbfa745fb",
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-05T12:51:13.326Z"
+      "updatedAt": "2026-12-09T12:09:34.606Z"
     },
     "handoff": {
       "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
