@@ -1,5 +1,11 @@
 Include ~/.orbstack/ssh/config
 
+Host router 192.168.50.1
+  HostName 192.168.50.1
+  User admin
+  ForwardAgent no
+  ForwardX11 no
+
 Host *
   AddKeysToAgent yes
   ForwardAgent yes

@@ -3,12 +3,13 @@
   "worktreesDirectory": "~/.worktrees",
   "fastWorktreeCheckout": true,
   "storageCleanup": {
-    "worktreeAfterDays": 8,
-    "worktreeSettledAfterDays": 8,
+    "worktreeAfterDays": 4,
+    "worktreeSettledAfterDays": 0,
     "worktreeOnMerge": true,
     "worktreeOnDelete": true,
-    "browserArtifactsAfterDays": 14,
-    "logsAfterDays": 7
+    "worktreeUnchanged": true,
+    "browserArtifactsAfterDays": 7,
+    "logsAfterDays": 3
   },
   "idleCompaction": "onReturn",
   "promptSuggestionsEnabled": true,

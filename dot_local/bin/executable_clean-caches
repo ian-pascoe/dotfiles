@@ -213,7 +213,7 @@ if has mise; then
 	if [ -n "$dry_run" ]; then
 		step mise prune --tools --dry-run
 	else
-		step mise prune --tools
+		step mise prune --tools --yes
 		step mise cache prune
 	fi
 fi
@@ -505,8 +505,117 @@ prune_misc_caches() {
 	fi
 }
 
+# Antigravity ACP provider state: per-session brain/ (artifacts, scratch, logs)
+# and conversations/ (.db + -shm/-wal) grow unbounded under parallel agent runs.
+# Prune sessions idle >= 7d (3d under low disk), checking .db and non-empty
+# .db-wal mtimes (ignoring read-only -shm touches) and guarding open files.
+prune_antigravity_acp() {
+	if [ -n "${ANTIGRAVITY_ACP_MAX_AGE_DAYS:-}" ]; then
+		max_age="$ANTIGRAVITY_ACP_MAX_AGE_DAYS"
+	elif [ -n "$low_disk" ]; then
+		max_age=3
+	else
+		max_age=7
+	fi
+
+	if has lsof; then
+		ensure_lsof
+		if [ -z "$lsof_ok" ]; then
+			log "skipping Antigravity ACP cleanup (lsof unavailable)"
+			return 0
+		fi
+	fi
+
+	brain_checked=0
+	brain_removed=0
+	conv_checked=0
+	conv_removed=0
+
+	for acp_dir in "$HOME/.t3/userdata/providers/antigravity"/*/antigravity-acp; do
+		[ -d "$acp_dir" ] || continue
+
+		: >"$work_dir/acp_open"
+		if [ -n "$lsof_ok" ]; then
+			ACP_PREFIX="$acp_dir/" awk '
+				BEGIN { p = ENVIRON["ACP_PREFIX"] }
+				/^n/ {
+					s = substr($0, 2)
+					if (index(s, p) == 1) print s
+				}
+			' "$work_dir/lsof" >"$work_dir/acp_open"
+		fi
+
+		if [ -d "$acp_dir/brain" ]; then
+			for bdir in "$acp_dir/brain"/*; do
+				[ -d "$bdir" ] || continue
+				brain_checked=$((brain_checked + 1))
+
+				if [ -n "$(find "$bdir" -mtime -"$max_age" -print -quit 2>/dev/null)" ]; then
+					continue
+				fi
+				if [ -s "$work_dir/acp_open" ] && grep -Fq "$bdir" "$work_dir/acp_open"; then
+					continue
+				fi
+
+				if [ -n "$dry_run" ]; then
+					brain_removed=$((brain_removed + 1))
+				else
+					if rm -rf "$bdir" 2>&1; then
+						brain_removed=$((brain_removed + 1))
+					else
+						log "failed ($?): rm -rf $bdir"
+					fi
+				fi
+			done
+		fi
+
+		if [ -d "$acp_dir/conversations" ]; then
+			n="$(find "$acp_dir/conversations" -maxdepth 1 -type f -name '*.db' 2>/dev/null | wc -l | tr -d ' ')"
+			conv_checked=$((conv_checked + n))
+			: >"$work_dir/acp_stale_dbs"
+			find "$acp_dir/conversations" -maxdepth 1 -type f -name '*.db' -mtime +"$((max_age - 1))" -print 2>/dev/null >"$work_dir/acp_stale_dbs"
+			while IFS= read -r db; do
+				[ -f "$db" ] || continue
+				if [ -s "${db}-wal" ] && [ -n "$(find "${db}-wal" -mtime -"$max_age" -print -quit 2>/dev/null)" ]; then
+					continue
+				fi
+				if [ -s "$work_dir/acp_open" ] && grep -Fq "$db" "$work_dir/acp_open"; then
+					continue
+				fi
+
+				if [ -n "$dry_run" ]; then
+					conv_removed=$((conv_removed + 1))
+				else
+					if rm -f "$db" "${db}-shm" "${db}-wal" 2>&1; then
+						conv_removed=$((conv_removed + 1))
+					else
+						log "failed ($?): rm -f $db"
+					fi
+				fi
+			done <"$work_dir/acp_stale_dbs"
+
+			# Clean up orphaned SQLite sidecar files whose .db is gone.
+			for sidecar in "$acp_dir/conversations"/*.db-shm "$acp_dir/conversations"/*.db-wal; do
+				[ -f "$sidecar" ] || continue
+				base_db="${sidecar%-shm}"
+				base_db="${base_db%-wal}"
+				[ -f "$base_db" ] && continue
+				if [ -s "$work_dir/acp_open" ] && grep -Fq "$sidecar" "$work_dir/acp_open"; then
+					continue
+				fi
+				[ -z "$dry_run" ] && rm -f "$sidecar" 2>/dev/null || true
+			done
+		fi
+	done
+
+	if [ $((brain_checked + conv_checked)) -gt 0 ]; then
+		log "Antigravity ACP (idle >= ${max_age}d): brain $brain_checked checked/$brain_removed ${dry_run:+would be }removed, conversations $conv_checked checked/$conv_removed ${dry_run:+would be }removed"
+	fi
+}
+
 prune_rust_targets
 prune_cargo_build_dir
+prune_antigravity_acp
 prune_misc_caches
 
 after="$(free_kib)"

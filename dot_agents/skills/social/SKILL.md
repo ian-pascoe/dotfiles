@@ -2,7 +2,7 @@
 name: social
 description: "When the user wants organic social content for LinkedIn, X, Instagram, TikTok, or Facebook, or asks what to post, which format to favor, or from which account: posts, threads, carousels, short-form video scripts, calendars, build-in-public posts from commits, listening. No AI tells like 'it's not X, it's Y' or broetry. For content strategy, see content-strategy. For paid ads, see ad-creative. For press, see public-relations."
 metadata:
-  version: 2.7.0
+  version: 2.7.1
 ---
 
 # Social Content
@@ -299,7 +299,7 @@ Keep the platform's raw metrics and show your review separately. Reply volume ca
 - Increase engagement with others
 
 **If reach is declining:**
-- Avoid bare link-card posts (keep links in comments on LinkedIn; on X, pair the main URL with native video/image instead of a bare link card — see [x-algorithm.md](references/x-algorithm.md))
+- Avoid external links in post body
 - Increase posting frequency
 - Engage more in comments
 - Test video/visual content
