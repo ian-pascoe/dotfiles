@@ -1,32 +1,86 @@
 {{ if ne .chezmoi.os "windows" -}}
 #!/bin/sh
-# Antigravity skills: ~/.agents/skills is the source of truth. Link each skill
-# into ~/.gemini/config/skills one by one (leaving any Antigravity-installed
-# skills alone). T3 Code already symlinks ~/.gemini/config/skills into its
-# isolated GEMINI_HOME, so both standalone `agy` and T3 Code pick these up.
-# Links into ~/.agents/skills whose skill is gone are pruned.
-{{- $names := list -}}
-{{- range glob (joinPath .chezmoi.sourceDir "dot_agents/skills/*/SKILL.md") -}}
-  {{- $names = append $names (base (dir .)) -}}
+# Antigravity skills: ~/.agents/skills is the source of truth. Copy each skill
+# into ~/.gemini/config/skills as real files (not symlinks: Antigravity 1.5.29+
+# canonicalizes symlinks in read_file and blocks paths under ~/.agents). Leaves
+# Antigravity-installed or dot_gemini-owned skills (e.g. gemini-frontend-design)
+# alone, and prunes synced copies or legacy symlinks once removed from
+# ~/.agents/skills. T3 Code symlinks ~/.gemini/config/skills into its isolated
+# GEMINI_HOME, so both standalone `agy` and T3 Code pick these up.
+{{- $entries := list -}}
+{{- range glob (joinPath .chezmoi.sourceDir "dot_agents/skills/**/*") -}}
+  {{- $st := stat . -}}
+  {{- if and $st (eq $st.type "file") -}}
+    {{- $entries = append $entries (printf "%s:%s" (trimPrefix (joinPath $.chezmoi.sourceDir "dot_agents/skills/") .) (include . | sha256sum)) -}}
+  {{- end -}}
 {{- end -}}
-{{- range glob (joinPath .chezmoi.homeDir ".agents/skills/*/SKILL.md") -}}
-  {{- $names = append $names (base (dir .)) -}}
+{{- range glob (joinPath .chezmoi.homeDir ".agents/skills/**/*") -}}
+  {{- $st := stat . -}}
+  {{- if and $st (eq $st.type "file") -}}
+    {{- $entries = append $entries (printf "%s:%s" (trimPrefix (joinPath $.chezmoi.homeDir ".agents/skills/") .) (include . | sha256sum)) -}}
+  {{- end -}}
 {{- end }}
-# skills: {{ $names | uniq | sortAlpha | join "\n" | sha256sum }}
+# skills: {{ $entries | uniq | sortAlpha | join "\n" | sha256sum }}
 set -eu
 src="$HOME/.agents/skills"
 dst="$HOME/.gemini/config/skills"
+manifest="$dst/.synced-from-agents"
 [ -d "$src" ] || exit 0
 mkdir -p "$dst"
+
+is_managed() {
+  [ -f "$manifest" ] && grep -Fxq -- "$1" "$manifest"
+}
+
+tmp_manifest=$(mktemp "$dst/.synced-from-agents.XXXXXX")
+trap 'rm -f "$tmp_manifest"' EXIT
+
 for dir in "$src"/*/; do
+  [ -d "$dir" ] || continue
   name=$(basename "$dir")
   [ -f "$dir/SKILL.md" ] || continue
-  [ -e "$dst/$name" ] || [ -L "$dst/$name" ] || ln -s "../../../.agents/skills/$name" "$dst/$name"
+  target="$dst/$name"
+
+  if [ -L "$target" ]; then
+    case $(readlink "$target") in
+    ../../../.agents/skills/* | "$src"/*) rm "$target" ;;
+    *) continue ;;
+    esac
+  elif [ -e "$target" ] && ! is_managed "$name"; then
+    continue
+  fi
+
+  if command -v rsync >/dev/null 2>&1; then
+    mkdir -p "$target"
+    rsync -aL --delete "$dir" "$target/"
+  else
+    rm -rf "$target"
+    cp -RLp "${dir%/}" "$target"
+  fi
+  printf '%s\n' "$name" >> "$tmp_manifest"
 done
+
+# Prune legacy symlinks pointing into ~/.agents/skills whose skill is gone
 for link in "$dst"/*; do
-  [ -L "$link" ] && [ ! -e "$link" ] || continue
+  [ -L "$link" ] || continue
   case $(readlink "$link") in
   ../../../.agents/skills/* | "$src"/*) rm "$link" ;;
   esac
 done
+
+# Prune previously synced copies removed from ~/.agents/skills
+if [ -f "$manifest" ]; then
+  while IFS= read -r old; do
+    [ -n "$old" ] || continue
+    case "$old" in
+    */* | . | ..) continue ;;
+    esac
+    if ! grep -Fxq -- "$old" "$tmp_manifest"; then
+      rm -rf "$dst/$old"
+    fi
+  done < "$manifest"
+fi
+
+mv "$tmp_manifest" "$manifest"
+trap - EXIT
 {{ end -}}

@@ -1,5 +1,5 @@
 [build]
-build-dir = "{cargo-cache-home}/build"
+build-dir = "{cargo-cache-home}/build/{workspace-path-hash}"
 
 [profile.dev]
 debug = "line-tables-only"
