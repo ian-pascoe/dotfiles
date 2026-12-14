@@ -3,12 +3,16 @@
   of t3/<name>.managed.json replaced at the top level, objects as a whole
   (except mcpServers, which merges per-server keys so UI-added servers survive). The
   rest is state T3 Code writes: onboarding, project and environment ids, the
-  model lists, and the defaultTheme set-theme publishes. When opToken is given,
-  OP_SERVICE_ACCOUNT_TOKEN is injected (marked sensitive) into every provider
-  instance's environment list. Go templates can't keep key order, so when
-  nothing managed changed, the file is returned untouched instead of re-sorted.
+  model lists, and the defaultTheme set-theme publishes. When hasOpToken is true,
+  a valueRedacted OP_SERVICE_ACCOUNT_TOKEN stub is injected into every provider
+  instance's environment list while run_before_29-t3-op-secret.* syncs the
+  actual secret into ~/.t3/userdata/secrets/provider-env-*.bin, so settings.json
+  (and `chezmoi diff`) never contain the plaintext token. Go templates can't keep
+  key order, so when nothing managed changed, the file is returned untouched
+  instead of re-sorted.
   Called with dict "stdin" (the current file), "managed" (the repo path), and
-  optional "opToken" (1Password service account token for agents).
+  optional "hasOpToken" (bool: whether ~/.config/op/agent-service-account-token
+  is present and non-empty).
 */ -}}
 {{- $current := .stdin | trim -}}
 {{- $settings := dict -}}
@@ -25,8 +29,8 @@
 {{-     $_ := set $settings $key $value -}}
 {{-   end -}}
 {{- end -}}
-{{- $opToken := get . "opToken" | default "" | trim -}}
-{{- if and $opToken (hasKey $settings "providerInstances") -}}
+{{- $hasOpToken := get . "hasOpToken" | default false -}}
+{{- if and $hasOpToken (hasKey $settings "providerInstances") -}}
 {{-   $providers := index $settings "providerInstances" -}}
 {{-   range $providerName, $provider := $providers -}}
 {{-     $env := list -}}
@@ -37,7 +41,7 @@
 {{-         end -}}
 {{-       end -}}
 {{-     end -}}
-{{-     $env = append $env (dict "name" "OP_SERVICE_ACCOUNT_TOKEN" "value" $opToken "sensitive" true) -}}
+{{-     $env = append $env (dict "name" "OP_SERVICE_ACCOUNT_TOKEN" "value" "" "sensitive" true "valueRedacted" true) -}}
 {{-     $_ := set $provider "environment" $env -}}
 {{-     $_ := set $providers $providerName $provider -}}
 {{-   end -}}

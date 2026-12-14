@@ -1,5 +1,15 @@
 [
   {
+    "key": "ctrl+shift+,",
+    "command": "composer.decreaseEffort",
+    "when": "!terminalFocus && !previewFocus && (!editableFocus || composerFocus)"
+  },
+  {
+    "key": "ctrl+shift+.",
+    "command": "composer.increaseEffort",
+    "when": "!terminalFocus && !previewFocus && (!editableFocus || composerFocus)"
+  },
+  {
     "key": "escape",
     "command": "thread.stop",
     "when": "!terminalFocus && !previewFocus && (!editableFocus || (composerFocus && composerEmpty))"

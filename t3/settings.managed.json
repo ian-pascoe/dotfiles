@@ -12,8 +12,6 @@
     "logsAfterDays": 3
   },
   "idleCompaction": "onReturn",
-  "promptSuggestionsEnabled": true,
-  "linkedEnvironmentsEnabled": true,
   "addProjectBaseDirectory": "~/src",
   "branchNamingMode": "semantic",
   "removeAgentCreditsOnMerge": true,
