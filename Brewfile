@@ -1,9 +1,8 @@
-tap "abue-ammar/tinycast", trusted: true
 tap "anomalyco/tap"
 tap "felixkratz/formulae", "https://github.com/FelixKratz/homebrew-formulae", trusted: true
 tap "homebrew/core"
 tap "nikitabobko/tap", trusted: true
-tap "spiritledsoftware/tap"
+tap "spiritledsoftware/tap", trusted: true
 tap "steipete/tap", trusted: true
 tap "yakitrak/yakitrak", trusted: true
 # Automatic configure script builder
@@ -139,12 +138,12 @@ cask "nikitabobko/tap/aerospace", trusted: true
 cask "aldente"
 # Agent orchestration platform
 cask "antigravity"
-# Tool to flash OS images to SD cards & USB drives
-cask "balenaetcher"
 # Display management tool
 cask "betterdisplay"
 # Menu bar usage monitor for Codex and Claude
 cask "steipete/tap/codexbar", trusted: true
+# Tool to flash OS images to SD cards & USB drives
+cask "etcher"
 # Neo-grotesque sans serif typeface for Latin and Cyrillic
 cask "font-geist"
 # Geist Mono patched with Nerd Fonts developer icons
@@ -173,6 +172,8 @@ cask "karabiner-elements"
 cask "keycastr"
 # App to manage software development and track bugs
 cask "linear"
+# File system integration
+cask "macfuse"
 # Deep clean, analyze, and optimize app
 cask "mole-app"
 # Knowledge base that works on top of a local folder of plain text Markdown files

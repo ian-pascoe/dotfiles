@@ -1,0 +1,2 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- includeTemplate "t3-keybindings.json.tmpl" (dict "stdin" .chezmoi.stdin "managed" "t3/keybindings.managed.json") -}}

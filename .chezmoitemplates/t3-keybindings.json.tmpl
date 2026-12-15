@@ -1,0 +1,51 @@
+{{- /*
+  T3 Code's keybindings.json with every (command, when) group present in
+  t3/keybindings.managed.json replaced in-place, preserving T3's ordering and
+  all unmanaged default bindings. Managed groups not yet present in the file
+  are appended. When nothing managed changed, the file is returned untouched so
+  existing key order and formatting are preserved.
+  Called with dict "stdin" (the current file) and "managed" (the repo path).
+*/ -}}
+{{- $current := .stdin | trim -}}
+{{- $existing := list -}}
+{{- if $current }}{{ $existing = fromJson $current }}{{ end -}}
+{{- $before := toJson $existing -}}
+{{- $managed := include .managed | fromJson -}}
+{{- $managedByGroup := dict -}}
+{{- $managedOrder := list -}}
+{{- range $entry := $managed -}}
+{{-   $group := printf "%s\x00%s" (get $entry "command" | default "") (get $entry "when" | default "") -}}
+{{-   if not (hasKey $managedByGroup $group) -}}
+{{-     $_ := set $managedByGroup $group (list $entry) -}}
+{{-     $managedOrder = append $managedOrder $group -}}
+{{-   else -}}
+{{-     $_ := set $managedByGroup $group (append (index $managedByGroup $group) $entry) -}}
+{{-   end -}}
+{{- end -}}
+{{- $emitted := dict -}}
+{{- $result := list -}}
+{{- range $entry := $existing -}}
+{{-   $group := printf "%s\x00%s" (get $entry "command" | default "") (get $entry "when" | default "") -}}
+{{-   if hasKey $managedByGroup $group -}}
+{{-     if not (hasKey $emitted $group) -}}
+{{-       range (index $managedByGroup $group) -}}
+{{-         $result = append $result . -}}
+{{-       end -}}
+{{-       $_ := set $emitted $group true -}}
+{{-     end -}}
+{{-   else -}}
+{{-     $result = append $result $entry -}}
+{{-   end -}}
+{{- end -}}
+{{- range $group := $managedOrder -}}
+{{-   if not (hasKey $emitted $group) -}}
+{{-     range (index $managedByGroup $group) -}}
+{{-       $result = append $result . -}}
+{{-     end -}}
+{{-   end -}}
+{{- end -}}
+{{- if eq $before (toJson $result) -}}
+{{-   .stdin -}}
+{{- else -}}
+{{-   toPrettyJson $result -}}
+{{- end -}}

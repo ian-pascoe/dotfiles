@@ -19,9 +19,10 @@
 - Edit Tern config in `tern/`. Each OS's Tern config directory in the source
   state holds only stubs that include it; add a stub to every OS tree when
   adding a file (`tern/os-trees.test.ts` checks).
-- T3 Code settings: edit the managed keys in `t3/settings.managed.json` (server)
-  and `t3/client-settings.managed.json` (desktop); keys left out are T3 Code's
-  own state. `keybindings.json` is managed whole.
+- T3 Code settings: edit the managed entries in `t3/settings.managed.json`
+  (server), `t3/client-settings.managed.json` (desktop), and
+  `t3/keybindings.managed.json` (keybindings, merged by `(command, when)`);
+  keys and bindings left out are T3 Code's own state and defaults.
 - Zed: edit `dot_config/zed/` (managed whole); Windows's
   `AppData/Roaming/Zed/` holds only stubs that include it
   (`dot_config/zed/zed.test.ts` checks). Check keymap actions against
