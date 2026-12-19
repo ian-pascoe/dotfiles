@@ -80,6 +80,22 @@
         "headers": []
       }
     },
+    "executor-local": {
+      "enabled": true,
+      "transport": {
+        "type": "http",
+        "url": "http://127.0.0.1:4312/mcp",
+        "headers": []
+      }
+    },
+    "t3flare-settings": {
+      "enabled": true,
+      "transport": {
+        "type": "http",
+        "url": "https://t3.ianpascoe.dev/_t3flare/mcp",
+        "headers": []
+      }
+    },
     "offrig": {
       "enabled": true,
       "transport": {

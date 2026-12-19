@@ -50,14 +50,14 @@
       "updatedAt": "2026-11-13T14:44:14.124Z"
     },
     "agent-desktop": {
-      "commit": "2edc6b7430818cf006ff9f6cd1de726034be9e58",
+      "commit": "5cea3a7d4a06193191602e34b11f61e2d70ddbd6",
       "installedAt": "2026-11-03T13:46:38.618Z",
-      "skillFolderHash": "0a8a50860d81b649fdb2c2c5a5aed6e0c29fff9e",
+      "skillFolderHash": "526fcb2e5e6d7f4a4c3167b0d1b0b36eb87a7f37",
       "skillPath": "skills/agent-desktop/SKILL.md",
       "source": "vercel-labs/agent-desktop",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/agent-desktop.git",
-      "updatedAt": "2026-12-12T12:35:51.280Z"
+      "updatedAt": "2026-12-18T02:16:05.387Z"
     },
     "ai-seo": {
       "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
@@ -637,14 +637,14 @@
       "updatedAt": "2026-11-30T11:24:55.002Z"
     },
     "setup-matt-pocock-skills": {
-      "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-06-02T18:41:50.600Z",
-      "skillFolderHash": "c85acd4903824897834415e21a54643ca9b9c4c9",
+      "skillFolderHash": "6127a96e3b4cb8bdb3a5f088d3a549c20863c3e0",
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-14T10:11:51.233Z"
+      "updatedAt": "2026-12-19T10:20:27.310Z"
     },
     "sharpen": {
       "installedAt": "2026-10-28T11:17:14.487Z",
@@ -806,24 +806,24 @@
       "updatedAt": "2026-10-07T09:20:28.333Z"
     },
     "wayfinder": {
-      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "commit": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "installedAt": "2026-07-09T16:48:12.428Z",
-      "skillFolderHash": "1ff04a2f61432554ac7cac676c0b01e682474dd6",
+      "skillFolderHash": "d1a09107256c675ba10ad0947ca14f348e68accd",
       "skillPath": "skills/engineering/wayfinder/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-12T12:35:51.389Z"
+      "updatedAt": "2026-12-18T02:16:05.409Z"
     },
     "wizard": {
-      "commit": "5da0a4333732cf4228a9a8cdb3559d0032ae96ef",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "installedAt": "2026-08-05T10:46:49.752Z",
-      "skillFolderHash": "937925e7d23471881ab9cdd0c04cc61af9c36a4d",
+      "skillFolderHash": "911dd23e736b0e9446790281d29c69e4413c7113",
       "skillPath": "skills/engineering/wizard/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-04T15:46:20.175Z"
+      "updatedAt": "2026-12-19T10:20:27.328Z"
     },
     "writing-for-agents": {
       "installedAt": "2026-08-05T10:46:49.752Z",
