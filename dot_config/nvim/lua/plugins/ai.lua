@@ -1,48 +1,65 @@
--- Same LLM proxy that pi uses, with the same API key: chezmoi writes it into
--- pi's models.json from 1Password, so read it from there.
-local proxy_api_url = 'https://api.ai.ianpascoe.dev'
-local proxy_api_key
+-- OpenCode Go direct inference endpoint using the active OpenCode CLI credential
+-- (`opencode auth export opencode`, or `OPENCODE_API_KEY` if set).
+local opencode_go_api_url = 'https://opencode.ai/inference/go/openai/v1'
+local opencode_session_id = string.format('minuet-%d-%d', vim.fn.getpid(), os.time())
+local opencode_token = { value = nil, refresh_at = 0 }
 
-local function pi_models_path()
-  local agent_dir = vim.env.PI_CODING_AGENT_DIR
-  agent_dir = agent_dir and vim.fn.expand(agent_dir) or vim.fs.joinpath(vim.uv.os_homedir(), '.pi', 'agent')
-  return vim.fs.joinpath(agent_dir, 'models.json')
-end
-
---- The literal apiKey of a pi provider pointed at the proxy, or nil.
-local function read_proxy_api_key()
-  local path = pi_models_path()
-  local ok, config = pcall(function()
-    return vim.json.decode(table.concat(vim.fn.readfile(path), '\n'))
-  end)
-  if not ok or type(config) ~= 'table' or type(config.providers) ~= 'table' then
+--- Read the active OpenCode credential token and expiry (unix seconds) from `opencode auth export`.
+---@return string?, number?
+local function read_opencode_token()
+  if vim.fn.executable('opencode') ~= 1 then
     return nil
   end
-  for _, provider in pairs(config.providers) do
-    local key = provider.apiKey
-    if
-      type(provider.baseUrl) == 'string'
-      and vim.startswith(provider.baseUrl, proxy_api_url)
-      and type(key) == 'string'
-      and key ~= ''
-      and not key:find('^!')
-      and not key:find('%$')
-    then
-      return key
+  local result = vim.system({ 'opencode', 'auth', 'export', 'opencode' }, { text = true }):wait()
+  if result.code ~= 0 then
+    return nil
+  end
+  local ok, creds = pcall(vim.json.decode, result.stdout or '')
+  if not ok or type(creds) ~= 'table' then
+    return nil
+  end
+  local selected
+  for _, cred in ipairs(creds) do
+    if type(cred) == 'table' and cred.integrationID == 'opencode' then
+      selected = cred
+      if cred.active then
+        break
+      end
     end
   end
+  local value = selected and selected.value
+  if type(value) ~= 'table' then
+    return nil
+  end
+  local token = value.type == 'oauth' and value.access or value.key
+  if type(token) ~= 'string' or token == '' then
+    return nil
+  end
+  local exp = tonumber(value.expires)
+  if exp then
+    -- OpenCode stores OAuth expiry in milliseconds.
+    exp = exp > 1e12 and math.floor(exp / 1000) or exp
+  end
+  return token, exp
 end
 
-local function proxy_key()
-  proxy_api_key = proxy_api_key or read_proxy_api_key()
-  if not proxy_api_key then
-    vim.notify_once(
-      'minuet: no API key for ' .. proxy_api_url .. ' in ' .. pi_models_path() .. '; run `chezmoi apply ~/.pi/agent/models.json`',
-      vim.log.levels.WARN
-    )
+local function opencode_key()
+  local env_key = vim.env.OPENCODE_API_KEY
+  if type(env_key) == 'string' and env_key ~= '' then
+    return env_key
+  end
+  local now = os.time()
+  if now < opencode_token.refresh_at then
+    return opencode_token.value or ''
+  end
+  local token, exp = read_opencode_token()
+  if not token then
+    opencode_token = { value = nil, refresh_at = now + 60 }
+    vim.notify_once('minuet: no OpenCode Go credential found; run `opencode auth login` or set OPENCODE_API_KEY', vim.log.levels.WARN)
     return ''
   end
-  return proxy_api_key
+  opencode_token = { value = token, refresh_at = exp and math.max(exp - 60, now + 60) or math.huge }
+  return token
 end
 
 return {
@@ -103,16 +120,15 @@ return {
       debounce = 600, -- Increase to reduce costs and avoid rate limits
       provider_options = {
         openai_compatible = {
-          api_key = proxy_key,
-          end_point = proxy_api_url .. '/chat/completions',
-          -- Benchmarked against the proxy's models (2026-10): best speed/accuracy
-          -- trade-off. Runner-up: 'hy4-preview' (more accurate, ~2x slower).
-          model = 'gemini-3-flash',
-          name = 'proxy',
+          api_key = opencode_key,
+          end_point = opencode_go_api_url .. '/chat/completions',
+          model = 'deepseek-v4.1-flash',
+          name = 'opencode-go',
           stream = false,
           transform = {
             function(args)
-              args.headers['User-Agent'] = 'minuet-ai.nvim'
+              args.headers['User-Agent'] = 'minuet-ai.nvim/1.0'
+              args.headers['x-opencode-session'] = opencode_session_id
               return args
             end,
           },
