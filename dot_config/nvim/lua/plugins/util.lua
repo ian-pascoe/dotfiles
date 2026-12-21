@@ -136,15 +136,44 @@ local function tern_neighbor(leaves, me, dir)
   return best
 end
 
+local function tern_bin()
+  local bin = vim.fn.exepath('tern')
+  if bin ~= '' then
+    return bin
+  end
+  local home = vim.uv.os_homedir()
+  local candidates = vim.fn.has('win32') == 1
+      and {
+        vim.fs.joinpath(vim.env.LOCALAPPDATA or '', 'Programs', 'Tern', 'tern.exe'),
+        vim.fs.joinpath(vim.env.LOCALAPPDATA or '', 'Tern', 'tern.exe'),
+        vim.fs.joinpath(home, '.local', 'bin', 'tern.exe'),
+      }
+    or {
+      '/Applications/Tern.app/Contents/MacOS/tern',
+      vim.fs.joinpath(home, 'Applications', 'Tern.app', 'Contents', 'MacOS', 'tern'),
+      vim.fs.joinpath(home, '.local', 'bin', 'tern'),
+    }
+  for _, path in ipairs(candidates) do
+    if path ~= '' and vim.fn.executable(path) == 1 then
+      return path
+    end
+  end
+  return nil
+end
+
 local function tern_navigate(wincmd, dir)
   return function()
     local prev = vim.api.nvim_get_current_win()
     vim.cmd('wincmd ' .. wincmd)
-    if vim.api.nvim_get_current_win() ~= prev or vim.fn.executable('tern') ~= 1 then
+    if vim.api.nvim_get_current_win() ~= prev then
+      return
+    end
+    local bin = tern_bin()
+    if not bin then
       return
     end
 
-    local result = vim.system({ 'tern', 'ls', '--json' }, { text = true }):wait(2000)
+    local result = vim.system({ bin, 'ls', '--json' }, { text = true }):wait(2000)
     local ok, ls = pcall(vim.json.decode, result.stdout or '')
     if result.code ~= 0 or not ok or type(ls) ~= 'table' then
       return
@@ -157,7 +186,7 @@ local function tern_navigate(wincmd, dir)
           if leaf.id == pane then
             local target = not tab.zoomed and tern_neighbor(leaves, leaf, dir)
             if target then
-              vim.system({ 'tern', 'focus', string.format('%d', target.id) })
+              vim.system({ bin, 'focus', string.format('%d', target.id) })
             end
             return
           end

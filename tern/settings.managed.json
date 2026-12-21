@@ -2,13 +2,13 @@
   "agent_command": "pi",
   "code_font": "GeistMono Nerd Font",
   "font_family": "GeistMono Nerd Font",
-  "font_family_bold": "GeistMono Nerd Font ",
+  "font_family_bold": "GeistMono Nerd Font",
   "font_family_bold_italic": "GeistMono Nerd Font",
   "font_family_italic": "GeistMono Nerd Font",
   "font_size": 11,
   "keybinds": {
-    "ctrl+insert": "edit.copy",
-    "shift+insert": "edit.paste",
+    "ctrl+insert": ["edit.copy", "copy"],
+    "shift+insert": ["edit.paste", "paste"],
     "ctrl+space>q": "reload_config",
     "ctrl+space>shift+/": "palette",
     "ctrl+space>shift+;": "palette",
@@ -16,10 +16,11 @@
     "ctrl+space>d": "quit",
     "ctrl+space>b": "toggle_sidebar",
 
-    "ctrl+space>ctrl+left": "resize_split:left",
-    "ctrl+space>ctrl+down": "resize_split:down",
-    "ctrl+space>ctrl+up": "resize_split:up",
-    "ctrl+space>ctrl+right": "resize_split:right",
+    "ctrl+space>r": "plugin.resize-mode.enter",
+    "ctrl+space>ctrl+left": "plugin.resize-mode.enter",
+    "ctrl+space>ctrl+down": "plugin.resize-mode.enter",
+    "ctrl+space>ctrl+up": "plugin.resize-mode.enter",
+    "ctrl+space>ctrl+right": "plugin.resize-mode.enter",
 
     "alt+p": "previous_tab",
     "alt+n": "next_tab",
@@ -27,7 +28,7 @@
     "alt+shift+n": "plugin.herdr.next_session",
 
     "ctrl+space>space": "switch_session",
-    "ctrl+space>alt+g": "plugin.herdr.goto",
+    "ctrl+space>alt+g": "find_pane",
     "ctrl+space>shift+c": "new_session",
     "ctrl+space>shift+r": "rename_session",
     "ctrl+space>shift+d": "close_session",
@@ -46,7 +47,7 @@
     "ctrl+space>shift+w": "plugin.worktrees.open",
     "ctrl+space>alt+w": "plugin.worktrees.remove",
     "ctrl+space>shift+o": "plugin.layouts.dev",
-    "ctrl+space>w": "new_browser_block",
+    "ctrl+space>w": "plugin.herdr.browser",
 
     "ctrl+space>c": "new_tab",
     "ctrl+space>,": "rename_tab",
@@ -75,7 +76,7 @@
     "ctrl+space>shift+k": "move_pane:up",
     "ctrl+space>shift+l": "move_pane:right",
 
-    "ctrl+space>g": "plugin.herdr.lazygit",
+    "ctrl+space>g": "new_git_block",
     "ctrl+space>f": "files",
     "ctrl+space>shift+f": "open_file",
 
@@ -88,7 +89,8 @@
     "ctrl+j": "plugin.herdr.navigate_down",
     "ctrl+k": "plugin.herdr.navigate_up",
     "ctrl+l": "plugin.herdr.navigate_right",
-    "ctrl+space>ctrl+l": "text:\\x0c"
+    "ctrl+space>ctrl+l": "text:\\x0c",
+    "ctrl+space>ctrl+space": "text:\\x00"
   },
   "keymap": "tmux",
   "keymap_prefix": "ctrl+space",

@@ -15,7 +15,7 @@
 -- and the file opens in the Neovim instead (gitsigns' ]h/[h walk its hunks),
 -- on remote hosts too.
 -- `plugin.nvim-editor.toggle` switches routing off/on.
--- Open scrollback in editor (prefix+[) shows the block's scrollback in a
+-- Open scrollback in editor (prefix+e) shows the block's scrollback in a
 -- Neovim that takes the block's place until it quits.
 -- On Windows this machine's Neovims listen on named pipes and local panes run
 -- PowerShell; remote hosts are always POSIX (Tern's remote runs on sh).
@@ -118,22 +118,33 @@ local function tern_bin(): string
 	if tern_path then
 		return tern_path
 	end
-	local home = tern.getenv("HOME") or ""
-	for _, path in {
-		"/Applications/Tern.app/Contents/MacOS/tern",
-		home .. "/Applications/Tern.app/Contents/MacOS/tern",
-		home .. "/.local/bin/tern",
-		"/opt/homebrew/bin/tern",
-		"/usr/local/bin/tern",
-		"/usr/bin/tern",
-	} do
-		if tern.fs.exists(path) then
+	local home = tern.getenv("HOME") or tern.getenv("USERPROFILE") or ""
+	local candidates
+	if WINDOWS then
+		local local_app_data = tern.getenv("LOCALAPPDATA") or ""
+		candidates = {
+			local_app_data .. "\\Programs\\Tern\\tern.exe",
+			local_app_data .. "\\Tern\\tern.exe",
+			home .. "\\.local\\bin\\tern.exe",
+		}
+	else
+		candidates = {
+			"/Applications/Tern.app/Contents/MacOS/tern",
+			home .. "/Applications/Tern.app/Contents/MacOS/tern",
+			home .. "/.local/bin/tern",
+			"/opt/homebrew/bin/tern",
+			"/usr/local/bin/tern",
+			"/usr/bin/tern",
+		}
+	end
+	for _, path in candidates do
+		if path ~= "" and tern.fs.exists(path) then
 			tern_path = path
 			return path
 		end
 	end
-	tern_path = "tern"
-	return "tern"
+	tern_path = if WINDOWS then "tern.exe" else "tern"
+	return tern_path :: string
 end
 
 -- Runs `tern <args>`, then cb(ok, stdout, cx) when given.
@@ -706,21 +717,52 @@ if ($exit) { exit 0 }
 Start-Sleep -Seconds 600
 ]=]
 
+-- For remote panes, Tern 1.0 packs remote pane IDs opaquely, so read
+-- scrollback through cx.session:read and pipe base64 into the remote nvim
+-- instead of doing arithmetic on the id.
+local SCROLLBACK_REMOTE = [[
+printf '\033]2;%s\007' "$3"
+f=$(mktemp "${TMPDIR:-/tmp}/tern-scrollback.XXXXXX")
+printf '%s' "$1" | base64 -d > "$f"
+nvim -R + -- "$f"
+rm -f "$f"
+printf '\033]2;%s\007' "$2"
+[ -n "$4" ] && exit 0
+exec sleep 600
+]]
+
 tern.override("open_scrollback", function(cx)
 	local info = cx.session:pane("@focused")
 	if not info or (info.kind ~= "terminal" and info.kind ~= "agent") then
 		return false
 	end
 	local pane = info.pane
-	local block = capture_id(cx, pane)
-	if not block then
-		return false
-	end
 	local in_tab = not addressable(cx, pane)
 	local marker = string.format("tern-scrollback-%06x", math.random(0, 0xffffff))
 	local title = "scrollback: " .. info.title
 	local command
-	if windows_panes(cx) then
+	if is_remote(cx) then
+		local text = cx.session:read(pane, { as = "text", lines = 2000, scrollback = true })
+		if type(text) ~= "string" then
+			return false
+		end
+		text = string.gsub(text, "\n+$", "\n")
+		command = "sh -c "
+			.. quote(SCROLLBACK_REMOTE)
+			.. " scrollback "
+			.. quote(tern.base64.encode(text))
+			.. " "
+			.. marker
+			.. " "
+			.. quote(title)
+		if in_tab then
+			command ..= " exit"
+		end
+	elseif windows_panes(cx) then
+		local block = capture_id(cx, pane)
+		if not block then
+			return false
+		end
 		command = powershell_command(
 			string.format(
 				"$id = %s\n$marker = %s\n$title = %s\n$exit = %s\n",
@@ -731,6 +773,10 @@ tern.override("open_scrollback", function(cx)
 			) .. SCROLLBACK_WINDOWS
 		)
 	else
+		local block = capture_id(cx, pane)
+		if not block then
+			return false
+		end
 		command = "sh -c " .. quote(SCROLLBACK) .. " scrollback " .. block .. " " .. marker .. " " .. quote(title)
 		if in_tab then
 			command ..= " exit"

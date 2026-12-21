@@ -117,6 +117,8 @@ brew "tailscale", restart_service: :changed
 brew "tmux"
 # Your CLI home video recorder
 brew "vhs"
+# Internet file retriever
+brew "wget"
 # General-purpose lossless data-compression library
 brew "zlib"
 # UNIX shell (command interpreter)
@@ -183,7 +185,7 @@ cask "orbstack"
 # Utility to uninstall apps and remove leftover files from old/uninstalled apps
 cask "pearcleaner"
 # Minimal GUI for AI code agents
-cask "t3-code@nightly"
+cask "t3-code"
 # Mesh VPN based on WireGuard
 cask "tailscale-app"
 # Multi-platform VNC client and server

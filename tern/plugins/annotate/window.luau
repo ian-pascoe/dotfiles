@@ -1,7 +1,8 @@
--- Annotate: a port of herdr-annotate. Plugins can't read the terminal
--- selection, so capture annotates the clipboard: copy text (⌘C, or
--- ctrl+insert), then run `plugin.annotate.capture`. Annotations live in this plugin's kv store and
--- are copied as the same Markdown herdr-annotate writes.
+-- Annotate: a port of herdr-annotate. Capture annotates the active Tern
+-- selection (terminal or TSP surface) directly on macOS, Linux, and Windows,
+-- falling back to the OS clipboard when nothing is selected. Annotations live
+-- in this plugin's kv store and are copied as the same Markdown herdr-annotate
+-- writes.
 
 local ACTIVE = "annotations" -- oldest first
 local ARCHIVES = "archives" -- oldest first
@@ -181,12 +182,40 @@ local function copy_and_archive(cx)
 	cx:toast("success", "Copied and archived " .. count(#active))
 end
 
+local function prompt_and_save(cx, text: string, context)
+	cx:prompt({ placeholder = "Comment on “" .. oneline(text, 60) .. "”", action = "save" })
+		:next(function(comment, _, cx2)
+			if not comment or not string.find(comment, "%S") or not cx2 then
+				return
+			end
+			local active = load(ACTIVE)
+			table.insert(active, {
+				id = new_id(),
+				selectedText = text,
+				comment = comment,
+				context = context,
+				createdAt = now(),
+			})
+			tern.kv.set(ACTIVE, active)
+			cx2:toast("success", "Annotation saved", count(#active))
+		end)
+end
+
 tern.command({
 	id = "capture",
-	title = "Annotate copied text",
+	title = "Annotate selected or copied text",
 	group = "annotate",
 	run = function(cx)
 		local context = context_of(cx)
+		local sel = cx.session:selection()
+		if sel and type(sel.text) == "string" then
+			local selected = sanitize(sel.text)
+			if string.find(selected, "%S") then
+				prompt_and_save(cx, selected, context)
+				return
+			end
+		end
+
 		local argv = PASTE[tern.runtime.os]
 		if not argv then
 			cx:toast("error", "Annotate can't read the clipboard on " .. tern.runtime.os)
@@ -209,22 +238,7 @@ tern.command({
 				cx2:toast("info", "Nothing to annotate", COPY_HINT)
 				return
 			end
-			cx2:prompt({ placeholder = "Comment on “" .. oneline(text, 60) .. "”", action = "save" })
-				:next(function(comment, _, cx3)
-					if not comment or not string.find(comment, "%S") or not cx3 then
-						return
-					end
-					local active = load(ACTIVE)
-					table.insert(active, {
-						id = new_id(),
-						selectedText = text,
-						comment = comment,
-						context = context,
-						createdAt = now(),
-					})
-					tern.kv.set(ACTIVE, active)
-					cx3:toast("success", "Annotation saved", count(#active))
-				end)
+			prompt_and_save(cx2, text, context)
 		end)
 	end,
 })

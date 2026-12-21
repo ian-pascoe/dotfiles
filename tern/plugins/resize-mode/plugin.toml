@@ -1,0 +1,10 @@
+schema = 1
+id = "resize-mode"
+name = "Resize Mode"
+version = "0.1.0"
+description = "Interactive pane resize mode matching Rex and Herdr App: hjkl / arrows to resize, Shift for larger steps, = to balance, Esc / Enter to exit."
+window = "window.luau"
+
+[ui.main]
+entry = "ui.luau"
+styles = ["style.css"]

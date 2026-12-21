@@ -30,9 +30,15 @@ function files(dir: string): string[] {
 
 const plugins = files(join(tern, "plugins")).map((file) => join("plugins", file));
 
-test.each(Object.entries(roots))("%s tree includes every file in tern/", (_os, root) => {
+const themeLink = '{{ joinPath .chezmoi.homeDir ".config/theme/tern.json" }}\n';
+
+test.each(Object.entries(roots))("%s tree includes every file in tern/", (os, root) => {
   const dir = join(source, root);
-  const expected = [...plugins.map((file) => `${file}.tmpl`), "modify_settings.json"].sort();
+  const expected = [...plugins.map((file) => `${file}.tmpl`), "modify_settings.json"];
+  if (os !== "windows") {
+    expected.push("themes/symlink_current.json.tmpl");
+  }
+  expected.sort();
   expect(files(dir)).toEqual(expected);
 
   for (const file of plugins) {
@@ -41,4 +47,7 @@ test.each(Object.entries(roots))("%s tree includes every file in tern/", (_os, r
     );
   }
   expect(readFileSync(join(dir, "modify_settings.json"), "utf8")).toBe(settings);
+  if (os !== "windows") {
+    expect(readFileSync(join(dir, "themes/symlink_current.json.tmpl"), "utf8")).toBe(themeLink);
+  }
 });

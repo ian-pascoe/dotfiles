@@ -73,7 +73,7 @@ local function build(cx, layout)
 	local focused, replace = focused_pane(cx)
 	local cwd = focused and focused.cwd
 	if not cwd or cwd == "" then
-		cwd = tern.getenv("HOME") or "/"
+		cwd = tern.getenv("HOME") or tern.getenv("USERPROFILE") or (if WINDOWS then "C:\\" else "/")
 	end
 
 	-- Built in the background so the shell it replaces is still focused, and

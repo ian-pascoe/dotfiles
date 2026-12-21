@@ -157,6 +157,18 @@ if (Test-Path $YaziFlavorsDir -PathType Container) {
   }
 }
 
+# tern: Tern loads custom themes from %APPDATA%\Tern\themes\current.json.
+$TernDir = Join-Path $env:APPDATA "Tern"
+if (Test-Path $TernDir -PathType Container) {
+  $TernThemesDir = Join-Path $TernDir "themes"
+  if (-not (Test-Path $TernThemesDir)) {
+    New-Item -ItemType Directory -Path $TernThemesDir | Out-Null
+  }
+  $TernTheme = Join-Path $CURRENT_THEME_DIR "tern.json"
+  $TernLink = Join-Path $TernThemesDir "current.json"
+  Set-ThemeLink -Target $TernTheme -Link $TernLink
+}
+
 # zed: Zed watches its themes folder, so a new link there makes it reload.
 $ZedDir = Join-Path $env:APPDATA "Zed"
 if (Test-Path $ZedDir -PathType Container) {

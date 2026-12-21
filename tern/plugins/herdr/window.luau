@@ -1,99 +1,32 @@
--- herdr compat: the herdr actions Tern has no built-in for, as palette
--- commands `plugin.herdr.<id>`. settings.json `keybinds` gives them herdr's
--- keys (managed by chezmoi's modify_settings.json.tmpl); nothing is bound here
--- because preset chords win over plugin binds.
+-- Multiplexer compat (Rex / Herdr App parity): the actions Tern has no
+-- built-in for, as palette commands `plugin.herdr.<id>`. settings.json
+-- `keybinds` gives them the shared keys (managed by chezmoi's
+-- modify_settings.json); nothing is bound here because preset chords win over
+-- plugin binds.
 
--- Tern (since 0.9.2) hands plugins pane and tab ids cut to 44 bits, and the
--- daemon's ids for panes created since are longer, so for those panes the
--- numeric calls (cx.session:pane/read, cx:run, cx.layout:*) find nothing.
--- cx.session lookups still take the full id as a string, and so does the
--- tern CLI, which stands in for cx:run and cx.layout here until Tern fixes
--- it (stencil-hq/tern-sdk#30).
+-- Vim-aware pane navigation (matching dot_config/rex/init.lua and
+-- .chezmoitemplates/herdr-app-action.js). A Vim in the focused pane gets the
+-- Ctrl chord and moves between its own splits; at an edge it calls `tern focus`
+-- itself (dot_config/nvim/lua/plugins/util.lua). Nested multiplexers and
+-- short-lived TUIs that move their selection with Ctrl+h/j/k/l get it too.
+-- Any other program: Tern moves pane focus.
 
--- Whether the window API can address pane `id` by number.
-local function addressable(cx, id: number): boolean
-	return cx.session:pane(id) ~= nil
-end
+local PASSTHROUGH = {
+	herdr = true,
+	tmux = true,
+	zellij = true,
+	fzf = true,
+	lazygit = true,
+}
 
--- Pane `id`'s full id, as a resolve spec for cx.session and the tern CLI.
-local function full_id(cx, id: number): string?
-	for high = 0, 15 do
-		local spec = string.format("%.0f", id + high * 2 ^ 44)
-		local info = cx.session:pane(spec)
-		if info and info.pane == id then
-			return spec
-		end
-	end
-	return nil
-end
-
--- The tern CLI: this half's PATH is the app's, which lacks it.
-local tern_path: string? = nil
-
-local function tern_bin(): string
-	if tern_path then
-		return tern_path
-	end
-	local home = tern.getenv("HOME") or ""
-	for _, path in {
-		"/Applications/Tern.app/Contents/MacOS/tern",
-		home .. "/Applications/Tern.app/Contents/MacOS/tern",
-		home .. "/.local/bin/tern",
-		"/opt/homebrew/bin/tern",
-		"/usr/local/bin/tern",
-		"/usr/bin/tern",
-	} do
-		if tern.fs.exists(path) then
-			tern_path = path
-			return path
-		end
-	end
-	tern_path = "tern"
-	return "tern"
-end
-
--- Runs `tern <args>`, then cb(ok, stdout, cx) when given.
-local function cli(args: { string }, cb: ((ok: boolean, out: string, cx: any) -> ())?)
-	local argv = { tern_bin() }
-	for _, arg in args do
-		table.insert(argv, arg)
-	end
-	local ok = pcall(tern.process.run, argv, { timeout_ms = 5000 }, function(result, cx)
-		if cb then
-			cb(result.status == 0, result.stdout, cx)
-		end
-	end)
-	if not ok and cb then
-		cb(false, "", nil)
-	end
-end
-
--- Focuses pane `id`, switching to its session.
-local function focus_pane(cx, id: number)
-	if addressable(cx, id) then
-		cx.layout:focus(id)
-		return
-	end
-	local spec = full_id(cx, id)
-	if spec then
-		cli({ "focus", spec })
-	end
-end
-
--- Vim-aware pane navigation (herdr's scripts/navigate.sh). A Vim in the
--- focused pane gets the Ctrl chord and moves between its own splits; at an
--- edge it calls `tern focus` itself (nvim lua/plugins/util.lua). Short-lived
--- TUIs that move their selection with the chord (fzf, lazygit) get it too, as
--- HERDR_NAV_PASSTHROUGH_RE does for Herdr. Any other program: Tern moves pane
--- focus.
-
--- vim-tmux-navigator's matcher: vi, vim, nvim, lvim, gvim, view, *diff...
+-- vim-tmux-navigator's matcher: ^g?(view|l?n?vim?x?)(diff)?$
 local function wants_nav_keys(program: string?): boolean
 	if not program then
 		return false
 	end
-	local name = string.lower(string.match(program, "[^/]+$") or program)
-	if name == "fzf" or name == "lazygit" then
+	local name = string.lower(string.match(program, "[^/\\]+$") or program)
+	name = (string.gsub(name, "%.exe$", ""))
+	if PASSTHROUGH[name] then
 		return true
 	end
 	name = (string.gsub(name, "diff$", ""))
@@ -116,8 +49,8 @@ for _, dir in ipairs({ "left", "down", "up", "right" }) do
 			local pane = cx.session:pane("@focused")
 			if not pane or not wants_nav_keys(pane.program) then
 				cx:action("focus_pane:" .. dir)
-			elseif not pcall(cx.run, cx, pane.pane, CHORDS[dir]) then
-				cli({ "send", full_id(cx, pane.pane) or "@focused", "text", CHORDS[dir] })
+			else
+				pcall(cx.run, cx, pane.pane, CHORDS[dir])
 			end
 		end,
 	})
@@ -168,107 +101,161 @@ for n = 1, 9 do
 	})
 end
 
--- herdr's goto: search agents and terminals across sessions, then focus one.
+-- Toggleable floating browser per tab (prefix+w), matching Rex and Herdr App's
+-- persistent browser overlay while using Tern's native browser block. Hiding it
+-- parks the block so its pages stay alive; toggling again floats it back large
+-- over the active pane; closing it (prefix+x / ⌘W) ends it.
 
-tern.command({
-	id = "goto",
-	title = "Go to agent or terminal…",
-	group = "herdr",
-	run = function(cx)
-		local names = {}
-		for _, session in ipairs(cx.session:sessions()) do
-			names[session.id] = session.name
-		end
-		local session_of = {}
-		for _, tab in ipairs(cx.session:tabs()) do
-			session_of[tab.id] = tab.session
-		end
+local browsers: { [number]: { pane: number, owner: number? } } = {}
+local opening: { [number]: boolean } = {}
 
-		local home = tern.getenv("HOME") or tern.getenv("USERPROFILE") or ""
-		local items = {}
-		for _, pane in ipairs(cx.session:panes()) do
-			if pane.kind == "terminal" or pane.kind == "agent" then
-				local session = pane.tab and session_of[pane.tab]
-				local cwd = pane.cwd or ""
-				if home ~= "" and string.sub(cwd, 1, #home) == home then
-					cwd = "~" .. string.sub(cwd, #home + 1)
-				end
-				table.insert(items, {
-					label = if pane.title ~= "" then pane.title else (pane.program or "shell"),
-					detail = (pane.program or pane.kind) .. "  " .. cwd,
-					group = session and names[session] or "Parked",
-					current = pane.focused,
-					pane = pane.pane,
-					session = session,
-				})
+local function first_leaf(node): number?
+	if not node then
+		return nil
+	end
+	if node.pane then
+		return node.pane
+	end
+	return first_leaf(node[1]) or first_leaf(node[2])
+end
+
+-- A non-floating tiled pane in `tab` to float over or return focus to.
+local function tiled_owner(cx, tab: number, preferred: number?): number?
+	if preferred then
+		local info = cx.session:pane(preferred)
+		if info and info.tab == tab and not info.floating and not info.parked then
+			return info.pane
+		end
+	end
+	local layout = cx.session:layout(tab)
+	if not layout then
+		return nil
+	end
+	if preferred then
+		for _, fl in ipairs(layout.floats or {}) do
+			if fl.pane == preferred and fl.over then
+				return fl.over
 			end
 		end
-		if #items == 0 then
+	end
+	return first_leaf(layout.root)
+end
+
+-- Returns the tab key if `pane_id` is one of this window's tracked browsers.
+local function browser_tab_of(pane_id: number): number?
+	for tab, entry in pairs(browsers) do
+		if entry.pane == pane_id then
+			return tab
+		end
+	end
+	return nil
+end
+
+tern.command({
+	id = "browser",
+	title = "Toggle floating browser",
+	group = "herdr",
+	run = function(cx)
+		local focused = cx.session:pane("@focused")
+		if not focused then
 			return
 		end
-		-- The picker heads runs of one group, so keep each session together.
-		table.sort(items, function(a, b)
-			return (a.session or math.huge) < (b.session or math.huge)
-		end)
+		local tab = browser_tab_of(focused.pane) or focused.tab or cx.session:tab_of(focused.pane)
+		if not tab then
+			return
+		end
 
-		cx:pick({ items = items, placeholder = "Go to agent or terminal", action = "focus" })
-			:next(function(item, _, cx2)
-				if not item or not cx2 then
+		local entry = browsers[tab]
+		local bpane = entry and cx.session:pane(entry.pane)
+		if entry and not bpane then
+			browsers[tab] = nil
+			entry = nil
+		end
+
+		-- Visible and focused: hide by parking so pages stay alive.
+		if bpane and not bpane.parked and bpane.focused then
+			local refocus = tiled_owner(cx, tab, entry.owner)
+			cx.layout:park(bpane.pane)
+			if refocus then
+				cx.layout:focus(refocus)
+			end
+			return
+		end
+
+		-- Parked (hidden): float back over the current tiled pane.
+		if bpane and bpane.parked then
+			local owner = tiled_owner(cx, tab, focused.pane)
+			if owner then
+				entry.owner = owner
+				cx.layout:float(bpane.pane, owner, "br", { focus = true, size = { 0.9, 0.9 } })
+			else
+				cx.layout:unpark(bpane.pane, { focus = true })
+			end
+			return
+		end
+
+		-- Visible in this tab (or elsewhere) but unfocused: bring focus to it.
+		if bpane then
+			local owner = tiled_owner(cx, tab, focused.pane)
+			if owner then
+				entry.owner = owner
+			end
+			cx.layout:focus(bpane.pane)
+			return
+		end
+
+		if opening[tab] then
+			return
+		end
+		local owner = tiled_owner(cx, tab, focused.pane) or focused.pane
+		opening[tab] = true
+		-- profile = tern.json.null uses the user's shared browser store instead of the agent profile.
+		cx.browser
+			:call({
+				op = "open",
+				owner = owner,
+				corner = "br",
+				profile = tern.json.null,
+				show = true,
+			})
+			:next(function(res, err, cx2)
+				opening[tab] = nil
+				if not cx2 then
 					return
 				end
-				if not addressable(cx2, item.pane) then
-					focus_pane(cx2, item.pane) -- the CLI switches sessions itself
+				if err or not res or res.error then
+					local msg = err or (res and res.error and res.error.message) or "couldn't open browser"
+					cx2:toast("error", "Browser", tostring(msg))
 					return
 				end
-				if item.session and item.session ~= cx2.sessions:current().id then
-					cx2.sessions:switch(item.session)
+				local block = res.ok and tonumber(res.ok.block)
+				if not block then
+					return
 				end
-				cx2.layout:focus(item.pane)
+				browsers[tab] = { pane = block, owner = owner }
+				-- Hand the block back to the user so it is not marked script-driven.
+				cx2.browser:call({ op = "release", block = block })
+				cx2.layout:float(block, owner, "br", { focus = true, size = { 0.9, 0.9 } })
+				cx2:command("focus_address")
 			end)
 	end,
 })
 
--- herdr's `type = "popup"` lazygit: a floating block in the focused pane's
--- directory that closes when lazygit exits.
+tern.on("pane_closed", function(ev)
+	local id = ev and ev.pane
+	if not id then
+		return
+	end
+	local tab = browser_tab_of(id)
+	if tab then
+		browsers[tab] = nil
+	end
+end)
 
-tern.command({
-	id = "lazygit",
-	title = "lazygit (popup)",
-	group = "herdr",
-	run = function(cx)
-		local pane = cx.session:pane("@focused")
-		if not pane then
-			return
-		end
-		local id = pane.pane
-		local cwd = if pane.cwd ~= "" then pane.cwd else nil
-		if addressable(cx, id) then
-			local popup = cx.layout:split(id, "right", { command = "lazygit", cwd = cwd })
-			if popup then
-				cx.layout:float(popup, id)
-			end
-			return
-		end
-		-- The CLI floats the popup over the block that takes its place: the
-		-- focused one it split.
-		local args = { "split", full_id(cx, id) or "@focused", "right", "--json" }
-		if cwd then
-			table.insert(args, "--cwd")
-			table.insert(args, cwd)
-		end
-		table.insert(args, "--")
-		if tern.runtime.os == "windows" then
-			table.insert(args, "lazygit")
-		else
-			table.insert(args, tern.getenv("SHELL") or "/bin/sh")
-			table.insert(args, "-lc")
-			table.insert(args, "lazygit")
-		end
-		cli(args, function(ok, out)
-			local block = ok and string.match(out, '"block"%s*:%s*(%d+)')
-			if block then
-				cli({ "pip", block })
-			end
-		end)
-	end,
-})
+tern.on("tab_closed", function(ev)
+	local tab = ev and ev.tab
+	if tab then
+		browsers[tab] = nil
+		opening[tab] = nil
+	end
+end)
