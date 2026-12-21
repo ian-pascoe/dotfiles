@@ -1,11 +1,41 @@
 {
-  "agent_command": "pi",
+  "agent_command": "tern acp agy",
+  "agents": {
+    "auto_acp": true,
+    "mcp": [
+      {
+        "name": "executor",
+        "enabled": true,
+        "transport": "http",
+        "url": "https://mcp.executor.sh/mcp"
+      },
+      {
+        "name": "executor-local",
+        "enabled": true,
+        "transport": "http",
+        "url": "http://127.0.0.1:4312/mcp"
+      },
+      {
+        "name": "offrig",
+        "enabled": true,
+        "transport": "stdio",
+        "command": "offrig",
+        "args": ["mcp"]
+      }
+    ]
+  },
   "code_font": "GeistMono Nerd Font",
+  "files": {
+    "vim_mode": true
+  },
   "font_family": "GeistMono Nerd Font",
   "font_family_bold": "GeistMono Nerd Font",
   "font_family_bold_italic": "GeistMono Nerd Font",
   "font_family_italic": "GeistMono Nerd Font",
   "font_size": 11,
+  "git": {
+    "external_editor": "nvim"
+  },
   "keybinds": {
     "ctrl+insert": ["edit.copy", "copy"],
     "shift+insert": ["edit.paste", "paste"],
@@ -15,18 +45,15 @@
     "ctrl+space>shift+s": "preferences",
     "ctrl+space>d": "quit",
     "ctrl+space>b": "toggle_sidebar",
-
     "ctrl+space>r": "plugin.resize-mode.enter",
     "ctrl+space>ctrl+left": "plugin.resize-mode.enter",
     "ctrl+space>ctrl+down": "plugin.resize-mode.enter",
     "ctrl+space>ctrl+up": "plugin.resize-mode.enter",
     "ctrl+space>ctrl+right": "plugin.resize-mode.enter",
-
     "alt+p": "previous_tab",
     "alt+n": "next_tab",
     "alt+shift+p": "plugin.herdr.previous_session",
     "alt+shift+n": "plugin.herdr.next_session",
-
     "ctrl+space>space": "switch_session",
     "ctrl+space>alt+g": "find_pane",
     "ctrl+space>shift+c": "new_session",
@@ -46,9 +73,7 @@
     "ctrl+space>shift+g": "plugin.worktrees.new",
     "ctrl+space>shift+w": "plugin.worktrees.open",
     "ctrl+space>alt+w": "plugin.worktrees.remove",
-    "ctrl+space>shift+o": "plugin.layouts.dev",
     "ctrl+space>w": "plugin.herdr.browser",
-
     "ctrl+space>c": "new_tab",
     "ctrl+space>,": "rename_tab",
     "ctrl+space>p": "previous_tab",
@@ -65,7 +90,6 @@
     "ctrl+space>7": "goto_tab:7",
     "ctrl+space>8": "goto_tab:8",
     "ctrl+space>9": "goto_tab:9",
-
     "ctrl+space>e": "open_scrollback",
     "ctrl+space>v": "split_right",
     "ctrl+space>s": "split_down",
@@ -75,16 +99,9 @@
     "ctrl+space>shift+j": "move_pane:down",
     "ctrl+space>shift+k": "move_pane:up",
     "ctrl+space>shift+l": "move_pane:right",
-
     "ctrl+space>g": "new_git_block",
     "ctrl+space>f": "files",
     "ctrl+space>shift+f": "open_file",
-
-    "ctrl+space>a": "plugin.annotate.capture",
-    "ctrl+space>shift+a": "plugin.annotate.copy_context",
-    "ctrl+space>ctrl+a": "plugin.annotate.copy_archive",
-    "ctrl+space>m": "plugin.annotate.manage",
-
     "ctrl+h": "plugin.herdr.navigate_left",
     "ctrl+j": "plugin.herdr.navigate_down",
     "ctrl+k": "plugin.herdr.navigate_up",

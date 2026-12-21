@@ -11,3 +11,14 @@ Documents/PowerShell/Scripts/Setup-FlowLauncher.ps1
 # rose-pine-dawn went back to its PNG illustration; drop the JPEG photo that
 # briefly replaced it so set-bg does not cycle to it.
 .themes/rose-pine-dawn/backgrounds/background-1.jpg
+
+# Removed Tern plugins (annotate, layouts, nvim-editor)
+Library/Application Support/Tern/plugins/annotate
+Library/Application Support/Tern/plugins/layouts
+Library/Application Support/Tern/plugins/nvim-editor
+.config/tern/plugins/annotate
+.config/tern/plugins/layouts
+.config/tern/plugins/nvim-editor
+AppData/Roaming/Tern/plugins/annotate
+AppData/Roaming/Tern/plugins/layouts
+AppData/Roaming/Tern/plugins/nvim-editor

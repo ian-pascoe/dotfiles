@@ -1246,7 +1246,32 @@ function Invoke-WithAgentOpToken {
   }
 }
 
-foreach ($agentCmd in @('agy', 'opencode', 'pi', 'claude', 'codex', 'hermes')) {
+if (Get-Command -Name 'agy' -CommandType Application -ErrorAction SilentlyContinue) {
+  # Inside Tern's ACP chat integration, `agy acp` starts new sessions in
+  # `default` mode instead of the TUI's `auto` default; pass `--mode auto`
+  # through `tern acp` unless the caller picked a mode or opted out of TSP.
+  function global:agy {
+    if ($env:TERN_ACP -and $env:TERN_TSP -ne '0' -and (Get-Command -Name $env:TERN_ACP -CommandType Application -ErrorAction SilentlyContinue)) {
+      $hasMode = $false
+      foreach ($arg in $args) {
+        if ($arg -eq '--') { break }
+        if ($arg -eq '--mode' -or $arg -like '--mode=*' -or $arg -eq '--dangerously-skip-permissions') {
+          $hasMode = $true
+          break
+        }
+      }
+      if ($hasMode) {
+        Invoke-WithAgentOpToken $env:TERN_ACP acp '--typed=agy' @args
+      } else {
+        Invoke-WithAgentOpToken $env:TERN_ACP acp '--typed=agy' '--mode' 'auto' @args
+      }
+    } else {
+      Invoke-WithAgentOpToken 'agy' @args
+    }
+  }
+}
+
+foreach ($agentCmd in @('opencode', 'pi', 'claude', 'codex', 'hermes')) {
   if (Get-Command -Name $agentCmd -CommandType Application -ErrorAction SilentlyContinue) {
     Set-Item -Path "Function:global:$agentCmd" -Value ([scriptblock]::Create("Invoke-WithAgentOpToken '$agentCmd' @args"))
   }

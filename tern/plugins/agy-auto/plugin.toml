@@ -1,0 +1,6 @@
+schema = 1
+id = "agy-auto"
+name = "Antigravity Auto Mode"
+version = "0.1.0"
+description = "Starts Antigravity ACP agent blocks in auto permission mode instead of default."
+host = "host.luau"

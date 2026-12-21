@@ -40,14 +40,15 @@
       "updatedAt": "2026-11-30T11:24:54.928Z"
     },
     "agent-browser": {
+      "commit": "04a1760c08d130cb8d2da1073d1f9cb5a7b6503d",
       "installedAt": "2026-11-03T13:46:16.680Z",
       "pluginName": "agent-browser",
-      "skillFolderHash": "d75a393c9a371295c6d6be46c34938e76ef21184",
+      "skillFolderHash": "e1c4aba8ccbebe60881bd234b1bd11dce01e4cc2",
       "skillPath": "skills/agent-browser/SKILL.md",
       "source": "vercel-labs/agent-browser",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/agent-browser.git",
-      "updatedAt": "2026-11-13T14:44:14.124Z"
+      "updatedAt": "2026-12-21T11:48:58.301Z"
     },
     "agent-desktop": {
       "commit": "5cea3a7d4a06193191602e34b11f61e2d70ddbd6",
@@ -287,14 +288,14 @@
       "updatedAt": "2026-10-28T11:17:14.485Z"
     },
     "find-skills": {
-      "commit": "589a5553fa12fdb489a2b551c3a289f4db7ad4c4",
+      "commit": "fbf1a44bbc4ba991ba6efdba08580f82dbbb8c75",
       "installedAt": "2026-04-16T10:17:41.778Z",
-      "skillFolderHash": "58cfe75d8ea41708ad2d4b8e8985e1c6358b3c68",
+      "skillFolderHash": "0608b9862f6392aae590a5c5fc936dd76c7206ad",
       "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/skills.git",
-      "updatedAt": "2026-12-15T11:11:07.252Z"
+      "updatedAt": "2026-12-21T11:48:58.307Z"
     },
     "grill-me": {
       "installedAt": "2026-05-04T18:33:43.420Z",

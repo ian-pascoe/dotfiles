@@ -268,7 +268,33 @@ _run_with_agent_op_token() {
   fi
 }
 if command -v agy &>/dev/null; then
-  agy() { _run_with_agent_op_token agy "$@"; }
+  # Inside Tern's ACP chat integration, `agy acp` starts new sessions in
+  # `default` mode instead of the TUI's `auto` default; pass `--mode auto`
+  # through `tern acp` unless the caller picked a mode or opted out of TSP.
+  agy() {
+    if [ -n "${TERN_ACP:-}" ] && [ "${TERN_TSP:-}" != "0" ] &&
+      { [ -x "$TERN_ACP" ] || command -v "$TERN_ACP" &>/dev/null; }; then
+      local _arg _has_mode=0
+      for _arg in "$@"; do
+        case "$_arg" in
+        --)
+          break
+          ;;
+        --mode | --mode=* | --dangerously-skip-permissions)
+          _has_mode=1
+          break
+          ;;
+        esac
+      done
+      if [ "$_has_mode" -eq 0 ]; then
+        _run_with_agent_op_token "$TERN_ACP" acp --typed=agy --mode auto "$@"
+      else
+        _run_with_agent_op_token "$TERN_ACP" acp --typed=agy "$@"
+      fi
+    else
+      _run_with_agent_op_token agy "$@"
+    fi
+  }
 fi
 if command -v opencode &>/dev/null; then
   opencode() { _run_with_agent_op_token opencode "$@"; }
