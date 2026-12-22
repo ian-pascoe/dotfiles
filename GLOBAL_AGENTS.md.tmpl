@@ -39,9 +39,14 @@ Check `orchestrator_capabilities` once per thread. Pass `thought_level` on `anti
 ## Browser, desktop, and terminal automation
 {{- if stat "/var/lib/t3flare" }}
 
-- **Web, QA, `validating-ui`, Electron:** `agent-browser` (Chrome pre-installed) or T3 `preview_*` when sharing a tab.
+- **Web, QA, `validating-ui`, Electron webviews:** `agent-browser` (Chrome pre-installed) or T3 `preview_*` when sharing a tab.
+- **Native Linux GUI apps:** `agent-desktop` via t3flare's lazy Xvfb/AT-SPI/noVNC wrapper (`/opt/t3flare/desktop/bin/agent-desktop`, `container-desktop ensure`); view live in Preview at `http://6080.t3flare.internal/vnc.html?autoconnect=1&resize=scale`.
 - **TUIs / REPLs / interactive CLIs:** `terminal-control` (`termctrl`).
-- **Desktop GUI:** headless Linux — do not use `agent-desktop`.
+{{- else if eq .chezmoi.os "linux" }}
+
+- **Web, QA, `validating-ui`, Electron:** `agent-browser` or T3 `preview_*` when sharing a tab.
+- **TUIs / REPLs / interactive CLIs:** `terminal-control` (`termctrl`).
+- **Desktop GUI:** avoid `agent-desktop` on generic headless Linux without a display/wrapper.
 {{- else }}
 
 - **Dev, QA, `validating-ui`, Electron, isolated runs:** `agent-browser` (or T3 `preview_*` when sharing a tab).
