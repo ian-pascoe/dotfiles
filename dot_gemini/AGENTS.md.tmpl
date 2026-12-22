@@ -1,1 +1,1 @@
-{{- includeTemplate "../GLOBAL_AGENTS.md.tmpl" (dict "shellTool" "`run_command`") -}}
+{{- includeTemplate "../GLOBAL_AGENTS.md.tmpl" (merge (dict "shellTool" "`run_command`") .) -}}

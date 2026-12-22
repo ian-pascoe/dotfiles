@@ -1,1 +1,1 @@
-{{- includeTemplate "../GLOBAL_AGENTS.md.tmpl" (dict "shellTool" "Bash") -}}
+{{- includeTemplate "../GLOBAL_AGENTS.md.tmpl" (merge (dict "shellTool" "Bash") .) -}}

@@ -155,7 +155,8 @@ zoxide = "latest"
   "macos/x64",
 ], allow_low_downloads = true }
 "npm:agent-browser" = { version = "latest", allow_builds = ["agent-browser"] }
-"npm:agent-desktop" = { version = "latest", allow_builds = ["agent-desktop"] }
+# macOS only: t3flare Linux containers provide a lazy-start shim at /opt/t3flare/desktop/bin/agent-desktop.
+"npm:agent-desktop" = { version = "latest", os = ["macos"], allow_builds = ["agent-desktop"] }
 "npm:alchemy" = { version = "next", allow_builds = ["alchemy"] }
 # 2.0 betas are token-published without provenance; tarballs match the GitHub release assets.
 "npm:executor" = { version = "beta", trust_policy_excludes = [
