@@ -104,6 +104,24 @@
         "args": ["mcp"],
         "env": []
       }
+    },
+    "aside-browser": {
+      "enabled": true,
+      "transport": {
+        "type": "stdio",
+        "command": "aside",
+        "args": ["mcp"],
+        "env": []
+      }
+    },
+    "aside-computer-use": {
+      "enabled": true,
+      "transport": {
+        "type": "stdio",
+        "command": "aside",
+        "args": ["mcp", "--computer-use"],
+        "env": []
+      }
     }
   }
 }
