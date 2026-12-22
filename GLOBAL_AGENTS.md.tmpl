@@ -3,31 +3,20 @@
 ## Environment
 {{- if stat "/var/lib/t3flare" }}
 
-- This is a t3flare container. Its Container setup applies part of the dotfiles from `~/.local/share/chezmoi` at each start and overwrites direct edits to those targets, so change the dotfiles repo instead.
-- Global CLIs come from t3flare's Global mise config (`$MISE_GLOBAL_CONFIG_FILE`, set in t3flare's Environment settings), not `~/.config/mise/config.toml`; OS packages come from apt, installed by t3flare's Image setup.
-- `sed` is GNU sed, so an in-place edit is `sed -i`, with no `''` after it.
-{{- if get . "shellTool" }}
-- The {{ .shellTool }} tool's shell is bash.
-{{- end }}
-- Each t3flare Workspace is a checkout under `/w/`; t3flare creates thread worktrees itself.
-- Each Container start empties `/tmp`; keep scratch that must outlive a restart (review notes, friction logs, test fixtures) under `/workspace/`.
-- Create other git worktrees in the repo's `.worktrees/` when the repo gitignores it; otherwise in `~/.worktrees/<repo>/`.
+- t3flare container: Container setup reapplies dotfiles from `~/.local/share/chezmoi` on start (edit the dotfiles repo). Global CLIs live in t3flare's Global mise config (`$MISE_GLOBAL_CONFIG_FILE`); OS packages come from apt in Image setup.
+- `sed` is GNU sed (`sed -i`, no `''`).{{- if get . "shellTool" }} `{{ .shellTool }}` uses bash.{{- end }}
+- Workspaces live under `/w/`; t3flare creates thread worktrees. `/tmp` resets on restart — put persistent scratch under `/workspace/`. Other git worktrees go in `.worktrees/` (if gitignored) or `~/.worktrees/<repo>/`.
 {{- else }}
 
-- Chezmoi manages many files under `~`; their source is in `~/.local/share/chezmoi`, and `chezmoi apply` overwrites direct edits to a target.
-- Global CLIs are declared in `~/.config/mise/config.toml`, itself chezmoi-managed; OS packages and libraries come from Homebrew, apt, or Scoop.
-- `sed` is GNU sed on every machine (Homebrew's gnu-sed on macOS), so an in-place edit is `sed -i`, with no `''` after it.
-{{- if get . "shellTool" }}
-- The {{ .shellTool }} tool's shell is zsh: brace every variable (`${SHA}:refs/heads/x`), since zsh reads `$SHA:r` as a modifier, quote a glob meant for the command (`--include='*.ts'`), and run a script that relies on word-splitting under `bash -c`.
+- Chezmoi manages `~` from `~/.local/share/chezmoi` (`chezmoi apply` overwrites direct edits). Global CLIs live in `~/.config/mise/config.toml` (chezmoi-managed); OS packages come from Homebrew/apt/Scoop.
+- `sed` is GNU sed (`sed -i`, no `''`).{{- if get . "shellTool" }} `{{ .shellTool }}` uses zsh: brace vars (`${SHA}:refs/heads/x`), quote command globs (`--include='*.ts'`), run word-splitting scripts under `bash -c`.{{- end }}
+- Active repos live in `~/src/<repo>`. Create git worktrees in `.worktrees/` (if gitignored) or `~/.worktrees/<repo>/`.
 {{- end }}
-- Active projects are cloned into `~/src`, one directory per repo.
-- Create git worktrees in the repo's `.worktrees/` when the repo gitignores it; otherwise in `~/.worktrees/<repo>/`.
-{{- end }}
-- 1Password CLI (`op`) runs with a service account token scoped to the `Agents` vault (`OP_SERVICE_ACCOUNT_TOKEN`); read agent credentials from `op://Agents/...` non-interactively.
+- 1Password CLI (`op`) uses `OP_SERVICE_ACCOUNT_TOKEN` (`Agents` vault): read agent secrets via `op://Agents/...`.
 
 ## Machine resources
 
-Several agents share this machine, so verify a change with **targeted checks**: the test files it touches (one file per run), the typecheck of the one package it changed, and format and lint on its changed files. CI runs the full suite and repo-wide checks on every pull request; leave those to it. This holds over any repo instruction to run a full check locally before pushing, and unless the user asks, run no whole-suite, repo-wide or background check. Git hooks follow it too: a hook you add, enable or change checks only the staged files, never the whole suite or repo. Pass this rule on in every brief you give a subagent.
+Shared machine — verify changes with **targeted checks only**: touched test files (one per run), single-package typecheck, and lint/format on changed files. Leave full suites and repo-wide checks to CI unless asked. Git hooks you touch check staged files only. Pass this rule in every subagent brief.
 
 ## Subagent models
 {{- $opencodeResponses := "opencode-go" }}
@@ -37,29 +26,30 @@ Several agents share this machine, so verify a change with **targeted checks**: 
 {{- $opencodeCompletions = "opencode-go-completions" }}
 {{- end }}
 
-Primary subscription is a Gemini plan via T3 Code's `antigravity` provider, paired with an OpenCode Go subscription via T3 Code's `opencode` provider (`delegate_task`; check `orchestrator_capabilities` once per thread for what is currently enabled). Pass `thought_level` on `antigravity` and `variant` on `opencode`. Default routine subagent work and reviews to Gemini 4 on `antigravity` to maximize quota, and never use `opencode` contributor models (`training: true`).
+Check `orchestrator_capabilities` once per thread. Pass `thought_level` on `antigravity` and `variant` on `opencode`. Default routine work to Gemini 4 on `antigravity`; never use `opencode` contributor models (`training: true`). Outside T3 Code, map to native equivalents.
 
-- **Exploration, research, log triage, summaries, and mechanical edits/syncs:** `antigravity` with `gemini-helium` (`thought_level`: `medium`, `low` for trivial lookups/summaries, or `high` for meatier research/mechanical work; on native Antigravity `invoke_subagent`, explicitly pass `"Gemini Helium (Medium)"`, `"Gemini Helium (Low)"`, or `"Gemini Helium (High)"` — do not use `flash`/`flash_lite`, which still resolve to Hydrogen). Prefer `gemini-helium` here instead of defaulting to `gemini-4-neon`.
-- **Ultra-long-context read-only research (>250K–4M tokens, non-sensitive):** `opencode` with `{{ $opencodeResponses }}/subq-savant-1.4-free` (leave `variant` unset/default — non-default variants can break tool-call parsing) for whole reference repos, massive log dumps, multi-doc archives, or large decompiled dumps without burning Antigravity or Go quota. Use for read-only synthesis only (weaker at autonomous coding) and avoid spamming small calls (subject to a daily promo request cap; fall back to `gemini-helium` if throttled). `training: false` but not ZDR (logs retained for abuse monitoring — skip for secrets or confidential repos).
-- **Implementation (default workhorse):** `antigravity` with `gemini-4-neon` — pass `thought_level`: `medium` explicitly for well-specified scoped work (implementations from a grilled or reviewed spec, fix cycles addressing concrete review findings, writing tests, scoped refactors), `high` for ungrilled, ambiguous, or multi-concern implementation, and `xhigh` for tough debugging and regressions. On native Antigravity `invoke_subagent`, use `inherit`.
-- **Deep planning, architecture, independent review, and stuck debugging:** Default to `antigravity` with `gemini-4-neon` (`thought_level`: `xhigh`; native `invoke_subagent`: `pro`). For two-axis code reviews (Standards + Spec), use `gemini-4-neon` (`thought_level`: `xhigh`) on initial Cycle 1 and high-risk/security reviews, and `gemini-4-neon` (`thought_level`: `medium`) for re-reviews, delta verifications, and trivial docs/config/formatting PRs (`high` if a fix cycle rewrote non-trivial logic). Do not use `gemini-4-carbon` automatically — use `gemini-4-carbon` (`thought_level`: `high`) only when explicitly asked (such as when asked for a second opinion). When a cross-family second opinion is needed, use `opencode` with `{{ $opencodeCompletions }}/kimi-k3.1-pro` (`variant`: `high`, ZDR, $60 Go cap), or `antigravity` with `claude-opus-5-5` (`thought_level`: `medium` or `high`) **very sparingly** — Claude models share a small separate Antigravity quota bucket, so save it strictly for single high-leverage Opus calls (never routine reviews, multi-turn loops, or Sonnet execution).
-- **Authorized pentesting, red teaming, and reverse engineering:** `opencode` with OpenCode Go ZDR models, which avoid frontier over-refusals. Maximize Go's shared allowance by defaulting to `{{ $opencodeCompletions }}/deepseek-v4.1-flash` (`variant`: `high`, $100 Go cap) or `{{ $opencodeCompletions }}/glm-5.3` (`variant`: `high`, $200 Go cap — 13× more quota than `glm-5.4`) for sustained sweeps and RE; escalate to `{{ $opencodeCompletions }}/glm-5.4` (`variant`: `high`, $15 Go cap) only for hard static analysis or tricky reasoning. For massive non-sensitive decompiled dumps, ingest them whole with `{{ $opencodeResponses }}/subq-savant-1.4-free`.
-- **Outside T3 Code:** map the same tiers onto your current harness's native models.
+| Workload | Primary (`antigravity`) | Alternative (`opencode` / notes) |
+| --- | --- | --- |
+| Exploration, research, triage, mechanical edits | `gemini-helium` (`medium`; `low` trivial, `high` meatier; native `invoke_subagent`: `"Gemini Helium (Medium/Low/High)"`, never `flash`/`flash_lite`) | `{{ $opencodeCompletions }}/deepseek-v4.1-flash` (`high`) |
+| Huge read-only dumps (>250K–4M tokens, non-sensitive) | `gemini-helium` (`high`) | `{{ $opencodeResponses }}/subq-savant-1.4-free` (default `variant` only; read-only; not ZDR — skip secrets; daily promo cap) |
+| Implementation (default workhorse) | `gemini-4-neon` (`medium` scoped/specs/fixes/tests, `high` ungrilled/multi-concern, `xhigh` tough bugs; native: `inherit`) | `{{ $opencodeCompletions }}/glm-5.3` (`high`, $200 Go cap) |
+| Deep planning, Cycle 1 / high-risk review, stuck bugs | `gemini-4-neon` (`xhigh`; `medium` for re-reviews/delta/trivial; `high` for non-trivial fix re-review; native: `pro`). Only use `gemini-4-carbon` (`high`) when explicitly asked | Cross-family 2nd opinion: `{{ $opencodeCompletions }}/kimi-k3.1-pro` (`high`, ZDR, $60 cap); `claude-opus-5-5` (`medium`/`high`) **very sparingly** (tiny separate quota — single high-leverage calls only, never Sonnet/loops) |
+| Authorized pentesting, RE, red-teaming | — | Go ZDR: `{{ $opencodeCompletions }}/deepseek-v4.1-flash` (`high`, $100 cap) or `{{ $opencodeCompletions }}/glm-5.3` (`high`, $200 cap); escalate to `{{ $opencodeCompletions }}/glm-5.4` (`high`, $15 cap) only when needed |
 
 ## Browser, desktop, and terminal automation
 {{- if stat "/var/lib/t3flare" }}
 
-- **Web apps, QA, UI validation (`validating-ui`), and Electron:** use `agent-browser` (Chrome is pre-installed in the Base snapshot), or T3's `preview_*` when sharing a preview tab with the user.
-- **Terminal apps (TUIs, REPLs, interactive CLIs):** use `terminal-control` (`termctrl`).
-- **Desktop GUI:** t3flare containers are headless Linux with no desktop session; do not reach for `agent-desktop`.
+- **Web, QA, `validating-ui`, Electron:** `agent-browser` (Chrome pre-installed) or T3 `preview_*` when sharing a tab.
+- **TUIs / REPLs / interactive CLIs:** `terminal-control` (`termctrl`).
+- **Desktop GUI:** headless Linux — do not use `agent-desktop`.
 {{- else }}
 
-- **Dev, QA, local servers, UI validation (`validating-ui`), Electron, and isolated parallel runs:** use `agent-browser` (or T3's `preview_*` when sharing a preview tab with the user).
-- **Personal logged-in sites, 1Password autofill, `handOff()`, or Aside memory:** use the `aside-browser` MCP server (Aside Vault is intentionally disabled; use 1Password's inline autofill in snapshots or `op read ... | aside secret set <name>`).
-- **Native macOS apps:** use `aside-computer-use` MCP for everyday background desktop control; use `agent-desktop` for strict headless QA, `validating-ui`, or multi-agent isolation.
-- **Terminal apps (TUIs, REPLs, interactive CLIs):** use `terminal-control` (`termctrl`).
+- **Dev, QA, `validating-ui`, Electron, isolated runs:** `agent-browser` (or T3 `preview_*` when sharing a tab).
+- **Personal logged-in sites, 1Password autofill, `handOff()`, Aside memory:** `aside-browser` MCP (Aside Vault disabled; use 1Password inline autofill or `op read ... | aside secret set <name>`).
+- **macOS apps:** `aside-computer-use` MCP for everyday desktop control; `agent-desktop` for headless QA, `validating-ui`, or isolation.
+- **TUIs / REPLs / interactive CLIs:** `terminal-control` (`termctrl`).
 {{- end }}
 
 ## Skills
 
-When a task calls for a skill not installed locally, check Executor's `skills` MCP tool (`{}` to list available skills, `{app, name}` to read one).
+For a skill not installed locally, check Executor's `skills` MCP (`{}` to list, `{app, name}` to read).

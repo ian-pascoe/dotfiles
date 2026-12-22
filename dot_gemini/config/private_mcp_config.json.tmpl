@@ -1,25 +1,6 @@
-{{- /* Executor PAT (Agents / Executor) is read from 1Password at apply time, which is why this target is
-private. On t3flare containers or without the 1Password CLI, fall back to the OAuth endpoint without headers. */ -}}
+{{- /* Keep Antigravity's global MCP config empty so every agent doesn't pay per-turn schema overhead
+for specialized servers (like `rea`, ~215 tools) or duplicate T3 Code's managed `executor` MCP.
+Attach `rea` per-project via `t3_mcp_server_update` on reverse-engineering repos when needed. */ -}}
 {
-  "mcpServers": {
-    "executor": {
-{{- if and (not (stat "/var/lib/t3flare")) (lookPath "op") }}
-      "url": "https://mcp.executor.sh/org/spiritledsoftware/mcp",
-      "headers": {
-        "Authorization": {{ printf "Bearer %s" (onepasswordRead "op://Agents/f7m6mz57kv7h5t2eyhm222w3ce/credential" | trim) | toJson }}
-      }
-{{- else }}
-      "url": "https://mcp.executor.sh/mcp"
-{{- end }}
-    },
-    "rea": {
-      "command": "rea",
-      "args": ["mcp"],
-      "env": {
-        "HOPPER_LAUNCHER_PATH": "/Applications/Hopper Disassembler.app/Contents/MacOS/hopper",
-        "GHIDRA_INSTALL_DIR": "/opt/homebrew/opt/ghidra/libexec",
-        "JAVA_HOME": "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
-      }
-    }
-  }
+  "mcpServers": {}
 }
