@@ -1321,12 +1321,6 @@ export function renderVariant(variant: string, roles: Roles): Map<string, string
       }),
     ],
     [`${dir}/yasb.css`, yasb(c, roles.name, source)],
-    [
-      `${dir}/zed.json`,
-      zedJson(
-        zedInput(JSON.parse(piJson(variant, roles, c)), roles.terminal, roles.name, roles.mode),
-      ),
-    ],
     [`${dir}/yazi/theme.toml`, yaziTheme(variant)],
     [`${dir}/yazi/flavors/${variant}.yazi/flavor.toml`, yaziFlavor(c, roles.name)],
     [`dot_config/yazi/flavors/symlink_${variant}.yazi.tmpl`, yaziLink(variant)],

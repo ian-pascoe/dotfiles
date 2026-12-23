@@ -140,6 +140,8 @@ cask "nikitabobko/tap/aerospace", trusted: true
 cask "aldente"
 # Agent orchestration platform
 cask "antigravity"
+# Chromium-based web browser with a vertical tab sidebar
+cask "ardia"
 # Display management tool
 cask "betterdisplay"
 # Menu bar usage monitor for Codex and Claude
@@ -162,8 +164,6 @@ cask "ghostty"
 cask "google-gemini"
 # Desktop automation application
 cask "hammerspoon"
-# Desktop app for terminals and coding agents
-cask "herdr-app"
 # Local voice dictation
 cask "anomalyco/tap/hex", trusted: true
 # Reverse engineering tool that lets you disassemble, decompile and debug your app
@@ -172,8 +172,6 @@ cask "hopper-disassembler"
 cask "karabiner-elements"
 # Open-source keystroke visualiser
 cask "keycastr"
-# App to manage software development and track bugs
-cask "linear"
 # File system integration
 cask "macfuse"
 # Deep clean, analyze, and optimize app
@@ -184,21 +182,17 @@ cask "obsidian"
 cask "orbstack"
 # Utility to uninstall apps and remove leftover files from old/uninstalled apps
 cask "pearcleaner"
+# Terminal multiplexer with persistent sessions
+cask "rex-app"
+# Terminal emulator
+cask "stencil-tern"
 # Minimal GUI for AI code agents
 cask "t3-code"
 # Mesh VPN based on WireGuard
 cask "tailscale-app"
-# Multi-platform VNC client and server
-cask "tigervnc"
 # Application launcher and productivity tool
 cask "tinycast"
-# Editor for .tldr files
-cask "tldraw"
 # GPU-accelerated cross-platform terminal emulator and multiplexer
 cask "wezterm"
 # Open-source version of the X.Org X Window System
 cask "xquartz"
-# Multiplayer code editor
-cask "zed"
-# Gecko based web browser
-cask "zen"

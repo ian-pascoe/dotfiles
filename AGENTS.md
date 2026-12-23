@@ -23,10 +23,6 @@
   (server), `t3/client-settings.managed.json` (desktop), and
   `t3/keybindings.managed.json` (keybindings, merged by `(command, when)`);
   keys and bindings left out are T3 Code's own state and defaults.
-- Zed: edit `dot_config/zed/` (managed whole); Windows's
-  `AppData/Roaming/Zed/` holds only stubs that include it
-  (`dot_config/zed/zed.test.ts` checks). Check keymap actions against
-  `zed --dump-all-actions`.
 - Theme variants: adding one or changing what a variant touches →
   `dot_themes/docs/adding-a-variant.md`.
 - Installed skill changes are complete only when `dot_agents/skills/` and the

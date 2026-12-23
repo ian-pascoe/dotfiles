@@ -1,5 +1,0 @@
-{
-  "place": "none",
-  "title": "Resize Panes",
-  "overlay": { "kind": "window", "key": "resize-mode", "frame": "none" }
-}

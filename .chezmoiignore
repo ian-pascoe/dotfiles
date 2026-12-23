@@ -91,6 +91,7 @@ Documents/PowerShell
 .config/autohotkey
 .config/scoop
 .config/vcxsrv
+.config/wezterm
 .config/yasb
 .local/bin/*.ps1
 .local/bin/*.cmd

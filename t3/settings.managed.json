@@ -105,21 +105,21 @@
         "env": []
       }
     },
-    "aside-browser": {
+    "ardia-browser": {
       "enabled": true,
       "transport": {
         "type": "stdio",
-        "command": "aside",
+        "command": "ardia",
         "args": ["mcp"],
         "env": []
       }
     },
-    "aside-computer-use": {
+    "ardia-computer-use": {
       "enabled": true,
       "transport": {
         "type": "stdio",
-        "command": "aside",
-        "args": ["mcp", "--computer-use"],
+        "command": "ardia",
+        "args": ["computer", "mcp"],
         "env": []
       }
     }

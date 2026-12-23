@@ -50,8 +50,8 @@ Check `orchestrator_capabilities` once per thread. Pass `thought_level` on `anti
 {{- else }}
 
 - **Dev, QA, `validating-ui`, Electron, isolated runs:** `agent-browser` (or T3 `preview_*` when sharing a tab).
-- **Personal logged-in sites, 1Password autofill, `handOff()`, Aside memory:** `aside-browser` MCP (Aside Vault disabled; use 1Password inline autofill or `op read ... | aside secret set <name>`).
-- **macOS apps:** `aside-computer-use` MCP for everyday desktop control; `agent-desktop` for headless QA, `validating-ui`, or isolation.
+- **Personal logged-in sites, open tabs, 1Password autofill, site notes:** `ardia-browser` MCP (or `ardia browse script` CLI; use 1Password inline autofill or `ardia browse auth` with `--password-stdin` from `op read`).
+- **macOS apps:** `ardia-computer-use` MCP (`cua-driver`) for everyday background desktop control; `agent-desktop` for headless QA, `validating-ui`, or isolation.
 - **TUIs / REPLs / interactive CLIs:** `terminal-control` (`termctrl`).
 {{- end }}
 
