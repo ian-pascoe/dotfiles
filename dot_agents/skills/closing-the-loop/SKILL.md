@@ -28,11 +28,10 @@ Each entry names its moment (commit, check, finding, or tool call) and what it c
 ## Steps
 
 1. **Check the friction log.** If it is empty, report that the run was smooth and **stop**.
-2. **Load reference.** Run `writing-for-agents` for steering-file and skill guidance.
-3. **Diagnose.** For each entry, identify the environmental cause and the preventing change in one of the **Categories** below, placed per **Where changes go**. Done when every entry has a candidate fix or a reason it has none.
-4. **Triage.** Hold every candidate to **The bar** below, and record each one that misses as a decision naming the test it failed. Done when every candidate is kept or dropped.
-5. **Route.** Route each kept fix under **Routes** below and act on it. Done when every kept fix is made or handed back, filed, escalated, or drafted.
-6. **Report** in severity order:
+2. **Diagnose.** For each entry, identify the environmental cause and the preventing change in one of the **Categories** below, placed per **Where changes go**. Load `writing-for-agents` only when a friction entry proposes a **Steering files** or skill change; skip it otherwise. Done when every entry has a candidate fix or a reason it has none.
+3. **Triage.** Hold every candidate to **The bar** below, and record each one that misses as a decision naming the test it failed. Done when every candidate is kept or dropped.
+4. **Route.** Route each kept fix under **Routes** below and act on it. Done when every kept fix is made or handed back, filed, escalated, or drafted.
+5. **Report** in severity order:
    - Each kept fix: its log entry, category, change, route, and any filed link.
    - Each dropped candidate: the test from **The bar** it failed.
 
@@ -41,7 +40,7 @@ Each entry names its moment (commit, check, finding, or tool call) and what it c
 - **Navigation**: the agent took long to find a file or fact. Add a **navigation pointer** from a file it already reads, or expose a hidden dependency between files.
 - **Automated checks**: the agent made a mistake a lint rule, type, test, or filesystem check could catch. Read the repo's own check command and CI first, so a check that exists but sits unwired or broken is the cause. When the repo has no **guardrail** at all (no pre-commit hook and no CI job running its lint, typecheck, and tests), the missing guardrail is the cause, and the fix is the guardrail.
 - **Coding standards**: the reviewer missed a mistake. Classify it first: a **mechanical** violation (a fixed syntactic pattern, a banned API, an import shape, a file-location rule) gets a deterministic check in the repo's linter, a pre-commit hook, or a CI job, whichever is cheapest. Reserve `CODING_STANDARDS.md` for **judgement calls** no check could make.
-- **Steering files**: the agent missed, misread, or was misled by a line in `AGENTS.md` or `CLAUDE.md`, in the repo or the user's global scope. When the file is large, the fix moves its steering into standards or checks, and deletes **no-ops**: lines that don't change the agent's behaviour.
+- **Steering files**: the agent missed, misread, or was misled by a line in `AGENTS.md` or `CLAUDE.md`, in the repo or the user's global scope. Load `writing-for-agents` when proposing changes here or to a skill. When the file is large, the fix moves its steering into standards or checks, and deletes **no-ops**: lines that don't change the agent's behaviour.
 - **Tool economy**: a tool call was expensive for what it returned. Streamline or replace the tool.
 - **Information access**: the agent needed information it couldn't reach. Widen its access, such as teeing a dev server's log to a file or read-only access to a service.
 

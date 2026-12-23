@@ -46,6 +46,8 @@ Done when every surface runs at head (and base unless new), or is marked unrende
 
 For every surface using `impeccable`, run `audit` then `critique`, each in a **fresh subagent** so neither sees the other's findings (without subagents, run sequentially yourself and note it). Note every skipped surface.
 
+On fix re-runs touching only minor CSS or spacing tweaks, run a targeted `audit` and skip `critique` (note the skip).
+
 For a webview desktop app without CDP, capture head screenshots at shipped sizes into the evidence directory first so both review rendered pixels alongside source.
 
 Brief each subagent with:
@@ -67,6 +69,7 @@ Done when both reports are back for every covered surface, and every skip or fai
 2. **Visual inspection**: Capture base and head screenshots in identical state at every shipped size (reusing step-3 head screenshots), then **read and visually inspect every image directly**, comparing head beside base:
    - Check for broken layout, overlap, overflow, clipped/truncated text, misaligned controls, contrast/theme/ANSI defects, corrupted borders/glyphs or wrapping, broken visual hierarchy, and unintended diffs vs base.
    - Record every defect as a UI finding with severity (`P0`–`P3`), surface/size, and screenshot path.
+   - Keep screenshot inspection bounded in a dedicated subagent (or concise per-surface batches) returning structured findings and screenshot paths, so the calling context does not accumulate dozens of full images.
 3. **Classify every finding** (from `impeccable`, interactive walk, and visual inspection) against base:
    - **Introduced**: present at head, absent at base (all findings on new surfaces are introduced).
    - **Baseline**: present at base too.
@@ -81,7 +84,7 @@ Done when every rendered surface is walked and visually inspected, and every fin
 
 1. Where `impeccable` applies, read its craft floor before the first edit plus any suggested command playbook.
 2. Fix every finding marked worth fixing.
-3. Typecheck and run tests covering the changed code.
+3. Typecheck and run tests covering the changed code, honoring the environment's targeted-check and machine-resources rules during fix iterations (running touched test files, targeted typecheck, and changed-file lint/format, and leaving full suites to CI where configured).
 4. Commit only the paths your fixes touch.
 
 Done when every worth-fixing finding is committed, or left with the failure reason (open if blocking, unfixed if advisory).

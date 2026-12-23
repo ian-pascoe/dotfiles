@@ -11,8 +11,8 @@ If the user already named a model or the harness offers no choice, skip this ste
 
 Otherwise:
 
-1. List the available models or configured roles.
-2. Recommend the strongest at design reasoning with high effort, worded so "yes" accepts.
+1. Check the harness's or environment's configured model/effort-tier guidance (when present) alongside the available models or configured roles.
+2. Defer to the configured deep-planning model and effort tier when present (defaulting to the strongest model at design reasoning with high effort otherwise), and recommend it worded so "yes" accepts.
 3. **Stop and wait for the user's reply before spawning anything.**
 
 ## 2. Brief the interviewee
