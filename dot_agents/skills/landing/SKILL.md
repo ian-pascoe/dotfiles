@@ -43,7 +43,8 @@ The PR's **target** is the default branch, or the branch a stacked change stacks
 
 1. Run `git fetch`.
 2. **UI validation** (when the diff changes UI): run `validating-ui` with `origin/<target>` as the fixed point, the change's spec, and the friction log so its fixes enter the diff before code review. After later fixes, rerun it only on the surfaces those fixes touch.
-3. **Code review**: write `git diff origin/<target>...HEAD` to a file named for the branch, then run `code-review` with `origin/<target>` as the fixed point and pass that diff file path to the reviewers (so reviewers work even without a shell).
+3. **Code review**: write `git diff origin/<target>...HEAD` to a file named for the branch, then run `code-review` with `origin/<target>` as the fixed point and pass that diff file path to the reviewers, instructing them to read that diff file directly instead of re-running redundant shell `git diff` or `git ls-files` commands (which also lets reviewers work without a shell).
+   - **Small fix re-review fast-path**: after Cycle 1, when a fix cycle only makes small, localized fixes (no new seams or behavioural scope changes), write `git diff <previous-reviewed-sha>...HEAD` to a delta diff file and run a single delta review pass that reads that file and checks both **Standards** and **Spec** (including resolution of Cycle 1 blockers), using a lower or medium effort tier per the harness's or environment's configured model/effort-tier guidance where supported. Run full dual-axis `code-review` on Cycle 1 and on non-trivial fix cycles.
 4. **Triage findings**:
    - **Blocking**: every Spec finding, every hard violation of a documented standard, and every UI blocker `validating-ui` left open.
    - **Advisory**: baseline smells and advisory UI findings left open — fix the ones you agree with and list the rest in the PR.
