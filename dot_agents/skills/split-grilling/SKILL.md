@@ -1,6 +1,6 @@
 ---
 name: split-grilling
-description: Grill the user on a plan's architecture and yourself or a subagent on its implementation detail, escalating only what needs the user. Use when the user asks to "grill us", or wants to settle a plan's architecture together and leave the detail to you or a subagent.
+description: Grill the user on architecture and yourself or a subagent on implementation detail. Use for "grill us" or splitting architecture from detail.
 ---
 
 Split the `grilling` skill's design tree in two:

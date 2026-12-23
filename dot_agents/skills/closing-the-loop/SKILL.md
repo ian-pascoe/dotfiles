@@ -1,6 +1,6 @@
 ---
 name: closing-the-loop
-description: Close the loop on a coding run by looking back at its friction, deciding which environment fixes are worth making, and making or filing them. Use when another skill names it, or the user wants a retro that acts on its findings.
+description: Turn coding-run friction into environment fixes or tickets. Use for an actionable retro or when another skill names it.
 metadata:
   credits:
     skill: retro

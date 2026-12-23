@@ -16,7 +16,7 @@ npx skills@latest add mattpocock/skills --skill <missing skills> [-g] -y
 
 Run it once the user agrees; otherwise leave the command with them and carry on.
 
-2. **UI prerequisites (only if the repo has a UI)**: the repo **has a UI** when it builds something a user sees (web pages, or a desktop, terminal, or mobile app; ask the user if unclear). Only then do these skills need a driver (`agent-browser` for web/Electron, `agent-desktop` for desktop apps, `terminal-control` or `agent-desktop` for terminal apps), `ffmpeg` for demos, and — for web, Electron, webview, or mobile UIs — pbakaus's `impeccable` (for `validating-ui` and step 4). Handle missing ones the same way, using the install commands in the `ian-pascoe/skills` README's UI validation section.
+2. **UI prerequisites (only if the repo has a UI)**: the repo **has a UI** when it builds something a user sees (web pages, or a desktop, terminal, or mobile app; ask the user if unclear). Only then do these skills need an available driver for each surface the repo ships (a browser driver for web/Electron, a desktop driver for desktop apps, a terminal PTY driver or desktop driver for terminal apps), `ffmpeg` for demos (if a driver lacks built-in recording or for GIF conversion), and — for web, Electron, webview, or mobile UIs — pbakaus's `impeccable` (for `validating-ui` and step 4). Handle missing ones the same way, pointing to the `ian-pascoe/skills` README's UI validation section for example drivers and install commands.
 
 3. **Tracker doc gate**: read `docs/agents/issue-tracker.md`. **If it is missing, stop** and tell the user to run `setup-matt-pocock-skills` first (installing it the same way if missing), then rerun this skill — its tracker doc and `## Agent skills` block are required.
 

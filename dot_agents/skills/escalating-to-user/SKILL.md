@@ -1,6 +1,6 @@
 ---
 name: escalating-to-user
-description: Decide on the user's behalf, escalating only the decisions that need them and reporting the rest in a ledger. Use when the user asks you to decide for them and only ask what you must, or when another skill names it.
+description: Decide on the user's behalf, escalating only load-bearing calls in a ledger. Use when asked to decide autonomously or when another skill names it.
 ---
 
 Make the user's decisions for them and hand back only the few that truly need them, so they review one **ledger** instead of answering every question.

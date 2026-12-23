@@ -1,6 +1,6 @@
 ---
 name: subagent-grilling
-description: Grill a strong-model subagent down a plan's whole design tree in the user's place, escalating only what needs the user. Use when the user wants a stronger model to answer a plan's design questions.
+description: Grill a strong-model subagent down a plan's design tree in the user's place. Use when a stronger model should answer design questions.
 ---
 
 Run the `grilling` skill with a subagent — the **interviewee** — in the user's seat: you ask, it answers. A strong model makes the calls, you keep the interview relentless, and the user hears only what `escalating-to-user` escalates. Both skills hold except where this skill overrides them.

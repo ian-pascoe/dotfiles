@@ -1,6 +1,6 @@
 ---
 name: lane-landing
-description: Land many tickets in parallel lanes of implementer subagents, reviewing each before its PR opens and merging it once its checks pass. Use when the user asks for a parent issue's tickets, or a list of tickets, to be landed or merged, not just implemented.
+description: Land a parent issue's or list of tickets in parallel lanes of implementer subagents. Use when asked to land or merge multiple tickets.
 ---
 
 Land a set of tickets as the **orchestrator**: plan them into **lanes**, dispatch **implementer** subagents to build them, and run `landing`'s review, checks, and merge yourself.

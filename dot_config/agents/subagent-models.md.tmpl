@@ -1,0 +1,17 @@
+# Subagent Models
+{{- $opencodeResponses := "opencode-go" }}
+{{- $opencodeCompletions := "opencode-go" }}
+{{- if stat "/var/lib/t3flare" }}
+{{- $opencodeResponses = "opencode-go-responses" }}
+{{- $opencodeCompletions = "opencode-go-completions" }}
+{{- end }}
+
+Pass `thought_level` on `antigravity` and `variant` on `opencode`. Default routine work to Gemini 4 on `antigravity`; never use `opencode` contributor models (`training: true`). Outside T3 Code, map to native equivalents.
+
+| Workload | Primary (`antigravity`) | Alternative (`opencode` / notes) |
+| --- | --- | --- |
+| Exploration, research, triage, mechanical edits | `gemini-helium` (`medium`; `low` trivial, `high` meatier; native `invoke_subagent`: `"Gemini Helium (Medium/Low/High)"`, never `flash`/`flash_lite`) | `{{ $opencodeCompletions }}/deepseek-v4.1-flash` (`high`) |
+| Huge read-only dumps (>250K–4M tokens, non-sensitive) | `gemini-helium` (`high`) | `{{ $opencodeResponses }}/subq-savant-1.4-free` (default `variant` only; read-only; not ZDR — skip secrets) |
+| Implementation (default workhorse) | `gemini-4-neon` (`medium` scoped/specs/fixes/tests, `high` ungrilled/multi-concern, `xhigh` tough bugs; native: `inherit`) | `{{ $opencodeCompletions }}/glm-5.3` (`high`) |
+| Deep planning, Cycle 1 / high-risk review, stuck bugs | `gemini-4-neon` (`xhigh`; `medium` re-reviews/delta/trivial; `high` non-trivial fix re-review; native: `pro`). Only use `gemini-4-carbon` (`high`) when explicitly asked | Cross-family 2nd opinion: `{{ $opencodeCompletions }}/kimi-k3.1-pro` (`high`, ZDR); `claude-opus-5-5` (`medium`/`high`) **very sparingly** (single high-leverage calls only, never Sonnet/loops) |
+| Authorized pentesting, RE, red-teaming | — | Go ZDR: `{{ $opencodeCompletions }}/deepseek-v4.1-flash` (`high`) or `{{ $opencodeCompletions }}/glm-5.3` (`high`); escalate to `{{ $opencodeCompletions }}/glm-5.4` (`high`) only when needed |

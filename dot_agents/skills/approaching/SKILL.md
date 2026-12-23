@@ -1,6 +1,6 @@
 ---
 name: approaching
-description: Take a change to a reviewed PR with passing checks, stopping short of the merge for a person's sign-off. Use when the user wants a change built and its PR opened, but not merged.
+description: Take a change to a reviewed PR with passing checks, stopping short of merge for sign-off. Use when asked to approach or open a PR without merging.
 ---
 
 Bring the **change** the user approved **on approach**: built, PR open, current diff passed review, current head passed checks, waiting only for a person's **sign-off**.

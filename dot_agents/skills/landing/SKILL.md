@@ -1,6 +1,6 @@
 ---
 name: landing
-description: Land a change by building it, passing code-review, opening its PR, and merging it once its checks pass. Use when the user asks for a change to be landed or merged, not just implemented.
+description: Build, review, open a PR, and merge a change once checks pass. Use when asked to land or merge a change.
 ---
 
 Land the **change** the user approved: a ticket they name, or the plan just settled in the conversation. It is **landed** when its PR is merged into the default branch and its tickets are closed.
@@ -34,7 +34,7 @@ Global invariants:
 ## Build
 
 1. Build with `tdd`. Treat seams named in the plan or ticket as agreed; otherwise choose them yourself and list them in the PR body.
-2. Typecheck and run single test files as you go, and the full suite once at the end.
+2. Typecheck and run targeted tests as you go; run the full suite at the end unless environment rules leave repo-wide checks to CI.
 3. Commit only the paths the change touches; leave unrelated dirty files unstaged and note them for the ledger.
 
 ## Review

@@ -6,55 +6,23 @@
 - t3flare container: Container setup reapplies dotfiles from `~/.local/share/chezmoi` on start (edit the dotfiles repo). Global CLIs live in t3flare's Global mise config (`$MISE_GLOBAL_CONFIG_FILE`); OS packages come from apt in Image setup.
 - `sed` is GNU sed (`sed -i`, no `''`).{{- if get . "shellTool" }} `{{ .shellTool }}` uses bash.{{- end }}
 - Workspaces live under `/w/`; t3flare creates thread worktrees. `/tmp` resets on restart — put persistent scratch under `/workspace/`. Other git worktrees go in `.worktrees/` (if gitignored) or `~/.worktrees/<repo>/`.
+- Desktop GUI: `agent-desktop` via `/opt/t3flare/desktop/bin/agent-desktop` (`container-desktop ensure`); live view at `http://6080.t3flare.internal/vnc.html?autoconnect=1&resize=scale`.
 {{- else }}
 
 - Chezmoi manages `~` from `~/.local/share/chezmoi` (`chezmoi apply` overwrites direct edits). Global CLIs live in `~/.config/mise/config.toml` (chezmoi-managed); OS packages come from Homebrew/apt/Scoop.
 - `sed` is GNU sed (`sed -i`, no `''`).{{- if get . "shellTool" }} `{{ .shellTool }}` uses zsh: brace vars (`${SHA}:refs/heads/x`), quote command globs (`--include='*.ts'`), run word-splitting scripts under `bash -c`.{{- end }}
 - Active repos live in `~/src/<repo>`. Create git worktrees in `.worktrees/` (if gitignored) or `~/.worktrees/<repo>/`.
+{{- if eq .chezmoi.os "darwin" }}
+- Browser: prefer Ardia over T3 `preview_*` unless sharing a tab.
+{{- end }}
 {{- end }}
 - 1Password CLI (`op`) uses `OP_SERVICE_ACCOUNT_TOKEN` (`Agents` vault): read agent secrets via `op://Agents/...`.
+- Uninstalled skills: check Executor's `skills` tool.
 
 ## Machine resources
 
 Shared machine — verify changes with **targeted checks only**: touched test files (one per run), single-package typecheck, and lint/format on changed files. Leave full suites and repo-wide checks to CI unless asked. Git hooks you touch check staged files only. Pass this rule in every subagent brief.
 
 ## Subagent models
-{{- $opencodeResponses := "opencode-go" }}
-{{- $opencodeCompletions := "opencode-go" }}
-{{- if stat "/var/lib/t3flare" }}
-{{- $opencodeResponses = "opencode-go-responses" }}
-{{- $opencodeCompletions = "opencode-go-completions" }}
-{{- end }}
 
-Check `orchestrator_capabilities` once per thread. Pass `thought_level` on `antigravity` and `variant` on `opencode`. Default routine work to Gemini 4 on `antigravity`; never use `opencode` contributor models (`training: true`). Outside T3 Code, map to native equivalents.
-
-| Workload | Primary (`antigravity`) | Alternative (`opencode` / notes) |
-| --- | --- | --- |
-| Exploration, research, triage, mechanical edits | `gemini-helium` (`medium`; `low` trivial, `high` meatier; native `invoke_subagent`: `"Gemini Helium (Medium/Low/High)"`, never `flash`/`flash_lite`) | `{{ $opencodeCompletions }}/deepseek-v4.1-flash` (`high`) |
-| Huge read-only dumps (>250K–4M tokens, non-sensitive) | `gemini-helium` (`high`) | `{{ $opencodeResponses }}/subq-savant-1.4-free` (default `variant` only; read-only; not ZDR — skip secrets; daily promo cap) |
-| Implementation (default workhorse) | `gemini-4-neon` (`medium` scoped/specs/fixes/tests, `high` ungrilled/multi-concern, `xhigh` tough bugs; native: `inherit`) | `{{ $opencodeCompletions }}/glm-5.3` (`high`, $200 Go cap) |
-| Deep planning, Cycle 1 / high-risk review, stuck bugs | `gemini-4-neon` (`xhigh`; `medium` for re-reviews/delta/trivial; `high` for non-trivial fix re-review; native: `pro`). Only use `gemini-4-carbon` (`high`) when explicitly asked | Cross-family 2nd opinion: `{{ $opencodeCompletions }}/kimi-k3.1-pro` (`high`, ZDR, $60 cap); `claude-opus-5-5` (`medium`/`high`) **very sparingly** (tiny separate quota — single high-leverage calls only, never Sonnet/loops) |
-| Authorized pentesting, RE, red-teaming | — | Go ZDR: `{{ $opencodeCompletions }}/deepseek-v4.1-flash` (`high`, $100 cap) or `{{ $opencodeCompletions }}/glm-5.3` (`high`, $200 cap); escalate to `{{ $opencodeCompletions }}/glm-5.4` (`high`, $15 cap) only when needed |
-
-## Browser, desktop, and terminal automation
-{{- if stat "/var/lib/t3flare" }}
-
-- **Web, QA, `validating-ui`, Electron webviews:** `agent-browser` (Chrome pre-installed) or T3 `preview_*` when sharing a tab.
-- **Native Linux GUI apps:** `agent-desktop` via t3flare's lazy Xvfb/AT-SPI/noVNC wrapper (`/opt/t3flare/desktop/bin/agent-desktop`, `container-desktop ensure`); view live in Preview at `http://6080.t3flare.internal/vnc.html?autoconnect=1&resize=scale`.
-- **TUIs / REPLs / interactive CLIs:** `terminal-control` (`termctrl`).
-{{- else if eq .chezmoi.os "linux" }}
-
-- **Web, QA, `validating-ui`, Electron:** `agent-browser` or T3 `preview_*` when sharing a tab.
-- **TUIs / REPLs / interactive CLIs:** `terminal-control` (`termctrl`).
-- **Desktop GUI:** avoid `agent-desktop` on generic headless Linux without a display/wrapper.
-{{- else }}
-
-- **Browser (web, dev, QA, `validating-ui`, logged-in sites, open tabs, 1Password autofill, site notes):** `ardia` (`browser.*`) via `executor-local` (or `ardia browse script` CLI; use 1Password inline autofill or `ardia browse auth` with `--password-stdin` from `op read`; T3 `preview_*` only when sharing a tab).
-- **macOS desktop apps (everyday control, QA, `validating-ui`):** `ardia` (`computer.*`, `cua-driver`) via `executor-local` (or `cua-driver` CLI).
-- **Mac data & remote sandboxes:** `imcp`, `ian-s-macbook-bridge`, and `offrig` via `executor-local` (or `ian-s-macbook-executor` via `executor` when remote).
-- **TUIs / REPLs / interactive CLIs:** `terminal-control` (`termctrl`).
-{{- end }}
-
-## Skills
-
-For a skill not installed locally, check Executor's `skills` MCP (`{}` to list, `{app, name}` to read).
+Before spawning or delegating to a subagent, read `~/.config/agents/subagent-models.md` for model selection and effort tiers.
