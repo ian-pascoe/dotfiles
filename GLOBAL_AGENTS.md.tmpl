@@ -7,7 +7,6 @@
 - `sed` is GNU sed (`sed -i`, no `''`).{{- if get . "shellTool" }} `{{ .shellTool }}` uses bash.{{- end }}
 - Workspaces live under `/w/`; t3flare creates thread worktrees. `/tmp` resets on restart — put persistent scratch under `/workspace/`. Other git worktrees go in `.worktrees/` (if gitignored) or `~/.worktrees/<repo>/`.
 - Desktop GUI: `agent-desktop` via `/opt/t3flare/desktop/bin/agent-desktop` (`container-desktop ensure`); live view at `http://6080.t3flare.internal/vnc.html?autoconnect=1&resize=scale`.
-- GitHub: `gh` is unauthenticated here; route GitHub ops via Executor `github` or Mac.
 {{- else }}
 
 - Chezmoi manages `~` from `~/.local/share/chezmoi` (`chezmoi apply` overwrites direct edits). Global CLIs live in `~/.config/mise/config.toml` (chezmoi-managed); OS packages come from Homebrew/apt/Scoop.
