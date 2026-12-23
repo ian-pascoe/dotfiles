@@ -4,17 +4,6 @@
       "enabled": true,
       "url": "https://mcp.executor.sh/mcp",
       "exposure": "direct"
-    },
-    "rea": {
-      "enabled": true,
-      "command": "rea",
-      "args": ["mcp"],
-      "env": {
-        "HOPPER_LAUNCHER_PATH": "/Applications/Hopper Disassembler.app/Contents/MacOS/hopper",
-        "GHIDRA_INSTALL_DIR": "/opt/homebrew/opt/ghidra/libexec",
-        "JAVA_HOME": "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
-      },
-      "exposure": "codemode"
     }
   }
 }

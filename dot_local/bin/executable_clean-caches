@@ -44,6 +44,15 @@ dir_mtime() {
 	fi
 }
 
+# Portable file size in bytes.
+file_size() {
+	if [ "$os_name" = "Darwin" ]; then
+		/usr/bin/stat -f '%z' "$1" 2>/dev/null
+	else
+		stat -c '%s' "$1" 2>/dev/null
+	fi
+}
+
 lock_dir=""
 work_dir=""
 cleanup() {
@@ -453,6 +462,22 @@ prune_misc_caches() {
 		done
 	fi
 
+	# Passive SQLite WAL checkpoint if T3 statev2.sqlite-wal exceeds 100 MiB.
+	t3_db="$HOME/.t3/userdata/statev2.sqlite"
+	t3_wal="${t3_db}-wal"
+	if [ -f "$t3_db" ] && [ -f "$t3_wal" ] && has sqlite3; then
+		wal_bytes="$(file_size "$t3_wal")"
+		if [ -n "$wal_bytes" ] && [ "$wal_bytes" -gt 104857600 ]; then
+			wal_mib=$((wal_bytes / 1048576))
+			if [ -n "$dry_run" ]; then
+				log "would run passive WAL checkpoint on $t3_db (WAL ${wal_mib} MiB)"
+			else
+				log "running passive WAL checkpoint on $t3_db (WAL ${wal_mib} MiB)"
+				sqlite3 "$t3_db" "PRAGMA wal_checkpoint(PASSIVE);" 2>&1 || log "failed ($?): sqlite3 wal_checkpoint(PASSIVE) $t3_db"
+			fi
+		fi
+	fi
+
 	# Old collie versions (keep only the symlinked current version).
 	collie_dir="$HOME/.local/share/collie"
 	if [ -L "$collie_dir/current" ] && [ -d "$collie_dir/versions" ]; then
@@ -530,6 +555,10 @@ prune_antigravity_acp() {
 	brain_removed=0
 	conv_checked=0
 	conv_removed=0
+	log_checked=0
+	log_removed=0
+	mcp_checked=0
+	mcp_removed=0
 
 	for acp_dir in "$HOME/.t3/userdata/providers/antigravity"/*/antigravity-acp; do
 		[ -d "$acp_dir" ] || continue
@@ -606,10 +635,57 @@ prune_antigravity_acp() {
 				[ -z "$dry_run" ] && rm -f "$sidecar" 2>/dev/null || true
 			done
 		fi
+
+		if [ -d "$acp_dir/log" ]; then
+			n="$(find "$acp_dir/log" -mindepth 1 -maxdepth 1 2>/dev/null | wc -l | tr -d ' ')"
+			log_checked=$((log_checked + n))
+			: >"$work_dir/acp_stale_logs"
+			find "$acp_dir/log" -mindepth 1 -maxdepth 1 -mtime +6 -print 2>/dev/null >"$work_dir/acp_stale_logs"
+			while IFS= read -r lentry; do
+				[ -e "$lentry" ] || continue
+				if [ -d "$lentry" ] && [ -n "$(find "$lentry" -mtime -7 -print -quit 2>/dev/null)" ]; then
+					continue
+				fi
+				if [ -s "$work_dir/acp_open" ] && grep -Fq "$lentry" "$work_dir/acp_open"; then
+					continue
+				fi
+				if [ -n "$dry_run" ]; then
+					log_removed=$((log_removed + 1))
+				else
+					if rm -rf "$lentry" 2>&1; then
+						log_removed=$((log_removed + 1))
+					else
+						log "failed ($?): rm -rf $lentry"
+					fi
+				fi
+			done <"$work_dir/acp_stale_logs"
+		fi
+
+		if [ -d "$acp_dir/mcp" ]; then
+			for mdir in "$acp_dir/mcp"/executor_*; do
+				[ -d "$mdir" ] || continue
+				mcp_checked=$((mcp_checked + 1))
+				if [ -n "$(find "$mdir" -mtime -7 -print -quit 2>/dev/null)" ]; then
+					continue
+				fi
+				if [ -s "$work_dir/acp_open" ] && grep -Fq "$mdir" "$work_dir/acp_open"; then
+					continue
+				fi
+				if [ -n "$dry_run" ]; then
+					mcp_removed=$((mcp_removed + 1))
+				else
+					if rm -rf "$mdir" 2>&1; then
+						mcp_removed=$((mcp_removed + 1))
+					else
+						log "failed ($?): rm -rf $mdir"
+					fi
+				fi
+			done
+		fi
 	done
 
-	if [ $((brain_checked + conv_checked)) -gt 0 ]; then
-		log "Antigravity ACP (idle >= ${max_age}d): brain $brain_checked checked/$brain_removed ${dry_run:+would be }removed, conversations $conv_checked checked/$conv_removed ${dry_run:+would be }removed"
+	if [ $((brain_checked + conv_checked + log_checked + mcp_checked)) -gt 0 ]; then
+		log "Antigravity ACP (idle >= ${max_age}d, logs/mcp >= 7d): brain $brain_checked checked/$brain_removed ${dry_run:+would be }removed, conversations $conv_checked checked/$conv_removed ${dry_run:+would be }removed, logs $log_checked checked/$log_removed ${dry_run:+would be }removed, mcp $mcp_checked checked/$mcp_removed ${dry_run:+would be }removed"
 	fi
 }
 

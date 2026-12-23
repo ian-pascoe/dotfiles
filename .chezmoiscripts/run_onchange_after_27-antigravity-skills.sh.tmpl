@@ -7,20 +7,29 @@
 # alone, and prunes synced copies or legacy symlinks once removed from
 # ~/.agents/skills. T3 Code symlinks ~/.gemini/config/skills into its isolated
 # GEMINI_HOME, so both standalone `agy` and T3 Code pick these up.
-{{- $entries := list -}}
+{{- $seen := dict -}}
+{{- $srcPrefix := printf "%s/" (joinPath .chezmoi.sourceDir "dot_agents/skills") -}}
 {{- range glob (joinPath .chezmoi.sourceDir "dot_agents/skills/**/*") -}}
   {{- $st := stat . -}}
   {{- if and $st (eq $st.type "file") -}}
-    {{- $entries = append $entries (printf "%s:%s" (trimPrefix (joinPath $.chezmoi.sourceDir "dot_agents/skills/") .) (include . | sha256sum)) -}}
+    {{- $_ := set $seen (trimPrefix $srcPrefix .) (include . | sha256sum) -}}
   {{- end -}}
 {{- end -}}
+{{- $dstPrefix := printf "%s/" (joinPath .chezmoi.homeDir ".agents/skills") -}}
 {{- range glob (joinPath .chezmoi.homeDir ".agents/skills/**/*") -}}
-  {{- $st := stat . -}}
-  {{- if and $st (eq $st.type "file") -}}
-    {{- $entries = append $entries (printf "%s:%s" (trimPrefix (joinPath $.chezmoi.homeDir ".agents/skills/") .) (include . | sha256sum)) -}}
+  {{- $rel := trimPrefix $dstPrefix . -}}
+  {{- if not (hasKey $seen $rel) -}}
+    {{- $st := stat . -}}
+    {{- if and $st (eq $st.type "file") -}}
+      {{- $_ := set $seen $rel (include . | sha256sum) -}}
+    {{- end -}}
   {{- end -}}
+{{- end -}}
+{{- $entries := list -}}
+{{- range $rel := keys $seen | sortAlpha -}}
+  {{- $entries = append $entries (printf "%s:%s" $rel (index $seen $rel)) -}}
 {{- end }}
-# skills: {{ $entries | uniq | sortAlpha | join "\n" | sha256sum }}
+# skills: {{ $entries | join "\n" | sha256sum }}
 set -eu
 src="$HOME/.agents/skills"
 dst="$HOME/.gemini/config/skills"
