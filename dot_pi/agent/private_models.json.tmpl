@@ -16,44 +16,7 @@ chezmoi deploys no models.json. */ -}}
       "api": "google-generative-ai",
       "baseUrl": "https://api.ai.ianpascoe.dev/v1beta",
       "apiKey": {{ $commissaryKey }},
-      "models": [
-        {
-          "id": "gemini-3-flash",
-          "name": "Gemini 3 Flash",
-          "reasoning": true,
-          "input": ["text", "image"],
-          "contextWindow": 1048576,
-          "maxTokens": 65536,
-          "thinkingLevelMap": { "off": null, "xhigh": null, "max": null }
-        },
-        {
-          "id": "gemini-3.1-flash-lite",
-          "name": "Gemini 3.1 Flash Lite",
-          "reasoning": true,
-          "input": ["text", "image"],
-          "contextWindow": 1048576,
-          "maxTokens": 65536,
-          "thinkingLevelMap": { "off": null, "xhigh": null, "max": null }
-        },
-        {
-          "id": "gemini-3.5-flash-lite",
-          "name": "Gemini 3.5 Flash Lite",
-          "reasoning": true,
-          "input": ["text", "image"],
-          "contextWindow": 1048576,
-          "maxTokens": 65536,
-          "thinkingLevelMap": { "off": null, "xhigh": null, "max": null }
-        },
-        {
-          "id": "gemini-3.8-flash-high",
-          "name": "Gemini 3.8 Flash",
-          "reasoning": true,
-          "input": ["text", "image"],
-          "contextWindow": 1048576,
-          "maxTokens": 65536,
-          "thinkingLevelMap": { "off": null, "minimal": null, "xhigh": null, "max": null }
-        }
-      ]
+      "models": []
     },
     "opencode": {
       "name": "OpenCode Zen (Proxy)",

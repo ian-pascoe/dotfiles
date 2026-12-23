@@ -69,7 +69,6 @@ Library/KeyBindings
 Library/Preferences/pnpm
 .hammerspoon
 .config/aerospace
-.agents/skills/aerospace
 .config/borders
 .config/karabiner
 {{ end }}
@@ -92,7 +91,6 @@ Library/Preferences/pnpm
 {{ if ne .chezmoi.os "windows" }}
 AppData
 Documents/PowerShell
-.agents/skills/glazewm
 .wslconfig
 .config/autohotkey
 .config/scoop

@@ -7,6 +7,7 @@
 - `sed` is GNU sed (`sed -i`, no `''`).{{- if get . "shellTool" }} `{{ .shellTool }}` uses bash.{{- end }}
 - Workspaces live under `/w/`; t3flare creates thread worktrees. `/tmp` resets on restart — put persistent scratch under `/workspace/`. Other git worktrees go in `.worktrees/` (if gitignored) or `~/.worktrees/<repo>/`.
 - Desktop GUI: `agent-desktop` via `/opt/t3flare/desktop/bin/agent-desktop` (`container-desktop ensure`); live view at `http://6080.t3flare.internal/vnc.html?autoconnect=1&resize=scale`.
+- GitHub: `gh` is unauthenticated here; route GitHub ops via Executor `github` or Mac.
 {{- else }}
 
 - Chezmoi manages `~` from `~/.local/share/chezmoi` (`chezmoi apply` overwrites direct edits). Global CLIs live in `~/.config/mise/config.toml` (chezmoi-managed); OS packages come from Homebrew/apt/Scoop.
@@ -18,6 +19,8 @@
 {{- end }}
 - 1Password CLI (`op`) uses `OP_SERVICE_ACCOUNT_TOKEN` (`Agents` vault): read agent secrets via `op://Agents/...`.
 - Uninstalled skills: check Executor's `skills` tool.
+- T3 Code `tool_call`: skip `tool_search` for common PR/thread ops — call `pull_request_read`, `link_pull_request`, `watch_pull_request`, `unwatch_pull_request`, `pull_request_merge`, `link_issue`, `t3_thread_read`, `t3_thread_send` directly.
+- Context hygiene: compact proactively before 200K tokens or split long work into fresh threads to protect prompt cache.
 
 ## Machine resources
 

@@ -11,6 +11,7 @@
     "browserArtifactsAfterDays": 7,
     "logsAfterDays": 3
   },
+  "backgroundCompactionEnabled": true,
   "idleCompaction": "onReturn",
   "addProjectBaseDirectory": "~/src",
   "branchNamingMode": "semantic",
