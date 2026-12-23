@@ -74,6 +74,12 @@ Library/Preferences/pnpm
 .config/karabiner
 {{ end }}
 
+# Mac-Only Ignores
+{{ if eq .chezmoi.os "darwin" }}
+.agents/skills/agent-browser
+.agents/skills/agent-desktop
+{{ end }}
+
 # Non-Linux Ignores
 {{ if ne .chezmoi.os "linux" }}
 .config/systemd

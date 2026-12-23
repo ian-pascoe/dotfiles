@@ -72,7 +72,7 @@
   },
   "mcpGatewayEnabled": true,
   "mcpServers": {
-    "executor": {
+    "executor-cloud": {
       "enabled": true,
       "transport": {
         "type": "http",
@@ -94,33 +94,6 @@
         "type": "http",
         "url": "https://t3.ianpascoe.dev/_t3flare/mcp",
         "headers": []
-      }
-    },
-    "offrig": {
-      "enabled": true,
-      "transport": {
-        "type": "stdio",
-        "command": "offrig",
-        "args": ["mcp"],
-        "env": []
-      }
-    },
-    "ardia-browser": {
-      "enabled": true,
-      "transport": {
-        "type": "stdio",
-        "command": "ardia",
-        "args": ["mcp"],
-        "env": []
-      }
-    },
-    "ardia-computer-use": {
-      "enabled": true,
-      "transport": {
-        "type": "stdio",
-        "command": "ardia",
-        "args": ["computer", "mcp"],
-        "env": []
       }
     }
   }
