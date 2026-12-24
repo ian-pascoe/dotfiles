@@ -42,27 +42,6 @@
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
       "updatedAt": "2026-12-23T12:09:31.478Z"
     },
-    "agent-browser": {
-      "commit": "04a1760c08d130cb8d2da1073d1f9cb5a7b6503d",
-      "installedAt": "2026-11-03T13:46:16.680Z",
-      "pluginName": "agent-browser",
-      "skillFolderHash": "e1c4aba8ccbebe60881bd234b1bd11dce01e4cc2",
-      "skillPath": "skills/agent-browser/SKILL.md",
-      "source": "vercel-labs/agent-browser",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/vercel-labs/agent-browser.git",
-      "updatedAt": "2026-12-21T11:48:58.301Z"
-    },
-    "agent-desktop": {
-      "commit": "5cea3a7d4a06193191602e34b11f61e2d70ddbd6",
-      "installedAt": "2026-11-03T13:46:38.618Z",
-      "skillFolderHash": "526fcb2e5e6d7f4a4c3167b0d1b0b36eb87a7f37",
-      "skillPath": "skills/agent-desktop/SKILL.md",
-      "source": "vercel-labs/agent-desktop",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/vercel-labs/agent-desktop.git",
-      "updatedAt": "2026-12-18T02:16:05.387Z"
-    },
     "approach": {
       "commit": "9d093dd72ad4743890cdf55e4e71c6e17941f740",
       "installedAt": "2026-11-22T11:59:21.530Z",
@@ -152,15 +131,15 @@
       "updatedAt": "2026-10-07T14:59:44.973Z"
     },
     "domain-modeling": {
-      "commit": "5da0a4333732cf4228a9a8cdb3559d0032ae96ef",
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
       "installedAt": "2026-06-26T01:17:29.447Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "6e2e1a485c9806f700102f7da1a5b0fa8a851dda",
+      "skillFolderHash": "90d03a77a5adb39531a69455cbf1f9bf7ef4fcd1",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-04T15:46:20.064Z"
+      "updatedAt": "2026-12-24T11:12:28.711Z"
     },
     "escalating-to-user": {
       "commit": "e061d03152aa32aa3c07867331d37ecf9e6f7bb5",

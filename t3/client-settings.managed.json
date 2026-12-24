@@ -53,7 +53,9 @@
   "threadDetailsUsageEnabled": false,
   "threadDetailsItems": {
     "context": true,
-    "usage": true
+    "usage": true,
+    "gitActions": true,
+    "repositories": true
   },
   "sidebarWorkingShelfEnabled": true,
   "sidebarProjectGroupingMode": "repository",
