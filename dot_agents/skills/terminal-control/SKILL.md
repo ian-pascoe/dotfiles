@@ -66,7 +66,7 @@ with `waitFor` to combine keyboard input, readiness, and a screen read in one to
 
 ## Drive Input Precisely
 
-Send plain text with `text:<value>` and named keys as separate input atoms:
+Send plain text (including a literal space as `'text: '`) with `text:<value>` and named keys (`enter`, `escape`, `tab`, `backspace`, arrows, `ctrl-<key>`; run `termctrl send --help` for the full list) as separate input atoms:
 
 ```bash
 termctrl send app text:/connect enter

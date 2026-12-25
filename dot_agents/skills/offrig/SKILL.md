@@ -63,6 +63,7 @@ When a **Run** exits `137` or `telemetry.oom_events` is non-empty:
 ## Snapshot Lifecycle
 
 - **Base Snapshot** and **Deps Snapshot** are built automatically on first **Run** or explicitly with `offrig_snap_build` (`target: "base" | "deps" | "all"`).
+- Install snapshot-persisted tools into standard persistent bin directories (`/usr/local/bin` or `~/.local/bin`), keeping them out of ephemeral `/tmp` or hardcoded cache `PATH`s.
 - Capture a named **Saved Snapshot** from the current **Worktree**'s persistent **Sandbox** with `offrig_snap_save`, inspect with `offrig_snap_inspect` / `offrig_snap_list`, restore non-interactively with `offrig_snap_rollback`, and reclaim storage with `offrig_snap_prune` (`dry_run: true` first) or `offrig_snap_rm`.
 - Clean up idle or unwanted **Sandboxes** with `offrig_sandbox_stop` and `offrig_sandbox_rm`.
 

@@ -18,12 +18,13 @@
 {{- end }}
 - 1Password CLI (`op`) uses `OP_SERVICE_ACCOUNT_TOKEN` (`Agents` vault): read agent secrets via `op://Agents/...`.
 - Uninstalled skills: check Executor's `skills` tool.
-- T3 Code `tool_call`: skip `tool_search` for common PR/thread ops — call `pull_request_read({ repository: "owner/repo", number, include? })`, `pull_request_merge({ repository, number, method?, headSha? })`, `link_pull_request({ url })`, `watch_pull_request({ url })`, `unwatch_pull_request({ url })`, `link_issue({ url })`, `t3_thread_read({ environmentId, threadId })`, `t3_thread_send({ environmentId, threadId, message })` directly.
+- T3 Code `tool_call`: skip `tool_search` for common PR/thread ops — call directly: repo/number ops `pull_request_read({ repository: "owner/repo", number, include?: ["body"|"checks"|"threads"|"comments"|"diff"|"artifacts"] })`, `pull_request_merge({ repository, number, expectedHeadSha, method? })` (`expectedHeadSha` from `pull_request_read`'s `headSha`); URL ops `link_pull_request({ url })`, `watch_pull_request({ url })`, `unwatch_pull_request({ url })`, `link_issue({ url })`; thread ops `t3_thread_read({ environmentId, threadId })`, `t3_thread_send({ environmentId, threadId, message })`.
 - Context hygiene: compact proactively before 200K tokens or split long work into fresh threads to protect prompt cache.
 
 ## Machine resources & verification
 
 - Shared machine — verify changes with **targeted checks only**: affected test files (one per run), single-package typecheck, and lint/format on changed files. Leave full suites and repo-wide checks to CI unless asked. Git hooks you touch check staged files only. Pass this rule in every subagent brief.
+- Confirm workspace paths before reading: call `read_file` directly only on paths named in the request or already observed in this workspace; list or search (`ls`/`find`) before reading any other workspace path.
 - When reading nested fields or modifying shared types/helpers, guard optional or sparse inputs defensively and run targeted tests covering all affected callers and stubs.
 - Before reporting generated UI or media artifacts ready, inspect the rendered output (visual check or stream metadata such as duration, dimensions, and sample rate); if any defect appears, fix its source, re-render, and re-verify before handing back.
 
