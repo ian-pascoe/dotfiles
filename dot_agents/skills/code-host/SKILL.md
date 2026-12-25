@@ -3,7 +3,9 @@ name: code-host
 description: Find a repo's code host and PR, review, check, and merge commands. Use when acting on a PR or when another skill names it.
 ---
 
-Find the repo's **code host** and load its **code host reference** from `references/`: that host's commands, under the same headings in every reference. A skill that runs this one points at a heading in parentheses, like (**Checks**), and takes the command from there. If your harness provides native PR or check-watching tools for the detected host, prefer them where they preserve the reference's semantics and safety guards (such as pinning merges to a head commit and leaving merge rules intact); use the reference for anything else.
+Find the repo's **code host** and load its **code host reference** from `references/`: that host's commands, under the same headings in every reference. A skill that runs this one points at a heading in parentheses, like (**Checks**), and takes the command from there.
+
+**Harness-native tools first:** if your harness provides native or MCP PR/check tools for the detected host (e.g., `pull_request_read`, `watch_pull_request`), prefer them where they preserve the reference's semantics and safety guards (such as pinning merges to a head commit and leaving merge rules intact); use the reference for anything else. For (**Checks**), prefer reactive, non-blocking PR watch tools over blocking shell commands; delegated child agents never watch and instead return the PR URL, head SHA, and check/review state to the parent. Fall back to the reference's CLI watch command only when no reactive watch tool exists — never hand-roll `sleep` or shell poll loops.
 
 ## 1. Pick the push remote
 

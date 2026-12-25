@@ -53,14 +53,14 @@
       "updatedAt": "2026-11-22T11:59:21.530Z"
     },
     "approaching": {
-      "commit": "e061d03152aa32aa3c07867331d37ecf9e6f7bb5",
+      "commit": "418e3da90c813fc66c4369b5e4048cdd94c7c23f",
       "installedAt": "2026-11-22T11:59:21.531Z",
-      "skillFolderHash": "83b4fd712f9fdc2c791b5297f5e85422dcef9d85",
+      "skillFolderHash": "c57689216ee15f230fb4743b600a416778356af7",
       "skillPath": "skills/approaching/SKILL.md",
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "updatedAt": "2026-12-23T12:09:31.486Z"
+      "updatedAt": "2026-12-25T19:13:46.866Z"
     },
     "bro": {
       "installedAt": "2026-08-21T17:54:16.645Z",
@@ -93,14 +93,14 @@
       "updatedAt": "2026-12-23T13:27:10.948Z"
     },
     "code-host": {
-      "commit": "e061d03152aa32aa3c07867331d37ecf9e6f7bb5",
+      "commit": "418e3da90c813fc66c4369b5e4048cdd94c7c23f",
       "installedAt": "2026-10-31T11:59:33.683Z",
-      "skillFolderHash": "07f68442892e03d25d6f8145a711431d0b0c3e23",
+      "skillFolderHash": "1aa5cfdb2bd749a11ddfad667f5ed645cfeeb842",
       "skillPath": "skills/code-host/SKILL.md",
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "updatedAt": "2026-12-23T12:09:31.492Z"
+      "updatedAt": "2026-12-25T19:13:46.871Z"
     },
     "code-review": {
       "commit": "295a2de07ad67c3a37665d2784377a030dcffac4",
@@ -160,6 +160,16 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/bro.git",
       "updatedAt": "2026-10-28T11:17:14.485Z"
+    },
+    "fast-land": {
+      "commit": "418e3da90c813fc66c4369b5e4048cdd94c7c23f",
+      "installedAt": "2026-12-25T19:13:45.979Z",
+      "skillFolderHash": "cccd7609952a619275d1ba864f7e895b4028ebbf",
+      "skillPath": "skills/fast-land/SKILL.md",
+      "source": "ian-pascoe/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/ian-pascoe/skills.git",
+      "updatedAt": "2026-12-25T19:13:45.979Z"
     },
     "grill-me": {
       "installedAt": "2026-05-04T18:33:43.420Z",
@@ -323,24 +333,24 @@
       "updatedAt": "2026-11-22T11:59:21.545Z"
     },
     "landing": {
-      "commit": "d622c129749ba390859400b6dba70ff6b64a26c6",
+      "commit": "418e3da90c813fc66c4369b5e4048cdd94c7c23f",
       "installedAt": "2026-10-30T12:27:08.346Z",
-      "skillFolderHash": "ca2688453c3c0caffc88ac573732738f2c483361",
+      "skillFolderHash": "0c13efcd335fd106cb173c1169d327a6063e0960",
       "skillPath": "skills/landing/SKILL.md",
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "updatedAt": "2026-12-23T13:27:10.948Z"
+      "updatedAt": "2026-12-25T19:13:46.874Z"
     },
     "lane-landing": {
-      "commit": "d622c129749ba390859400b6dba70ff6b64a26c6",
+      "commit": "418e3da90c813fc66c4369b5e4048cdd94c7c23f",
       "installedAt": "2026-10-30T12:27:08.347Z",
-      "skillFolderHash": "1568612fc10a7a3a93d6288734662e882ee7d4dd",
+      "skillFolderHash": "667e2b5accd5ebf7d651f3d72920a74c539d3271",
       "skillPath": "skills/lane-landing/SKILL.md",
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "updatedAt": "2026-12-23T13:27:10.948Z"
+      "updatedAt": "2026-12-25T19:13:46.877Z"
     },
     "offrig": {
       "commit": "5ac62ee2f73983ca1ea6f8df5dcf8b01c10d4667",
@@ -361,6 +371,16 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "updatedAt": "2026-10-07T09:20:28.322Z"
+    },
+    "purge-tests": {
+      "commit": "418e3da90c813fc66c4369b5e4048cdd94c7c23f",
+      "installedAt": "2026-12-25T19:13:46.004Z",
+      "skillFolderHash": "4325ff245d862e78be602e58a7de7bebfcce7225",
+      "skillPath": "skills/purge-tests/SKILL.md",
+      "source": "ian-pascoe/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/ian-pascoe/skills.git",
+      "updatedAt": "2026-12-25T19:13:46.004Z"
     },
     "remotion-best-practices": {
       "commit": "2d814248b8204fd4ee081ec67a8d334f020a3b88",
@@ -501,14 +521,14 @@
       "updatedAt": "2026-11-17T11:15:37.613Z"
     },
     "validating-ui": {
-      "commit": "d622c129749ba390859400b6dba70ff6b64a26c6",
+      "commit": "418e3da90c813fc66c4369b5e4048cdd94c7c23f",
       "installedAt": "2026-11-22T11:59:21.549Z",
-      "skillFolderHash": "4050e5a3d7adc8762dc63580da173ba5001bb7b9",
+      "skillFolderHash": "eec47779ce66be0b6b1e4a8856a250a7581a10a1",
       "skillPath": "skills/validating-ui/SKILL.md",
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "updatedAt": "2026-12-23T13:27:10.948Z"
+      "updatedAt": "2026-12-25T19:13:46.879Z"
     },
     "wait-what": {
       "installedAt": "2026-08-05T10:46:49.750Z",

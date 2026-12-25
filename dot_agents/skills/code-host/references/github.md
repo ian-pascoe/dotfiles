@@ -57,8 +57,12 @@ Committed file: `https://github.com/<owner>/<repo>/blob/<e>/<path>?raw=true`, on
 
 ## Checks
 
-- Wait on the PR: `gh pr checks <n> --watch [--fail-fast] [--required] [--interval 10]`. Exit 8 = pending, 1 = failure.
-- Read state without waiting: `gh pr checks <n> --json name,bucket,link,workflow`. `bucket` is `pass`, `fail`, `pending`, `skipping`, or `cancel`.
+Follow this hierarchy when waiting on or reading PR checks:
+
+1. **Reactive watch (preferred):** if the harness provides a native or MCP reactive PR watch tool (e.g., `watch_pull_request` / `pull_request_read`), register the watch and yield instead of blocking a shell call. Delegated child agents never watch — return the PR URL, head SHA, and current check/review state to the parent.
+2. **Instant non-blocking read:** `gh pr checks <n> --json name,bucket,link,workflow`. `bucket` is `pass`, `fail`, `pending`, `skipping`, or `cancel`.
+3. **CLI watch fallback** (only when no reactive watch tool exists in the harness): `gh pr checks <n> --watch --fail-fast [--required] [--interval 10]`. Exit 8 = pending, 1 = failure. Never hand-roll `sleep` / `for` poll loops, and never use `gh run watch`.
+
 - Checks on the default branch's head: `gh run list --commit <sha> --json databaseId,name,status,conclusion` (Actions only); every check: `gh api repos/<owner>/<repo>/commits/<sha>/check-runs`.
 - CI config paths: `.github/workflows/`. Other CI may report only through checks.
 - Failing logs: get the run ID from the check `link` (`gh pr checks <n> --json name,link,workflow,bucket`) or `gh run list --commit <sha>`; then `gh run view <run-id> --log-failed` (or `--log --job <id>`).
@@ -140,6 +144,6 @@ Done by `--delete-branch` on merge. It also deletes the local branch. Already go
 ## Quirks
 
 - `gh pr checks` exits 1 when the PR has no checks at all. Right after a push checks may not be registered yet; tell "no checks reported" apart from "failed".
-- `gh run watch` fails with fine-grained PATs (needs `checks:read`). Use `gh pr checks --watch`.
+- `gh run watch` fails with fine-grained PATs (needs `checks:read`) and blocks the shell. Prefer reactive PR watch tools, or fall back to `gh pr checks --watch --fail-fast`.
 - Don't merge via REST `PUT /pulls/<n>/merge`: it doesn't support merge queues or stacked PRs. Use `gh pr merge`.
 - Stacked PRs (`gh stack`): `gh stack merge` is all-or-nothing, can't bypass requirements, and queues when a merge queue is on, ignoring method flags. Its maturity: **Unverified**: check `gh stack --help` before first use.

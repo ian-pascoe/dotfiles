@@ -94,7 +94,7 @@ Done when every worth-fixing finding is committed, or left with the failure reas
 Capture from the fixed head (restarting the app if it doesn't hot-reload).
 
 - **Screenshots**: Recapture every head screenshot (`<surface>-<size>-head.png`) touched by step 5 and **re-inspect the updated images** to verify fixes landed. Keep base and unaffected head screenshots. Leave any still-present blocker open.
-- **Demo**: Record one short video (`<flow>-demo.mp4`, under 30s) per independent flow at the fixed head (main flow, start to final result, main size) using the step-2 capture method. Rehearse unrecorded first, pace for a human viewer, and hold on the final state. A demo showing a failure is an open blocker, not a demo.
+- **Demo**: Record one short video (`<flow>-demo.mp4`, under 30s) per independent flow at the fixed head (main flow, start to final result, main size) using the step-2 capture method. Rehearse unrecorded first, pace for a human viewer, and hold on the final state. Inspect every rendered media artifact (frames, duration, dimensions, audio sync and sample rate) before handing back; treat any defect as an open blocker to fix, re-render, and re-verify before confirming ready.
 
 Done when every rendered surface has verified base and fixed-head screenshots at shipped sizes, and each flow has a clean demo or an open blocker.
 

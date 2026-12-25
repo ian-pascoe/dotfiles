@@ -1,6 +1,6 @@
 ---
 name: landing
-description: Build, review, open a PR, and merge a change once checks pass. Use when asked to land or merge a change.
+description: Build, review, open a PR, and merge a change once checks pass; supports fast mode for small, low-risk changes. Use when asked to land, fast land, or merge a change.
 ---
 
 Land the **change** the user approved: a ticket they name, or the plan just settled in the conversation. It is **landed** when its PR is merged into the default branch and its tickets are closed.
@@ -11,7 +11,17 @@ Global invariants:
 
 - **3-cycle cap**: each round of fixes for review or checks is one cycle. After three cycles, stop fixing, hold the change, and escalate. (Rebases are not fix cycles.)
 - **Friction log**: record friction from the start of the run, as `closing-the-loop` defines it.
-- **No unreviewed pushes**: every diff — including every later fix — passes **Review** before any push carries it.
+- **No unreviewed pushes**: every diff — including every later fix — passes **Review** before any push carries it. In fast mode, the in-thread self-check satisfies this invariant.
+
+## Fast mode
+
+Use fast mode only when explicitly asked (such as via `fast-land` or "fast land") and the change is **small and low-risk**: typos, config or doc tweaks, or small localized fixes.
+
+- **Auto-escalate to full `landing`**: if the diff touches auth, security, billing, migrations or schemas, public API contracts, UI surfaces needing `validating-ui`, or is non-trivial or ambiguous, drop fast mode immediately and run the full `landing` cycle (recording the switch in the ledger).
+- **Build**: apply the localized edit directly (skip `tdd` when no new behaviour needs tests) and run **targeted checks only** (touched tests, single-package typecheck, changed-file lint/format). Commit only touched paths.
+- **Review (in-thread self-check)**: skip dual-axis `code-review` subagents; inspect `git diff origin/<target>...HEAD` directly in-thread against repo standards and the request, confirming eligibility still holds and targeted checks are green.
+- **Open the PR**: push the checked head, open the PR, and post a brief fast-mode check note naming the exact head SHA, eligibility basis, and targeted checks run in place of a full review report.
+- **Pass checks & Merge**: run **Pass checks** and **Merge** unchanged; the fast-mode check note naming the current head SHA satisfies the review report gate.
 
 ## Start
 
@@ -27,14 +37,14 @@ Global invariants:
    - Detached HEAD or on the default branch → branch from the up-to-date default branch (**Default branch**) as `<ticket>-<slug>`, or `<slug>` without a ticket.
    - Already on a feature branch → keep it.
 4. **Check for an existing open PR** (**Find PRs**):
-   - Open PR whose latest review report (**List comments**, or its body's `## Review`) covers the current diff (names the current head, or `git range-diff` shows only `=` against that head) → jump to **Pass checks**.
-   - Open PR without a covering review report → jump to **Review**.
+   - Open PR whose latest review report (or fast-mode check note, in fast mode) (**List comments**, or its body's `## Review`) covers the current diff (names the current head, or `git range-diff` shows only `=` against that head) → jump to **Pass checks**.
+   - Open PR without a covering review report (or fast-mode check note, in fast mode) → jump to **Review**.
    - No open PR → proceed to **Build**.
 
 ## Build
 
 1. Build with `tdd`. Treat seams named in the plan or ticket as agreed; otherwise choose them yourself and list them in the PR body.
-2. Typecheck and run targeted tests as you go; run the full suite at the end unless environment rules leave repo-wide checks to CI.
+2. Verify with targeted checks first (touched test files, single-package typecheck, changed-file lint/format); run the full suite at the end only when environment rules don't leave repo-wide checks to CI.
 3. Commit only the paths the change touches; leave unrelated dirty files unstaged and note them for the ledger.
 
 ## Review
@@ -44,6 +54,7 @@ The PR's **target** is the default branch, or the branch a stacked change stacks
 1. Run `git fetch`.
 2. **UI validation** (when the diff changes UI): run `validating-ui` with `origin/<target>` as the fixed point, the change's spec, and the friction log so its fixes enter the diff before code review. After later fixes, rerun it only on the surfaces those fixes touch.
 3. **Code review**: write `git diff origin/<target>...HEAD` to a file named for the branch, then run `code-review` with `origin/<target>` as the fixed point and pass that diff file path to the reviewers, instructing them to read that diff file directly instead of re-running redundant shell `git diff` or `git ls-files` commands (which also lets reviewers work without a shell).
+   - **Trivial standalone change fast-path**: when the entire diff is pure formatting, typo/copy-only doc edits, or a single-file deletion touching zero executable code or config, skip spawning dual-axis review subagents — inspect the diff directly in-thread against Standards and Spec, confirm checks are green, and proceed.
    - **Small fix re-review fast-path**: after Cycle 1, when a fix cycle only makes small, localized fixes (no new seams or behavioural scope changes), write `git diff <previous-reviewed-sha>...HEAD` to a delta diff file and run a single delta review pass that reads that file and checks both **Standards** and **Spec** (including resolution of Cycle 1 blockers), using a lower or medium effort tier per the harness's or environment's configured model/effort-tier guidance where supported. Run full dual-axis `code-review` on Cycle 1 and on non-trivial fix cycles.
 4. **Triage findings**:
    - **Blocking**: every Spec finding, every hard violation of a documented standard, and every UI blocker `validating-ui` left open.
@@ -73,7 +84,7 @@ The PR is ready to merge once its current diff has passed review and its current
 
 **Checks:**
 
-1. Wait on the PR's checks (**Checks**), polling every 30 s where the host has no watch command.
+1. Wait on the PR's checks (**Checks**): prefer harness-native reactive PR watching (non-blocking wakeup) when available; fall back to the host's CLI watch command (or bounded polling every 30 s only where the host has no watch command) when no reactive watch tool exists. Delegated subagents never block on CI — return the PR URL, head SHA, and current check/review state to the parent.
    - No check changes state for 60 minutes → escalate and keep waiting.
    - No checks exist only when merge rules require none, the repo has no workflow config for the host, and nothing reports 2 minutes after push; record this in the ledger.
 2. On a failure, read the logs:
@@ -108,7 +119,7 @@ If the default branch moved since checks ran, rebase onto it, push with `--force
 
 **Pre-merge verification** — re-read the PR right before merging and confirm every item:
 
-- [ ] A review report names its current head SHA.
+- [ ] A review report (or fast-mode check note, in fast mode) names its current head SHA.
 - [ ] Every check on that head is green.
 - [ ] Zero unresolved review threads and zero standing blocking verdicts.
 - [ ] Required approvals are present, and the host's readiness check shows nothing blocking except pending checks (**Approvals & readiness**).

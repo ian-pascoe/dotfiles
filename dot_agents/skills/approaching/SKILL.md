@@ -5,7 +5,7 @@ description: Take a change to a reviewed PR with passing checks, stopping short 
 
 Bring the **change** the user approved **on approach**: built, PR open, current diff passed review, current head passed checks, waiting only for a person's **sign-off**.
 
-Run `landing` as written through **Start**, **Build**, **Review**, **Open the PR**, and **Pass checks** — keeping its friction log, cycles, and escalations. Replace its **Merge** phase with **Stop at sign-off** below.
+Run `landing` as written through **Start**, **Build**, **Review**, **Open the PR**, and **Pass checks** — keeping its friction log, cycles, and escalations. In **Pass checks**, prefer harness-native reactive PR watching over blocking shell waits; if running as a delegated subagent, hand back the PR URL, head SHA, and check/review state after **Open the PR** instead of blocking on CI. Replace its **Merge** phase with **Stop at sign-off** below.
 
 ## Stop at sign-off
 
