@@ -23,6 +23,7 @@ log/
 *.log
 *.tmp
 *.bak
+offrig.local.toml
 /.brv/_queue_status.json
 /.brv/config.json
 /.brv/dream-state.json

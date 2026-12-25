@@ -29,6 +29,10 @@ pnpm-workspace.yaml
 tsconfig.json
 **/vite.config.ts
 
+# Offrig
+offrig.toml
+offrig.local.toml
+
 # Python
 **/__pycache__/**
 **/.ruff_cache/**
