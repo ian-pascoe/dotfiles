@@ -52,4 +52,11 @@ _zsh_apply_base_path_order() {
     /opt/homebrew/bin \
     /opt/homebrew/sbin \
     "${linuxbrew[@]}"
+
+  # Offrig shims take precedence over mise/Homebrew/tool bins when offrig is
+  # installed, even before the shim dir exists (`offrig shim ls` checks PATH).
+  if command -v offrig &>/dev/null; then
+    local offrig_shim_dir="${XDG_DATA_HOME:-$HOME/.local/share}/offrig/shims"
+    path=("$offrig_shim_dir" "${(@)path:#$offrig_shim_dir}")
+  fi
 }

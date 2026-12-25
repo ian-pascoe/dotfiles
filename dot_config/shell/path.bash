@@ -65,4 +65,24 @@ _bash_apply_base_path_order() {
     /opt/homebrew/bin \
     /opt/homebrew/sbin \
     ${linuxbrew[@]+"${linuxbrew[@]}"}
+
+  # Offrig shims take precedence over mise/Homebrew/tool bins when offrig is
+  # installed, even before the shim dir exists (`offrig shim ls` checks PATH).
+  if command -v offrig &>/dev/null; then
+    local offrig_shim_dir="${XDG_DATA_HOME:-$HOME/.local/share}/offrig/shims"
+    local new_path=("$offrig_shim_dir")
+    local path_parts=()
+    local dir
+    IFS=':' read -r -a path_parts <<<"${PATH:-}"
+    for dir in "${path_parts[@]}"; do
+      if [ -n "$dir" ] && [ "$dir" != "$offrig_shim_dir" ]; then
+        new_path+=("$dir")
+      fi
+    done
+    PATH=$(
+      IFS=:
+      printf '%s' "${new_path[*]}"
+    )
+    export PATH
+  fi
 }
