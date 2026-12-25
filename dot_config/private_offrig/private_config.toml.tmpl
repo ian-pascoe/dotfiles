@@ -1,0 +1,25 @@
+default_rig = "daytona"
+[rigs.daytona]
+provider = "daytona"
+{{- if stat "/var/lib/t3flare" }}
+api_key = { cmd = ["op", "read", "op://Agents/Offrig Daytona API Key/credential"] }
+{{- else }}
+api_key = { file = "{{ joinPath .chezmoi.homeDir ".config/offrig/daytona.key" }}" }
+{{- end }}
+
+[rigs.cf]
+provider = "cloudflare"
+url = "https://offrig-gw-cf.ian-g-pascoe.workers.dev"
+{{- if stat "/var/lib/t3flare" }}
+token = { cmd = ["op", "read", "op://Agents/Offrig Cloudflare Gateway Token/credential"] }
+{{- else }}
+token = { file = "{{ joinPath .chezmoi.homeDir ".local/state/offrig/credentials/cf.cloudflare.token" }}" }
+{{- end }}
+
+[rigs.sprites]
+provider = "sprites"
+{{- if stat "/var/lib/t3flare" }}
+token = { cmd = ["op", "read", "op://Agents/Offrig Sprites Token/credential"] }
+{{- else }}
+token = { file = "{{ joinPath .chezmoi.homeDir ".config/offrig/sprites.key" }}" }
+{{- end }}
