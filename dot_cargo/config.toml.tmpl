@@ -1,5 +1,8 @@
 [build]
 build-dir = "{cargo-cache-home}/build/{workspace-path-hash}"
+{{- if lookPath "sccache" }}
+rustc-wrapper = "sccache"
+{{- end }}
 
 [profile.dev]
 debug = "line-tables-only"

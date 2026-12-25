@@ -147,524 +147,423 @@
 # - NixOS and Apple logos (catppuccin, backgrounds 2-3): https://github.com/zhichaoh/catppuccin-wallpapers
 #   zhichaoh (MIT), pinned to 10230779
 
+{{- /* Skip wallpaper externals on t3flare containers and headless Linux. */ -}}
+{{- if or (eq .chezmoi.os "darwin") (eq .chezmoi.os "windows") (and (eq .chezmoi.os "linux") (not (stat "/var/lib/t3flare")) (or (env "DISPLAY") (env "WAYLAND_DISPLAY") (env "XDG_CURRENT_DESKTOP"))) }}
 [".themes/gruvbox/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/10916607/pexels-photo-10916607.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/kanagawa/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/37513892/pexels-photo-37513892.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/everforest/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/17655647/pexels-photo-17655647.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/dracula/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/14582712/pexels-photo-14582712.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/solarized/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/34155535/pexels-photo-34155535.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/one-dark/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/9880532/pexels-photo-9880532.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/vesper/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.unsplash.com/photo-1725663656850-7bc515816fcd?auto=format&fit=crop&w=3840&q=90&fm=jpg"
-refreshPeriod = "168h"
 
 [".themes/flexoki/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.unsplash.com/photo-1438032005730-c779502df39b?auto=format&fit=crop&w=3840&q=90&fm=jpg"
-refreshPeriod = "168h"
 
 [".themes/nord/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/9897390/pexels-photo-9897390.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/cyberdream/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.unsplash.com/photo-1517147763025-9aedcd945208?auto=format&fit=crop&w=3840&q=90&fm=jpg"
-refreshPeriod = "168h"
 
 [".themes/carbonfox/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/17077985/pexels-photo-17077985.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/vague/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/15421709/pexels-photo-15421709.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/moonfly/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/10828622/pexels-photo-10828622.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/monokai-pro/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/11617688/pexels-photo-11617688.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/poimandres/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/540518/pexels-photo-540518.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/oxocarbon/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/38833571/pexels-photo-38833571.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/melange/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/1102912/pexels-photo-1102912.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/matte-black/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/30356385/pexels-photo-30356385.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/osaka-jade/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/1334146/pexels-photo-1334146.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/eldritch/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/18120614/pexels-photo-18120614.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/black-metal/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/33671888/pexels-photo-33671888.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/ayu-mirage/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/17952327/pexels-photo-17952327.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/ayu-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/9719098/pexels-photo-9719098.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/modus-operandi/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/19510609/pexels-photo-19510609.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/modus-vivendi/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.unsplash.com/photo-1773266110034-a1de2102043f?auto=format&fit=crop&w=3840&q=90&fm=jpg"
-refreshPeriod = "168h"
 
 [".themes/zenbones-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/395198/pexels-photo-395198.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/miasma/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/18169916/pexels-photo-18169916.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/iceberg/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/5052829/pexels-photo-5052829.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/mellow/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/26510887/pexels-photo-26510887.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/kanso/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/9614109/pexels-photo-9614109.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/nightfly/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/33165370/pexels-photo-33165370.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/duskfox/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/29496215/pexels-photo-29496215.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/terafox/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/13695886/pexels-photo-13695886.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/kanagawa-dragon/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/19033943/pexels-photo-19033943.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/ristretto/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/18907094/pexels-photo-18907094.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/gruvbox-material/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/29463572/pexels-photo-29463572.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/sonokai/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/4877400/pexels-photo-4877400.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/nordic/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/8747707/pexels-photo-8747707.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/solarized-osaka/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/38167361/pexels-photo-38167361.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/tokyodark/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/30894362/pexels-photo-30894362.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/jellybeans/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/5398765/pexels-photo-5398765.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/bluloco/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/9366862/pexels-photo-9366862.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/embark/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/35210217/pexels-photo-35210217.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/no-clown-fiesta/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/31344929/pexels-photo-31344929.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/kanagawa-paper/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/19487036/pexels-photo-19487036.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/boo/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.unsplash.com/photo-1716155705161-fcf2e13da07a?auto=format&fit=crop&w=3840&q=90&fm=jpg"
-refreshPeriod = "168h"
 
 [".themes/retro-82/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/13915443/pexels-photo-13915443.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/ethereal/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/17425316/pexels-photo-17425316.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/hackerman/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/28909952/pexels-photo-28909952.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/lumon/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/29399268/pexels-photo-29399268.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/catppuccin/backgrounds/background-2.png"]
 type = "file"
 url = "https://raw.githubusercontent.com/zhichaoh/catppuccin-wallpapers/1023077979591cdeca76aae94e0359da1707a60e/os/nix-black-4k.png"
-refreshPeriod = "168h"
 
 [".themes/catppuccin/backgrounds/background-3.png"]
 type = "file"
 url = "https://raw.githubusercontent.com/zhichaoh/catppuccin-wallpapers/1023077979591cdeca76aae94e0359da1707a60e/os/apple-colors-small-4k.png"
-refreshPeriod = "168h"
 
 # Keeps the uppercase extension the file was deployed with; on a
 # case-insensitive filesystem a renamed copy would collide with it.
 [".themes/rose-pine/backgrounds/background-2.JPG"]
 type = "file"
 url = "https://raw.githubusercontent.com/rose-pine/wallpapers/c14c3845853d170a500dfaceb25d5cde243aab46/photography/kainoa-kanter/clouds.jpg"
-refreshPeriod = "168h"
 
 [".themes/catppuccin-latte/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/9704348/pexels-photo-9704348.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/rose-pine-dawn/backgrounds/background-1.png"]
 type = "file"
 url = "https://raw.githubusercontent.com/rose-pine/wallpapers/c14c3845853d170a500dfaceb25d5cde243aab46/illustration/leafy-dawn.png"
-refreshPeriod = "168h"
 
 [".themes/tokyo-night-day/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/37040540/pexels-photo-37040540.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/gruvbox-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/28639303/pexels-photo-28639303.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/gruvbox-material-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/37449585/pexels-photo-37449585.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/everforest-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/14865492/pexels-photo-14865492.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/solarized-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/17728882/pexels-photo-17728882.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/flexoki-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/26447275/pexels-photo-26447275.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/iceberg-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/1398059/pexels-photo-1398059.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/kanagawa-lotus/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/11001127/pexels-photo-11001127.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/kanso-pearl/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/38238055/pexels-photo-38238055.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/melange-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/31415639/pexels-photo-31415639.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/bluloco-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/1612432/pexels-photo-1612432.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/one-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/531972/pexels-photo-531972.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/monokai-pro-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/8869381/pexels-photo-8869381.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/dawnfox/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/34742289/pexels-photo-34742289.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/no-clown-fiesta-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/8568563/pexels-photo-8568563.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/oxocarbon-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.unsplash.com/photo-1781041004489-c5f06b80bf20?auto=format&fit=crop&w=3840&q=90&fm=jpg"
-refreshPeriod = "168h"
 
 [".themes/cyberdream-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/2217366/pexels-photo-2217366.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/zenbones-dark/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/18634896/pexels-photo-18634896.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/github-dark/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/30959445/pexels-photo-30959445.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/github-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/33164259/pexels-photo-33164259.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/vscode-dark/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/37730211/pexels-photo-37730211.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/vscode-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/15532995/pexels-photo-15532995.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/xcode-dark/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/3967143/pexels-photo-3967143.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/xcode-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/5262259/pexels-photo-5262259.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/darcula/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/20825871/pexels-photo-20825871.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/horizon/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/15338522/pexels-photo-15338522.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/horizon-bright/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/4571245/pexels-photo-4571245.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/cobalt2/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/10410241/pexels-photo-10410241.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/shades-of-purple/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/38302961/pexels-photo-38302961.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/night-owl/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/14478408/pexels-photo-14478408.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/light-owl/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/15902765/pexels-photo-15902765.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/synthwave-84/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/16268672/pexels-photo-16268672.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/everblush/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/14757356/pexels-photo-14757356.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/material-ocean/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/9973280/pexels-photo-9973280.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/material-lighter/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/12765902/pexels-photo-12765902.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/palenight/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/35423468/pexels-photo-35423468.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/zenburn/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/5829420/pexels-photo-5829420.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/alabaster/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/35563136/pexels-photo-35563136.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/alabaster-dark/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/29546714/pexels-photo-29546714.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/selenized-dark/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/7348417/pexels-photo-7348417.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/selenized-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/33175695/pexels-photo-33175695.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/nightfox/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/5088435/pexels-photo-5088435.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/dayfox/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/18926881/pexels-photo-18926881.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/nordfox/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/14332489/pexels-photo-14332489.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/ayu-dark/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/4178742/pexels-photo-4178742.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/bamboo/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/12661706/pexels-photo-12661706.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/bamboo-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/7924749/pexels-photo-7924749.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/vitesse-dark/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/20889050/pexels-photo-20889050.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
 
 [".themes/vitesse-light/backgrounds/background-1.jpg"]
 type = "file"
 url = "https://images.pexels.com/photos/212409/pexels-photo-212409.jpeg?auto=compress&cs=tinysrgb&w=3840"
-refreshPeriod = "168h"
+{{- end }}
