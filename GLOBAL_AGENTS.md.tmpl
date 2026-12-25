@@ -4,13 +4,13 @@
 {{- if stat "/var/lib/t3flare" }}
 
 - t3flare container: Container setup reapplies dotfiles from `~/.local/share/chezmoi` on start (edit the dotfiles repo). Global CLIs live in t3flare's Global mise config (`$MISE_GLOBAL_CONFIG_FILE`); OS packages come from apt in Image setup.
-- `sed` is GNU sed (`sed -i`, no `''`).{{- if get . "shellTool" }} `{{ .shellTool }}` uses bash.{{- end }}
+- GNU coreutils (`sed -i`, `ln -sfn`, not BSD `-h`) are default.{{- if get . "shellTool" }} `{{ .shellTool }}` uses bash.{{- end }}
 - Workspaces live under `/w/`; t3flare creates thread worktrees. `/tmp` resets on restart — put persistent scratch under `/workspace/`. Other git worktrees go in `.worktrees/` (if gitignored) or `~/.worktrees/<repo>/`.
 - Desktop GUI: `agent-desktop` via `/opt/t3flare/desktop/bin/agent-desktop` (`container-desktop ensure`); live view at `http://6080.t3flare.internal/vnc.html?autoconnect=1&resize=scale`.
 {{- else }}
 
-- Chezmoi manages `~` from `~/.local/share/chezmoi` (`chezmoi apply` overwrites direct edits). Global CLIs live in `~/.config/mise/config.toml` (chezmoi-managed); OS packages come from Homebrew/apt/Scoop.
-- `sed` is GNU sed (`sed -i`, no `''`).{{- if get . "shellTool" }} `{{ .shellTool }}` uses zsh: brace vars (`${SHA}:refs/heads/x`), quote command globs (`--include='*.ts'`), run word-splitting scripts under `bash -c`.{{- end }}
+- Chezmoi manages `~` from `~/.local/share/chezmoi`: scope `chezmoi apply <target>` to changed paths (avoids global `OP_SERVICE_ACCOUNT_TOKEN` 1Password conflicts and unwanted overwrites), and keep agent files under `.agents/` (not legacy `.agent/`). Global CLIs live in `~/.config/mise/config.toml` (chezmoi-managed); OS packages come from Homebrew/apt/Scoop.
+- GNU coreutils (`sed -i`, `ln -sfn`, not BSD `-h`) are default.{{- if get . "shellTool" }} `{{ .shellTool }}` uses zsh: brace vars (`${SHA}:refs/heads/x`), quote command globs (`--include='*.ts'`), use `find` or nullglob (`(N)`) for path globs that may match zero files, and run word-splitting scripts under `bash -c`.{{- end }}
 - Active repos live in `~/src/<repo>`. Create git worktrees in `.worktrees/` (if gitignored) or `~/.worktrees/<repo>/`.
 {{- if eq .chezmoi.os "darwin" }}
 - Browser: prefer Ardia over T3 `preview_*` unless sharing a tab.
@@ -18,12 +18,14 @@
 {{- end }}
 - 1Password CLI (`op`) uses `OP_SERVICE_ACCOUNT_TOKEN` (`Agents` vault): read agent secrets via `op://Agents/...`.
 - Uninstalled skills: check Executor's `skills` tool.
-- T3 Code `tool_call`: skip `tool_search` for common PR/thread ops — call `pull_request_read`, `link_pull_request`, `watch_pull_request`, `unwatch_pull_request`, `pull_request_merge`, `link_issue`, `t3_thread_read`, `t3_thread_send` directly.
+- T3 Code `tool_call`: skip `tool_search` for common PR/thread ops — call `pull_request_read({ repository: "owner/repo", number, include? })`, `pull_request_merge({ repository, number, method?, headSha? })`, `link_pull_request({ url })`, `watch_pull_request({ url })`, `unwatch_pull_request({ url })`, `link_issue({ url })`, `t3_thread_read({ environmentId, threadId })`, `t3_thread_send({ environmentId, threadId, message })` directly.
 - Context hygiene: compact proactively before 200K tokens or split long work into fresh threads to protect prompt cache.
 
-## Machine resources
+## Machine resources & verification
 
-Shared machine — verify changes with **targeted checks only**: touched test files (one per run), single-package typecheck, and lint/format on changed files. Leave full suites and repo-wide checks to CI unless asked. Git hooks you touch check staged files only. Pass this rule in every subagent brief.
+- Shared machine — verify changes with **targeted checks only**: affected test files (one per run), single-package typecheck, and lint/format on changed files. Leave full suites and repo-wide checks to CI unless asked. Git hooks you touch check staged files only. Pass this rule in every subagent brief.
+- When reading nested fields or modifying shared types/helpers, guard optional or sparse inputs defensively and run targeted tests covering all affected callers and stubs.
+- Before reporting generated UI or media artifacts ready, inspect the rendered output (visual check or stream metadata such as duration, dimensions, and sample rate); if any defect appears, fix its source, re-render, and re-verify before handing back.
 
 ## Subagent models
 
