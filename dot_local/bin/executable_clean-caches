@@ -532,15 +532,15 @@ prune_misc_caches() {
 
 # Antigravity ACP provider state: per-session brain/ (artifacts, scratch, logs)
 # and conversations/ (.db + -shm/-wal) grow unbounded under parallel agent runs.
-# Prune sessions idle >= 7d (3d under low disk), checking .db and non-empty
+# Prune sessions idle >= 365d (183d under low disk), checking .db and non-empty
 # .db-wal mtimes (ignoring read-only -shm touches) and guarding open files.
 prune_antigravity_acp() {
 	if [ -n "${ANTIGRAVITY_ACP_MAX_AGE_DAYS:-}" ]; then
 		max_age="$ANTIGRAVITY_ACP_MAX_AGE_DAYS"
 	elif [ -n "$low_disk" ]; then
-		max_age=3
+		max_age=183
 	else
-		max_age=7
+		max_age=365
 	fi
 
 	if has lsof; then

@@ -1,0 +1,25 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+  Preserve existing keys in ~/.gemini/settings.json (mcpServers, other general
+  settings) while disabling 30-day session pruning.
+*/ -}}
+{{- $current := .chezmoi.stdin | trim -}}
+{{- $settings := dict -}}
+{{- if $current }}{{ $settings = fromJson $current }}{{ end -}}
+{{- $before := toJson $settings -}}
+{{- $general := dict -}}
+{{- if and (hasKey $settings "general") (kindIs "map" (index $settings "general")) -}}
+{{-   $general = index $settings "general" -}}
+{{- end -}}
+{{- $retention := dict -}}
+{{- if and (hasKey $general "sessionRetention") (kindIs "map" (index $general "sessionRetention")) -}}
+{{-   $retention = index $general "sessionRetention" -}}
+{{- end -}}
+{{- $_ := set $retention "enabled" false -}}
+{{- $_ := set $general "sessionRetention" $retention -}}
+{{- $_ := set $settings "general" $general -}}
+{{- if eq $before (toJson $settings) -}}
+{{-   .chezmoi.stdin -}}
+{{- else -}}
+{{-   toPrettyJson $settings -}}
+{{- end -}}

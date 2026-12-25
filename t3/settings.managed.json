@@ -2,6 +2,8 @@
   "defaultAutoPull": true,
   "worktreesDirectory": "~/.worktrees",
   "fastWorktreeCheckout": true,
+  "usageHistoryRetentionDays": "unlimited",
+  "deleteOldToolCalls": false,
   "storageCleanup": {
     "worktreeAfterDays": 4,
     "worktreeSettledAfterDays": 0,
