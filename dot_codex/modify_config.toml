@@ -1,0 +1,21 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+  Preserve existing keys in ~/.codex/config.toml while bounding history.jsonl
+  to 50 MiB with save-all persistence.
+*/ -}}
+{{- $current := .chezmoi.stdin | trim -}}
+{{- $config := dict -}}
+{{- if $current }}{{ $config = fromToml $current }}{{ end -}}
+{{- $before := toJson $config -}}
+{{- $history := dict -}}
+{{- if and (hasKey $config "history") (kindIs "map" (index $config "history")) -}}
+{{-   $history = index $config "history" -}}
+{{- end -}}
+{{- $_ := set $history "persistence" "save-all" -}}
+{{- $_ := set $history "max_bytes" 52428800 -}}
+{{- $_ := set $config "history" $history -}}
+{{- if and $current (eq $before (toJson $config)) -}}
+{{-   .chezmoi.stdin -}}
+{{- else -}}
+{{-   toToml $config -}}
+{{- end -}}

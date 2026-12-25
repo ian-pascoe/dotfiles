@@ -1,13 +1,13 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- /*
   Preserve existing keys in ~/.gemini/antigravity-cli/settings.json (model,
-  trustedWorkspaces, etc.) while keeping unlimited prompt history (-1; never 0).
+  trustedWorkspaces, etc.) while keeping bounded prompt history (10000 entries).
 */ -}}
 {{- $current := .chezmoi.stdin | trim -}}
 {{- $settings := dict -}}
 {{- if $current }}{{ $settings = fromJson $current }}{{ end -}}
 {{- $before := toJson $settings -}}
-{{- $_ := set $settings "historySize" -1 -}}
+{{- $_ := set $settings "historySize" 10000 -}}
 {{- if eq $before (toJson $settings) -}}
 {{-   .chezmoi.stdin -}}
 {{- else -}}

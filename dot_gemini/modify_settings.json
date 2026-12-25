@@ -1,7 +1,7 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- /*
   Preserve existing keys in ~/.gemini/settings.json (mcpServers, other general
-  settings) while disabling 30-day session pruning.
+  settings) while bounding session retention to 185d (>6 months, no maxCount).
 */ -}}
 {{- $current := .chezmoi.stdin | trim -}}
 {{- $settings := dict -}}
@@ -15,7 +15,8 @@
 {{- if and (hasKey $general "sessionRetention") (kindIs "map" (index $general "sessionRetention")) -}}
 {{-   $retention = index $general "sessionRetention" -}}
 {{- end -}}
-{{- $_ := set $retention "enabled" false -}}
+{{- $_ := set $retention "enabled" true -}}
+{{- $_ := set $retention "maxAge" "185d" -}}
 {{- $_ := set $general "sessionRetention" $retention -}}
 {{- $_ := set $settings "general" $general -}}
 {{- if eq $before (toJson $settings) -}}

@@ -1,15 +1,15 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- /*
   Preserve existing keys in ~/.claude/settings.json while retaining transcript
-  history for >=6 months (cleanupPeriodDays: 3650, never 0;
-  desktopSessionCleanupPeriodDays: 0 for no age limit).
+  history for >=6 months and keeping it bounded (cleanupPeriodDays: 185,
+  desktopSessionCleanupPeriodDays: 185).
 */ -}}
 {{- $current := .chezmoi.stdin | trim -}}
 {{- $settings := dict -}}
 {{- if $current }}{{ $settings = fromJson $current }}{{ end -}}
 {{- $before := toJson $settings -}}
-{{- $_ := set $settings "cleanupPeriodDays" 3650 -}}
-{{- $_ := set $settings "desktopSessionCleanupPeriodDays" 0 -}}
+{{- $_ := set $settings "cleanupPeriodDays" 185 -}}
+{{- $_ := set $settings "desktopSessionCleanupPeriodDays" 185 -}}
 {{- if eq $before (toJson $settings) -}}
 {{-   .chezmoi.stdin -}}
 {{- else -}}

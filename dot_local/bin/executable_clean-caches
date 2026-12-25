@@ -532,7 +532,7 @@ prune_misc_caches() {
 
 # Antigravity ACP provider state: per-session brain/ (artifacts, scratch, logs)
 # and conversations/ (.db + -shm/-wal) grow unbounded under parallel agent runs.
-# Prune sessions idle >= 365d (183d under low disk), checking .db and non-empty
+# Prune sessions idle >= 185d (183d under low disk), checking .db and non-empty
 # .db-wal mtimes (ignoring read-only -shm touches) and guarding open files.
 prune_antigravity_acp() {
 	if [ -n "${ANTIGRAVITY_ACP_MAX_AGE_DAYS:-}" ]; then
@@ -540,7 +540,7 @@ prune_antigravity_acp() {
 	elif [ -n "$low_disk" ]; then
 		max_age=183
 	else
-		max_age=365
+		max_age=185
 	fi
 
 	if has lsof; then
@@ -689,9 +689,63 @@ prune_antigravity_acp() {
 	fi
 }
 
+# Pi agent sessions: pure file-per-session *.jsonl files (no SQLite index).
+# Prune sessions idle >= 185d while guarding any open session file via lsof.
+prune_pi_sessions() {
+	pi_sessions="$HOME/.pi/agent/sessions"
+	[ -d "$pi_sessions" ] || return 0
+
+	max_age="${PI_SESSION_MAX_AGE_DAYS:-185}"
+
+	ensure_lsof
+	if [ -z "$lsof_ok" ]; then
+		log "skipping Pi sessions cleanup (lsof unavailable)"
+		return 0
+	fi
+
+	: >"$work_dir/pi_open"
+	PI_PREFIX="$pi_sessions/" awk '
+		BEGIN { p = ENVIRON["PI_PREFIX"] }
+		/^n/ {
+			s = substr($0, 2)
+			if (index(s, p) == 1) print s
+		}
+	' "$work_dir/lsof" >"$work_dir/pi_open"
+
+	checked="$(find "$pi_sessions" -type f -name '*.jsonl' 2>/dev/null | wc -l | tr -d ' ')"
+	removed=0
+
+	: >"$work_dir/pi_stale"
+	find "$pi_sessions" -type f -name '*.jsonl' -mtime +"$((max_age - 1))" -print 2>/dev/null >"$work_dir/pi_stale"
+	while IFS= read -r sfile; do
+		[ -f "$sfile" ] || continue
+		if [ -s "$work_dir/pi_open" ] && grep -Fxq "$sfile" "$work_dir/pi_open"; then
+			continue
+		fi
+		if [ -n "$dry_run" ]; then
+			removed=$((removed + 1))
+		else
+			if rm -f "$sfile" 2>&1; then
+				removed=$((removed + 1))
+			else
+				log "failed ($?): rm -f $sfile"
+			fi
+		fi
+	done <"$work_dir/pi_stale"
+
+	if [ -z "$dry_run" ] && [ "$removed" -gt 0 ]; then
+		find "$pi_sessions" -mindepth 1 -type d -empty -delete 2>/dev/null || true
+	fi
+
+	if [ "$checked" -gt 0 ]; then
+		log "Pi sessions (idle >= ${max_age}d): $checked checked, $removed ${dry_run:+would be }removed"
+	fi
+}
+
 prune_rust_targets
 prune_cargo_build_dir
 prune_antigravity_acp
+prune_pi_sessions
 prune_misc_caches
 
 after="$(free_kib)"
