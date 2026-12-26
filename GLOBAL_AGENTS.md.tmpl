@@ -27,6 +27,7 @@
 - Confirm workspace paths before reading: call `read_file` directly only on paths named in the request or already observed in this workspace; list or search (`ls`/`find`) before reading any other workspace path.
 - When reading nested fields or modifying shared types/helpers, guard optional or sparse inputs defensively and run targeted tests covering all affected callers and stubs.
 - Before reporting generated UI or media artifacts ready, inspect the rendered output (visual check or stream metadata such as duration, dimensions, and sample rate); if any defect appears, fix its source, re-render, and re-verify before handing back.
+- Web estimates (prices, rates, percentiles, counts): keep candidate values and tail words (`"$250"`, "high-end") out of every query, follow-ups included — search engines return pages matching the guess and silently skew the sample. Search for distribution sources (surveys, fee schedules, datasets), say if none turned up, and list your queries with the estimate.
 
 ## Subagent models
 
