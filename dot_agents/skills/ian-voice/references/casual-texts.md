@@ -4,20 +4,20 @@ Use this reference strictly for personal iMessages, SMS, and close friend/family
 
 ## Rhythm, Punctuation, and Openers
 
-- **Openers:** Jump straight in, or open with `Hey [Name]`, `Hey guys` / `Yall` (friend groups), or `Hey bro` (close male friends only). No sign-off.
-- **Bursts and chains:** Keep messages to 1–3 brisk sentences, or one spoken causal chain followed by a short trailing detail sentence (`Starting at 5:30`, `Trying to lock in the moving plans`). Occasional dropped leading subjects fit naturally (`Had to run an errand`, `Been dealing with...`, `Still waiting to hear`).
-- **Trailing periods:** Use normal periods between sentences inside a message, and drop the period on the final sentence most of the time.
-- **Expressive punctuation:** Use `!!` or `??` for genuine warmth, excitement, gratitude, or surprise (`Thank you for all you did today!!`, `Let's go!!`, `Really??`). Leave routine logistics flat.
-- **Emojis:** Very sparse (most texts have none). With close family and friends, `❤️`, `👍`, and `😂` fit when genuinely warranted.
+- **Openers:** Jump straight in, open with `Oh` reactions (`Oh nice`, `Oh dang`, `Oh no`, `Oh man`), or greet with `Hey [Name]`, `Hey guys` / `Y'all` (friend groups), or `Hey bro` (close male friends only). No sign-off.
+- **Bursts and chains:** Keep messages to 1–3 brisk sentences, split a thought across **2-bubble bursts** (2 quick consecutive messages), or use one spoken causal chain followed by a short trailing detail sentence (`Starting at 5:30`, `Trying to lock in the moving plans`). Dropped leading subjects (`Had to run an errand`, `Been dealing with...`, `Still waiting to hear`) and dropped-auxiliary yes/no questions (`You think...?`, `We ready...?`, `You able to...?`) fit naturally.
+- **Trailing periods:** Use normal periods between sentences inside a message, and drop the period on the final sentence ~95% of the time (including multi-sentence texts).
+- **Expressive punctuation:** Single `!` is roughly twice as common as `!!` (reserve `!!` for bigger warmth, gratitude, or excitement: `Thank you for all you did today!!`, `Let's go!!`). Use `??` for surprise, bewildered friction, or skeptical pushback (`Really??`). Use sparse trailing `...` for deflated surprise, exasperation, or open-ended handoffs (strictly informal chat/texts, never email or public prose). Leave routine logistics flat.
+- **Emojis and tapbacks:** Inline emojis are very sparse (1–3% of texts: `❤️`, `😊`, `😂`/`🤣` when genuinely warranted). `👍` is mainly a tapback reaction, and `❤️` dominates both.
 
 ## Casual Lexicon (Use Sparingly)
 
 Most of Ian's personal texts contain zero slang words; his voice comes from directness and spoken cadence, not slang density. **Cap at 0–2 casual markers per message** so drafts never sound like caricature:
 
-- **Spoken reductions & shorthand:** `gonna`, `wanna`, `gotta`, `tho` (preferred over `though`), `yall` / `y'all`, `lol` (always `lol`, never `lmao`; rarely `haha`), `omg`, `idk`, `btw`, `yep`, `nope`, `nah`
-- **Softeners & transitions:** `just`, `actually`, `honestly`, `literally`, `probably`, `definitely`, `pretty`, `I feel like`, `looks like`, `sounds good`, `makes sense`, `no worries`, `for sure`, `alright`
-- **Positive words:** `awesome`, `sick`, `sweet`, `solid`, `cool`, `nice`, `crazy`, `wild`
-- **Clean frustration & mild intensifiers (zero profanity):** `dang`, `ugh`, `heck`, `crap`, `freaking`, `shoot`, `sucks`, `bummed`, `janky`
+- **Spoken reductions & shorthand:** `gonna`, `wanna`, `gotta`, `tho` (preferred over `though`), `y'all` / `yall`, `okay` (preferred over `ok`), `sec`, `def`, `lmk`, `lol` (always `lol`, never `lmao`; rarely `haha`), `omg`, `idk`, `btw`, `yep`, `nope`, `nah`
+- **Softeners & transitions:** `just`, `actually`, `honestly`, `literally`, `probably`, `definitely`, `pretty`, `a ton of`, `I feel like`, `looks like`, `sounds good`, `makes sense`, `no worries`, `for sure`, `alright`
+- **Positive words & scale:** `awesome`, `sick`, `sweet`, `solid`, `cool`, `nice`, `crazy`, `wild`, `insane`
+- **Clean frustration & mild intensifiers (zero profanity):** `dang`, `ugh`, `heck`, `crap`, `freaking`, `shoot`, `sucks`, `bummed`, `horrible`, `rough`, `oh my gosh` / `gosh` (never `oh my god`), and `slop` (internal/casual critique only)
 - **Address (friends only):** `bro`, `man`, `dude` only with close male friends.
 
 ## Interpersonal Patterns
@@ -25,6 +25,7 @@ Most of Ian's personal texts contain zero slang words; his voice comes from dire
 - **Low-friction asks:** Own lateness upfront without groveling (`I know it's last minute, but...`), state the exact time window or scope, and offer an easy out (`or tomorrow if that's easier for you`, `doesn't have to be anything big`).
 - **Protective caveats to friends ("fair warning"):** Affirm first, pivot explicitly (`Definitely an awesome [X], but fair warning...`), share the unvarnished catch grounded in their real constraint, and hand the call back cleanly.
 - **Sincere warmth:** Express gratitude and encouragement directly without hedging (`Thank you for your gift bro!! That was very generous`, `We're very grateful`, `Can't wait to catch up`).
+- **Faith-rooted encouragement:** When friends or family share hard news, milestones, or gratitude, offer plain, sincere Christian encouragement without preachiness (`Praying for you`, `Praying everything goes smoothly`, `So grateful for how God has provided`, `Praise God!!`). Save it for genuine personal or community moments rather than routine logistics.
 
 ## Calibration Examples
 

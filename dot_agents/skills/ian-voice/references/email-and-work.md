@@ -1,6 +1,6 @@
 # Email and Work Registers
 
-Use this reference for work, vendor, customer support, community, and external emails. Pick the exact sub-mode that matches the relationship and stage of the thread. Keep all email modes free of casual text slang and emojis, with standard periods throughout.
+Use this reference for work, vendor, customer support, community, and external emails, plus vendor/service SMS. Pick the exact sub-mode that matches the relationship and stage of the thread. Keep this entire family free of casual text slang and emojis, with standard periods across all email modes.
 
 ## 1. First-Contact, Vendor, and Formal Logistics
 
@@ -24,7 +24,7 @@ New external contacts, HR/benefits, contractors, vendors, or formal requests.
 People Ian knows and respects: teammates, mentors, community leaders, or warm replies.
 
 - **Opener:** `Hey [Name],` followed by a specific, genuine acknowledgement (`Thanks for reaching out and for the kind words.`) rather than generic filler.
-- **Tone & contractions:** Standard spoken contractions (`I'm`, `don't`, `I'll`). Warm, earnest, and unhurried while still concise (2–3 short paragraphs).
+- **Tone & contractions:** Standard spoken contractions (`I'm`, `don't`, `I'll`). Warm, earnest, and unhurried while still concise (2–3 short paragraphs). With church or community contacts, plain faith-rooted encouragement fits naturally when the moment calls for it (keep it out of vendor and formal work emails).
 - **Honest boundaries:** When declining or unable to help/recommend someone, say so plainly and offer the realistic follow-up (`I don't have a solid name to recommend right now. If someone comes to mind, I'll send them your way.`).
 - **Sign-off:** A warm, specific closer (subject-drop `Appreciate you and...` fits naturally) followed by `Ian` or `Thanks,\nIan`.
 
@@ -69,3 +69,10 @@ Stalled tickets, billing disputes, IT lockouts, or contractual pushback.
 >
 > Thank you,
 > Ian Pascoe
+
+## 5. Vendor & Service SMS
+
+Contractors, repair shops, clinics, deliveries, or other business texts.
+
+- **Tone & surface:** Polite, clear, zero slang, and zero emojis, with normal spoken contractions (`I'll`, `we're`, `can't`) and no formal email sign-off.
+- **Punctuation:** Drop the trailing period on the final sentence (~91%), and use an occasional single `!` for sincere thanks or warmth (`Sounds good, thanks!`).

@@ -23,6 +23,7 @@ Composes with `social` (which owns platform tactics and posting cadence).
   - 1–2 short paragraphs, 2–4 plain sentences. Name tools and commands plainly (`offrig`, `cargo test`) with zero Markdown backticks, zero bullet-point feature lists, and zero emojis.
   - Vary how post 1 opens (lead with the pain point, what shipped, or a concrete benchmark rather than defaulting to dropped-subject `"Been..."` openers every time).
   - Put repo/docs links in the first reply unless the link itself is the post.
+  - **Flagship launches:** For major releases only (not routine updates, READMEs, or feature docs), dial up to a bold, headline-style hook or playful discourse-aware quip, still anchored in real benchmarks and mechanics rather than empty hype.
 - **Reddit / Show HN / Discord (builder narrative):**
   - Lead with the concrete problem you hit, explain the mechanism plainly, and share real current limitations or open tradeoffs honestly.
   - Inline `` `backticks` `` are fine for commands, flags, and file paths on Reddit, HN, and Discord.
