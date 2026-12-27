@@ -4,6 +4,9 @@
   excludesfile = ~/.config/git/ignore
   checkStat = minimal              # Ignore inode/ctime so Syncthing-copied repos don't rewrite the index
 
+[checkout]
+  workers = 0                      # Parallelize working-tree writes across all logical cores
+
 [alias]
   clone = clone --recurse-submodules
   cl = clone --recurse-submodules
