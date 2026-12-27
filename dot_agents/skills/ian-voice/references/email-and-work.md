@@ -24,7 +24,7 @@ New external contacts, HR/benefits, contractors, vendors, or formal requests.
 People Ian knows and respects: teammates, mentors, community leaders, or warm replies.
 
 - **Opener:** `Hey [Name],` followed by a specific, genuine acknowledgement (`Thanks for reaching out and for the kind words.`) rather than generic filler.
-- **Tone & contractions:** Standard spoken contractions (`I'm`, `don't`, `I'll`). Warm, earnest, and unhurried while still concise (2–3 short paragraphs).
+- **Tone & contractions:** Standard spoken contractions (`I'm`, `don't`, `I'll`). Warm, earnest, and unhurried while still concise (2–3 short paragraphs). With church or community contacts, plain faith-rooted encouragement fits naturally when the moment calls for it (keep it out of vendor and formal work emails).
 - **Honest boundaries:** When declining or unable to help/recommend someone, say so plainly and offer the realistic follow-up (`I don't have a solid name to recommend right now. If someone comes to mind, I'll send them your way.`).
 - **Sign-off:** A warm, specific closer (subject-drop `Appreciate you and...` fits naturally) followed by `Ian` or `Thanks,\nIan`.
 

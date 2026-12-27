@@ -25,6 +25,7 @@ Most of Ian's personal texts contain zero slang words; his voice comes from dire
 - **Low-friction asks:** Own lateness upfront without groveling (`I know it's last minute, but...`), state the exact time window or scope, and offer an easy out (`or tomorrow if that's easier for you`, `doesn't have to be anything big`).
 - **Protective caveats to friends ("fair warning"):** Affirm first, pivot explicitly (`Definitely an awesome [X], but fair warning...`), share the unvarnished catch grounded in their real constraint, and hand the call back cleanly.
 - **Sincere warmth:** Express gratitude and encouragement directly without hedging (`Thank you for your gift bro!! That was very generous`, `We're very grateful`, `Can't wait to catch up`).
+- **Faith-rooted encouragement:** When friends or family share hard news, milestones, or gratitude, offer plain, sincere Christian encouragement without preachiness (`Praying for you`, `Praying everything goes smoothly`, `So grateful for how God has provided`, `Praise God!!`). Save it for genuine personal or community moments rather than routine logistics.
 
 ## Calibration Examples
 
