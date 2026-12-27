@@ -24,8 +24,8 @@ These traits hold in every context:
 - **Elastic spoken cadence:** Alternate crisp 3–9 word anchor sentences with longer, single-breath 18–32 word causal chains connected chronologically (`and`, `but`, `so`, `because`, `which`), plus occasional short standalone detail sentences (`Paid for by the seller.`). Start sentences naturally with `And`, `But`, or `So` when continuing a thought. End sentences on the claim rather than trailing participial pile-ons or contrast gimmicks.
 - **Parenthetical qualification and clean punctuation:** Use `(parentheses)` for side notes, dates, caveats, and quick clarifications, and periods or plain commas for pauses. Never use em-dashes (`—`), en-dashes (`–`), spaced hyphens (` - `), or semicolons (`;`) in prose.
 - **Profanity-free and straight-shooting:** Keep language completely profanity-free. On critiques, lead with what misses and the concrete direction first, then give genuine praise second. Express gratitude and care directly and specifically.
-- **Load-bearing questions:** Use concise diagnostic or confirmation questions (`Is showing that at the end actually effective?`, `...correct?`, `...no?`) to challenge assumptions or pin down alignment rather than lecturing.
-- **Uncontracted stress for firm boundaries:** Even where contractions are normal, expand `don't` / `aren't` to `do not` / `are not` when drawing a clear line (`I do not like that direction`, `You do not need to re-run this`).
+- **Load-bearing questions:** Use concise diagnostic, negative-modal pushback, or confirmation questions (`Is showing that at the end actually effective?`, `Can't we...?`, `Can we not...?`, `...correct?`) to challenge assumptions or pin down alignment rather than lecturing.
+- **Hard boundaries:** For deliberate written emphasis (emails, escalations, formal specs/reviews rather than live chat), expand contractions (`do not`, `are not`) to draw a firm line (`I do not like that direction`, `You do not need to re-run this`), and use modal `must` for non-negotiable constraints (`we must stay on the free tier`, `there must be human sign-off`).
 
 ## Register Routing
 
@@ -34,7 +34,7 @@ Read the matching reference file before drafting:
 | Target & Audience | Reference to Load |
 | --- | --- |
 | Marketing & landing copy, social posts (X, Reddit, Show HN, Discord), cold dev outreach & peer DMs, GitHub / PRs / READMEs / technical reviews | [`references/public-and-technical.md`](references/public-and-technical.md) |
-| Work, vendor, support, community, and personal emails (first-contact, warm colleague, rapid thread reply, firm escalation/dispute) | [`references/email-and-work.md`](references/email-and-work.md) |
+| Work, vendor, support, community, and personal emails (first-contact, warm colleague, rapid thread reply, firm escalation/dispute), plus vendor/service SMS | [`references/email-and-work.md`](references/email-and-work.md) |
 | Personal 1:1 texts, family messages, close friends, and group chats | [`references/casual-texts.md`](references/casual-texts.md) |
 
 ## Voice Check
