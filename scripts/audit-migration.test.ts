@@ -82,6 +82,7 @@ permissions = "0600"
     ]);
     const miseTomlContents = [
       `[dotfiles]
+"~/.local/bin" = { source = "../../../home/.local/bin", mode = "symlink-each" }
 "~/.npmrc" = { source = "../../../home/.npmrc", permissions = "0600" }
 [dotfiles."~/.gemini/antigravity-cli/settings.json/managed"]
 permissions = "0600"
@@ -95,19 +96,38 @@ permissions = "0600"
     expect(res.deletedCount).toBe(4);
   });
 
-  test("fails when a file is unaccounted, non-executable, or missing private permissions", () => {
+  test("fails when a file is unaccounted, non-executable, uncovered under home/, or missing private permissions", () => {
     const originFiles = ["dot_zshrc", "dot_local/bin/executable_set-theme", "private_dot_npmrc"];
     const currentFiles = new Map<string, string>([
       ["home/.local/bin/set-theme", "100644"],
       ["home/.npmrc", "100644"],
+      ["home/.orphan-file", "100644"],
     ]);
 
     const res = auditMigration({ originFiles, currentFiles, miseTomlContents: [] });
     expect(res.ok).toBe(false);
-    expect(res.issues.map((i) => i.category).sort()).toEqual([
+    expect([...new Set(res.issues.map((i) => i.category))].sort()).toEqual([
       "executable-mode",
       "private-permissions",
       "unaccounted",
+      "uncovered-home",
     ]);
+  });
+
+  test("does not allow parent dir 0700 to mask missing child file 0600 permission", () => {
+    const originFiles = ["dot_config/private_offrig/private_config.toml.tmpl"];
+    const currentFiles = new Map<string, string>([["templates/offrig/config.toml.tera", "100644"]]);
+    const miseTomlContents = [
+      `[dotfiles]
+"~/.config/offrig" = { permissions = "0700" }
+"~/.config/offrig/config.toml" = { source = "../../../templates/offrig/config.toml.tera", mode = "template" }
+`,
+    ];
+
+    const res = auditMigration({ originFiles, currentFiles, miseTomlContents });
+    expect(res.ok).toBe(false);
+    expect(res.issues).toHaveLength(1);
+    expect(res.issues[0]?.category).toBe("private-permissions");
+    expect(res.issues[0]?.message).toContain("0600");
   });
 });

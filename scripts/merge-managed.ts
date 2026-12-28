@@ -4,6 +4,7 @@ import {
   lstatSync,
   mkdirSync,
   readFileSync,
+  realpathSync,
   renameSync,
   statSync,
   unlinkSync,
@@ -11,7 +12,7 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 export interface MergeManagedOptions {
   homeDir?: string;
@@ -466,8 +467,39 @@ export function mergeManaged(options: MergeManagedOptions = {}): MergeManagedRes
     nextRaw: string;
     mode?: number;
   }): void => {
-    if (params.unchanged) {
+    let actualMode: number | null = null;
+    if (params.mode !== undefined && platform !== "win32" && params.beforeRaw !== null) {
+      try {
+        actualMode = statSync(params.targetPath).mode & 0o777;
+      } catch {
+        actualMode = null;
+      }
+    }
+    const modeNeedsUpdate =
+      params.mode !== undefined &&
+      platform !== "win32" &&
+      params.beforeRaw !== null &&
+      actualMode !== params.mode;
+
+    if (params.unchanged && !modeNeedsUpdate) {
       targets.push({ name: params.name, path: params.targetPath, action: "unchanged" });
+      return;
+    }
+    if (params.unchanged && modeNeedsUpdate && params.mode !== undefined) {
+      const beforeLabel = actualMode === null ? "unknown" : actualMode.toString(8).padStart(4, "0");
+      const afterLabel = params.mode.toString(8).padStart(4, "0");
+      const diffText = `--- ${params.targetPath} (mode ${beforeLabel})\n+++ ${params.targetPath} (mode ${afterLabel})\n`;
+      targets.push({
+        name: params.name,
+        path: params.targetPath,
+        action: "updated",
+        diff: diffText,
+      });
+      if (diff) {
+        stdout.write(diffText);
+      } else {
+        chmodSync(params.targetPath, params.mode);
+      }
       return;
     }
     const action = params.beforeRaw === null ? "created" : "updated";
@@ -605,6 +637,19 @@ function main(argv: string[]): void {
   mergeManaged({ diff });
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+function isDirectExecution(): boolean {
+  if (!process.argv[1]) return false;
+  try {
+    const selfPath = realpathSync(fileURLToPath(import.meta.url));
+    const entryPath = realpathSync(process.argv[1]);
+    return process.platform === "win32"
+      ? selfPath.toLowerCase() === entryPath.toLowerCase()
+      : selfPath === entryPath;
+  } catch {
+    return false;
+  }
+}
+
+if (isDirectExecution()) {
   main(process.argv.slice(2));
 }

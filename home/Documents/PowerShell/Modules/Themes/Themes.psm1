@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   The theme variants under ~/.themes, for the Windows theme scripts.
 .DESCRIPTION
@@ -9,7 +9,7 @@
   $env:XDG_STATE_HOME), dark by default. The current theme is the variant that ~/.config/theme (or under
   $env:XDG_CONFIG_HOME) links to.
   Nothing here needs the PowerShell profile, so the scripts also run with -NoProfile, as YASB and WSL start them.
-  The scripts import it by its path under $HOME, where chezmoi puts it: PowerShell looks for modules in the Documents
+  The scripts import it by its path under $HOME, where mise puts it: PowerShell looks for modules in the Documents
   folder, which OneDrive can move elsewhere.
 #>
 

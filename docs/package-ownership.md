@@ -168,5 +168,4 @@ python3 tests/test-package-pruning-windows.py
 python3 tests/test-package-ownership.py
 python3 tests/test-package-inventory.py
 python3 tests/test-minuet-pi-resolution.py
-python3 tests/test-chezmoi-hooks.py
 ```

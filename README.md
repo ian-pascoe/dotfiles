@@ -66,17 +66,17 @@ mise bootstrap --yes # converge everything (tools, macOS defaults/launchd, dotfi
 
 Files use their real target names and git executable bits—no filename mangling.
 
-| Path            | Purpose                                                                                                 |
-| --------------- | ------------------------------------------------------------------------------------------------------- |
-| `.config/mise/` | `config.toml` (`[settings]` + `[tools]`) and `conf.d/` (`dotfiles`, `macos`, `tasks`)                   |
-| `home/`         | Static dotfiles mirroring `~` (`.config/`, `.local/bin/`, `.pi/`, `.agents/`, `Library/`, `Documents/`) |
-| `templates/`    | Tera v2 templates (global agent instructions, `offrig`, `~/.ssh/config`)                                |
-| `merges/`       | Managed JSON/TOML fragments for native `merge = true` and `merge-managed.ts`                            |
-| `tern/`         | Shared Tern plugins and `settings.managed.json` (deployed across all 3 OSes)                            |
-| `themes/`       | Theme variants deployed to `~/.themes` + `wallpapers.toml`                                              |
-| `scripts/`      | Cross-platform Node TypeScript bootstrap tasks and tests                                                |
-| `Brewfile`      | macOS Homebrew packages                                                                                 |
-| `docs/`         | Design notes, specs, and research                                                                       |
+| Path            | Purpose                                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `.config/mise/` | `config.toml` (`[settings]` + `[tools]`), `config.macos.toml` (macOS bootstrap), and `conf.d/` (`dotfiles`, `merges`, `tasks`) |
+| `home/`         | Static dotfiles mirroring `~` (`.config/`, `.local/bin/`, `.pi/`, `.agents/`, `Library/`, `Documents/`)                        |
+| `templates/`    | Tera v2 templates (global agent instructions, `offrig`, `~/.ssh/config`)                                                       |
+| `merges/`       | Managed JSON/TOML fragments for native `merge = true` and `merge-managed.ts`                                                   |
+| `tern/`         | Shared Tern plugins and `settings.managed.json` (deployed across all 3 OSes)                                                   |
+| `themes/`       | Theme variants deployed to `~/.themes` + `wallpapers.toml`                                                                     |
+| `scripts/`      | Cross-platform Node TypeScript bootstrap tasks and tests                                                                       |
+| `Brewfile`      | macOS Homebrew packages                                                                                                        |
+| `docs/`         | Design notes, specs, and research                                                                                              |
 
 ## Packages
 

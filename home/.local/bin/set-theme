@@ -2,7 +2,7 @@
 # Switches the current theme: resolves a theme family or variant name (see
 # theme-resolve), points ~/.config/theme at ~/.themes/<variant>, then tells
 # running apps to reload. Every app's theme link goes through ~/.config/theme
-# and is managed by chezmoi, so only Zed's is made again here, to wake it.
+# and is managed by mise, so only Zed's is made again here, to wake it.
 #   set-theme <family|variant> [light|dark]
 # A family name uses the saved mode unless a mode is given. The mode is saved
 # when one is given or a variant name is used; a family with no variant in the

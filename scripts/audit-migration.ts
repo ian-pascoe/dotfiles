@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export interface GitFileEntry {
   path: string;
@@ -16,7 +16,12 @@ export interface MiseDotfileDecl {
 }
 
 export interface AuditIssue {
-  category: "unaccounted" | "executable-mode" | "private-permissions" | "missing-source";
+  category:
+    | "unaccounted"
+    | "executable-mode"
+    | "private-permissions"
+    | "missing-source"
+    | "uncovered-home";
   originPath: string;
   migratedPath?: string;
   message: string;
@@ -93,6 +98,27 @@ const MISE_MERGE_PRIVATE_TARGETS: Record<string, string> = {
   "dot_gemini/antigravity-cli/modify_private_settings.json":
     "~/.gemini/antigravity-cli/settings.json",
 };
+
+const EXPLICIT_UNDEPLOYED_HOME_FILES = new Set([
+  "home/.pi/agent/settings.defaults.json",
+  "home/.pi/agent/settings.managed.json",
+  "home/.pi/agent/tsconfig.json",
+  "home/.pi/agent/vite.config.ts",
+  "home/.pi/agent/vitest.config.ts",
+  "home/.local/bin/vitest.config.ts",
+]);
+
+function isExplicitlyHandledHomeFile(repoRelPath: string): boolean {
+  if (EXPLICIT_UNDEPLOYED_HOME_FILES.has(repoRelPath)) return true;
+  if (
+    (repoRelPath.startsWith("home/.pi/agent/extensions/") ||
+      repoRelPath.startsWith("home/.local/bin/")) &&
+    repoRelPath.endsWith(".test.ts")
+  ) {
+    return true;
+  }
+  return false;
+}
 
 function stripChezmoiSegment(segment: string): string {
   let out = segment;
@@ -313,27 +339,43 @@ function normalizeHomeTarget(target: string): string {
   return target.replace(/\/+$/, "");
 }
 
-function hasPrivatePermissionInMise(homeTarget: string, decls: MiseDotfileDecl[]): boolean {
+function hasPrivateFilePermissionInMise(homeTarget: string, decls: MiseDotfileDecl[]): boolean {
   const normalized = normalizeHomeTarget(homeTarget);
   return decls.some((decl) => {
-    if (decl.permissions !== "0600" && decl.permissions !== "0700") return false;
+    if (decl.permissions !== "0600") return false;
     const declTarget = normalizeHomeTarget(decl.target);
-    // Exact match, partial merge edit match (<target>/<editName>), or enclosing directory match.
-    return (
-      declTarget === normalized ||
-      declTarget.startsWith(`${normalized}/`) ||
-      normalized.startsWith(`${declTarget}/`)
-    );
+    // Exact file match or partial merge edit match (<target>/<editName>).
+    return declTarget === normalized || declTarget.startsWith(`${normalized}/`);
   });
+}
+
+function hasPrivateDirPermissionInMise(homeDirTarget: string, decls: MiseDotfileDecl[]): boolean {
+  const normalized = normalizeHomeTarget(homeDirTarget);
+  return decls.some((decl) => {
+    if (decl.permissions !== "0700") return false;
+    return normalizeHomeTarget(decl.target) === normalized;
+  });
+}
+
+function privateDirTargets(chezmoiPath: string): string[] {
+  const parts = chezmoiPath.split("/");
+  const targets: string[] = [];
+  for (let i = 0; i < parts.length - 1; i++) {
+    if (parts[i]!.includes("private_")) {
+      targets.push(`~/${stripChezmoiPath(parts.slice(0, i + 1).join("/"))}`);
+    }
+  }
+  return targets;
+}
+
+function hasPrivateFileSegment(chezmoiPath: string): boolean {
+  const baseName = chezmoiPath.split("/").pop() ?? "";
+  return baseName.includes("private_");
 }
 
 function isDeclaredInlineInMise(homeTarget: string, decls: MiseDotfileDecl[]): boolean {
   const normalized = normalizeHomeTarget(homeTarget);
   return decls.some((decl) => normalizeHomeTarget(decl.target) === normalized);
-}
-
-function hasPrivateSegment(chezmoiPath: string): boolean {
-  return chezmoiPath.split("/").some((segment) => segment.includes("private_"));
 }
 
 function hasExecutableSegment(chezmoiPath: string): boolean {
@@ -399,29 +441,53 @@ export function auditMigration(options: AuditMigrationOptions = {}): AuditResult
   const originFiles = options.originFiles ?? listOriginFiles(repoRoot, originRef);
   const currentFiles = options.currentFiles ?? listCurrentFiles(repoRoot);
   const loadedMiseTomls = options.miseTomlContents
-    ? options.miseTomlContents.map((content, idx) => ({ path: `<inline:${idx}>`, content }))
+    ? options.miseTomlContents.map((content, idx) => ({
+        path: join(repoRoot, ".config", "mise", "conf.d", `<inline-${idx}>.toml`),
+        content,
+      }))
     : loadMiseTomls(repoRoot);
   const miseDecls = parseMiseDotfileDecls(loadedMiseTomls.map((f) => f.content));
 
   const issues: AuditIssue[] = [];
-  if (!options.miseTomlContents) {
-    for (const tomlFile of loadedMiseTomls) {
-      const decls = parseMiseDotfileDecls([tomlFile.content]);
-      const baseDir = resolve(tomlFile.path, "..");
-      for (const decl of decls) {
-        if (!decl.source) continue;
-        const resolvedSource = resolve(baseDir, decl.source);
-        if (!existsSync(resolvedSource)) {
-          issues.push({
-            category: "missing-source",
-            originPath: decl.target,
-            migratedPath: decl.source,
-            message: `Declared mise dotfile source ${decl.source} in ${tomlFile.path} does not exist (${resolvedSource})`,
-          });
-        }
+  const declaredRepoSources = new Set<string>();
+  for (const tomlFile of loadedMiseTomls) {
+    const decls = parseMiseDotfileDecls([tomlFile.content]);
+    const baseDir = resolve(tomlFile.path, "..");
+    for (const decl of decls) {
+      if (!decl.source) continue;
+      const resolvedSource = resolve(baseDir, decl.source);
+      const repoRelSource = relative(repoRoot, resolvedSource).replace(/\\/g, "/");
+      declaredRepoSources.add(repoRelSource);
+      if (!options.miseTomlContents && !existsSync(resolvedSource)) {
+        issues.push({
+          category: "missing-source",
+          originPath: decl.target,
+          migratedPath: decl.source,
+          message: `Declared mise dotfile source ${decl.source} in ${tomlFile.path} does not exist (${resolvedSource})`,
+        });
       }
     }
   }
+
+  // Reverse coverage check: every tracked file under home/ must be covered by a
+  // mise dotfile source or explicitly handled by a sync/merge script.
+  const sourceList = [...declaredRepoSources];
+  for (const currentPath of currentFiles.keys()) {
+    if (!currentPath.startsWith("home/")) continue;
+    if (isExplicitlyHandledHomeFile(currentPath)) continue;
+    const covered = sourceList.some(
+      (src) => currentPath === src || currentPath.startsWith(`${src}/`),
+    );
+    if (!covered) {
+      issues.push({
+        category: "uncovered-home",
+        originPath: currentPath,
+        migratedPath: currentPath,
+        message: `Tracked file ${currentPath} is not covered by .config/mise/conf.d/10-dotfiles.toml (or explicit script allowlist)`,
+      });
+    }
+  }
+
   let migratedCount = 0;
   let deletedCount = 0;
 
@@ -431,11 +497,11 @@ export function auditMigration(options: AuditMigrationOptions = {}): AuditResult
       deletedCount++;
       // Verify private_ permission retention for deleted modify_ targets migrated to native merge=true.
       const mergePrivateTarget = MISE_MERGE_PRIVATE_TARGETS[originPath];
-      if (mergePrivateTarget && !hasPrivatePermissionInMise(mergePrivateTarget, miseDecls)) {
+      if (mergePrivateTarget && !hasPrivateFilePermissionInMise(mergePrivateTarget, miseDecls)) {
         issues.push({
           category: "private-permissions",
           originPath,
-          message: `Former private target ${mergePrivateTarget} missing 0600/0700 permissions in .config/mise/conf.d/*.toml`,
+          message: `Former private file target ${mergePrivateTarget} missing 0600 permissions in .config/mise/{config.macos.toml,conf.d/*.toml}`,
         });
       }
       continue;
@@ -475,17 +541,28 @@ export function auditMigration(options: AuditMigrationOptions = {}): AuditResult
       }
     }
 
-    if (
-      hasPrivateSegment(originPath) &&
-      !SCRIPT_HANDLED_PRIVATE_ORIGIN_PATHS.has(originPath) &&
-      !hasPrivatePermissionInMise(homeTarget, miseDecls)
-    ) {
-      issues.push({
-        category: "private-permissions",
-        originPath,
-        migratedPath: matched,
-        message: `Former private_* target ${homeTarget} missing 0600/0700 permissions in .config/mise/conf.d/*.toml`,
-      });
+    if (!SCRIPT_HANDLED_PRIVATE_ORIGIN_PATHS.has(originPath)) {
+      for (const dirTarget of privateDirTargets(originPath)) {
+        if (!hasPrivateDirPermissionInMise(dirTarget, miseDecls)) {
+          issues.push({
+            category: "private-permissions",
+            originPath,
+            migratedPath: matched,
+            message: `Former private_* directory ${dirTarget} missing 0700 permissions in .config/mise/{config.macos.toml,conf.d/*.toml}`,
+          });
+        }
+      }
+      if (
+        hasPrivateFileSegment(originPath) &&
+        !hasPrivateFilePermissionInMise(homeTarget, miseDecls)
+      ) {
+        issues.push({
+          category: "private-permissions",
+          originPath,
+          migratedPath: matched,
+          message: `Former private_* file ${homeTarget} missing 0600 permissions in .config/mise/{config.macos.toml,conf.d/*.toml}`,
+        });
+      }
     }
   }
 
@@ -516,6 +593,19 @@ function main(argv: string[]): void {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+function isDirectExecution(): boolean {
+  if (!process.argv[1]) return false;
+  try {
+    const selfPath = realpathSync(fileURLToPath(import.meta.url));
+    const entryPath = realpathSync(process.argv[1]);
+    return process.platform === "win32"
+      ? selfPath.toLowerCase() === entryPath.toLowerCase()
+      : selfPath === entryPath;
+  } catch {
+    return false;
+  }
+}
+
+if (isDirectExecution()) {
   main(process.argv.slice(2));
 }

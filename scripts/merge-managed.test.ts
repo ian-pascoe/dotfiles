@@ -1,4 +1,5 @@
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -363,5 +364,49 @@ describe("mergeManaged end-to-end", () => {
     expect(existsSync(join(homeDir, ".t3"))).toBe(false);
     expect(existsSync(join(homeDir, ".config", "tern", "settings.json"))).toBe(true);
     expect(existsSync(join(homeDir, ".pi", "agent", "settings.json"))).toBe(true);
+  });
+
+  test("enforces 0600 on t3-settings even when JSON content is already unchanged", () => {
+    const repoRoot = makeTempDir("merge-chmod-repo-");
+    const homeDir = makeTempDir("merge-chmod-home-");
+    setupRepo(repoRoot);
+
+    mkdirSync(join(homeDir, ".t3", "userdata"), { recursive: true });
+    // First apply creates all targets including 0600 t3-settings
+    mergeManaged({ homeDir, repoRoot, platform: "darwin" });
+
+    const t3SettingsPath = join(homeDir, ".t3", "userdata", "settings.json");
+    chmodSync(t3SettingsPath, 0o644);
+    expect(statSync(t3SettingsPath).mode & 0o777).toBe(0o644);
+
+    // --diff reports the permission drift without mutating mode
+    let diffOut = "";
+    const diffRes = mergeManaged({
+      homeDir,
+      repoRoot,
+      platform: "darwin",
+      diff: true,
+      stdout: {
+        write(chunk: string | Uint8Array): boolean {
+          diffOut += typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8");
+          return true;
+        },
+      },
+    });
+    expect(diffRes.changed).toBe(true);
+    expect(diffRes.targets.find((t) => t.name === "t3-settings")?.action).toBe("updated");
+    expect(diffOut).toContain("mode 0644");
+    expect(diffOut).toContain("mode 0600");
+    expect(statSync(t3SettingsPath).mode & 0o777).toBe(0o644);
+
+    // Apply fixes permissions back to 0600
+    const applyRes = mergeManaged({ homeDir, repoRoot, platform: "darwin" });
+    expect(applyRes.changed).toBe(true);
+    expect(applyRes.targets.find((t) => t.name === "t3-settings")?.action).toBe("updated");
+    expect(statSync(t3SettingsPath).mode & 0o777).toBe(0o600);
+
+    // Subsequent run is clean
+    const cleanRes = mergeManaged({ homeDir, repoRoot, platform: "darwin" });
+    expect(cleanRes.changed).toBe(false);
   });
 });

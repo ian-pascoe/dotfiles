@@ -5,8 +5,10 @@
 - `~/.config/mise` is symlinked to `.config/mise/`:
   - `.config/mise/config.toml` holds `[settings]` and `[tools]` only (kept
     single-file so `t3flare` containers can hash and symlink it directly).
-  - `.config/mise/conf.d/` holds `10-dotfiles.toml`, `20-merges.toml`,
-    `30-macos.toml`, and `40-tasks.toml`.
+  - `.config/mise/conf.d/` holds `10-dotfiles.toml`, `20-merges.toml`, and
+    `40-tasks.toml`.
+  - `.config/mise/config.macos.toml` holds macOS-only bootstrap hooks, Hex
+    merges, LaunchAgents, and macOS defaults (auto-loaded via `miserc.toml`).
 - Static files under `home/` use real target names and real git `+x` modes (no
   chezmoi filename prefixes). Most entries deploy as live symlinks on Unix.
 - Keep repo-only agent guidance here. Before editing global agent templates
