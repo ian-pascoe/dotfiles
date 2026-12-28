@@ -460,6 +460,26 @@
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
       "updatedAt": "2026-12-23T13:27:10.948Z"
     },
+    "swarm": {
+      "commit": "3b582e9e63b54c08a5977d49ca2072eb5565f511",
+      "installedAt": "2026-12-28T21:02:00.000Z",
+      "skillFolderHash": "05f34ff7263642144cd92047d9d427c22dd7bb3b",
+      "skillPath": "skills/swarm/SKILL.md",
+      "source": "ian-pascoe/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/ian-pascoe/skills.git",
+      "updatedAt": "2026-12-28T21:02:00.000Z"
+    },
+    "swarming": {
+      "commit": "3b582e9e63b54c08a5977d49ca2072eb5565f511",
+      "installedAt": "2026-12-28T21:02:00.000Z",
+      "skillFolderHash": "1273893518b8d88c7858a0de81e08718452b4883",
+      "skillPath": "skills/swarming/SKILL.md",
+      "source": "ian-pascoe/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/ian-pascoe/skills.git",
+      "updatedAt": "2026-12-28T21:02:00.000Z"
+    },
     "tdd": {
       "commit": "5bcbabacf49c8158152a05ce361e0b5b846dd888",
       "installedAt": "2026-06-02T18:41:50.601Z",
