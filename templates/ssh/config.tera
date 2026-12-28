@@ -1,0 +1,24 @@
+Include ~/.orbstack/ssh/config
+
+Host router 192.168.50.1
+  HostName 192.168.50.1
+  User admin
+  ForwardAgent no
+  ForwardX11 no
+
+Host *
+  AddKeysToAgent yes
+  ForwardAgent yes
+  ForwardX11 yes
+  ForwardX11Trusted yes
+  HashKnownHosts yes
+  IdentitiesOnly yes
+  IdentityFile ~/.ssh/id_rsa
+{%- if os() == "macos" %}
+  KexAlgorithms ^mlkem768x25519-sha256,sntrup761x25519-sha512
+{%- endif %}
+  Port 22
+  ServerAliveCountMax 3
+  ServerAliveInterval 60
+  User ianpascoe
+  VisualHostKey yes

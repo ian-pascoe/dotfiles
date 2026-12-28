@@ -1,0 +1,1 @@
+{%- set shell_tool = "`run_command`" -%}{% include "../../../templates/agents/GLOBAL_AGENTS.md.tera" %}

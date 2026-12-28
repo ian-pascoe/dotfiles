@@ -1,0 +1,11 @@
+# macOS-only partial edits (auto-loaded via `auto_env = true` in miserc.toml).
+# mise [dotfiles] merge edits do not support `variants`, so platform scoping
+# lives in this OS-specific config file.
+
+[dotfiles."~/Library/Application Support/hex/settings.json/base"]
+source = "../../merges/hex/settings.managed.json"
+merge = true
+
+[dotfiles."~/Library/Application Support/hex/settings.json/darwin"]
+source = "../../merges/hex/settings.managed.darwin.json"
+merge = true

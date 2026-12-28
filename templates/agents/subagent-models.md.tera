@@ -1,0 +1,18 @@
+# Subagent Models
+{%- if "/var/lib/t3flare" is exists %}
+{%- set opencode_responses = "opencode-go-responses" %}
+{%- set opencode_completions = "opencode-go-completions" %}
+{%- else %}
+{%- set opencode_responses = "opencode-go" %}
+{%- set opencode_completions = "opencode-go" %}
+{%- endif %}
+
+Check live `orchestrator_capabilities` before delegating; pass only advertised model IDs and an `options` object using advertised keys (`{ thought_level: "..." }` on `antigravity`, `{ variant: "..." }` on `opencode`; omit `options` when a model lists none). Default routine work to Gemini 4 on `antigravity`; never use `opencode` contributor models (`training: true`). Outside T3 Code, map to native equivalents.
+
+| Workload | Primary (`antigravity`) | Alternative (`opencode` / notes) |
+| --- | --- | --- |
+| Exploration, research, triage, mechanical edits | `gemini-helium` (`medium`; `low` trivial, `high` meatier; native `invoke_subagent`: `"Gemini Helium (Medium/Low/High)"`, never `flash`/`flash_lite`) | `{{ opencode_completions }}/deepseek-v4.1-flash` (`high`) |
+| Huge read-only dumps (>250K–4M tokens, non-sensitive) | `gemini-helium` (`high`) | `{{ opencode_responses }}/subq-savant-1.4-free` (default `variant` only; read-only; not ZDR — skip secrets) |
+| Implementation (default workhorse) | `gemini-4-neon` (`medium` scoped/specs/fixes/tests, `high` ungrilled/multi-concern, `xhigh` tough bugs; native: `inherit`) | `{{ opencode_completions }}/glm-5.3` (`high`) |
+| Deep planning, Cycle 1 / high-risk review, stuck bugs | `gemini-4-neon` (`xhigh`; `medium` re-reviews/delta/trivial; `high` non-trivial fix re-review; native: `pro`). Only use `gemini-4-carbon` (`high`) when explicitly asked | Cross-family 2nd opinion: `{{ opencode_completions }}/kimi-k3.1-pro` (`high`, ZDR); `claude-opus-5-5` (`medium`/`high`) **very sparingly** (single high-leverage calls only, never Sonnet/loops) |
+| Authorized pentesting, RE, red-teaming | — | Go ZDR: `{{ opencode_completions }}/deepseek-v4.1-flash` (`high`) or `{{ opencode_completions }}/glm-5.3` (`high`); escalate to `{{ opencode_completions }}/glm-5.4` (`high`) only when needed |

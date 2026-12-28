@@ -1,0 +1,21 @@
+# Cross-platform native recursive merge = true partial edits.
+# macOS-only Hex edits live in `.config/mise/config.macos.toml` (auto-loaded
+# via `auto_env = true` in `miserc.toml`), since merge edits do not accept
+# `variants`. Non-recursive / custom JSON merges live in `scripts/merge-managed.ts`.
+
+[dotfiles."~/.claude/settings.json/managed"]
+source = "../../../merges/claude-settings.json"
+merge = true
+
+[dotfiles."~/.codex/config.toml/managed"]
+source = "../../../merges/codex-config.toml"
+merge = true
+
+[dotfiles."~/.gemini/settings.json/managed"]
+source = "../../../merges/gemini-settings.json"
+merge = true
+
+[dotfiles."~/.gemini/antigravity-cli/settings.json/managed"]
+source = "../../../merges/antigravity-cli-settings.json"
+merge = true
+permissions = "0600"

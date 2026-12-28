@@ -1,0 +1,1 @@
+{%- set shell_tool = "Bash" -%}{% include "../../../templates/agents/GLOBAL_AGENTS.md.tera" %}

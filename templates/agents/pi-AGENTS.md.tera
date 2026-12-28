@@ -1,0 +1,1 @@
+{% include "../../../templates/agents/GLOBAL_AGENTS.md.tera" %}
