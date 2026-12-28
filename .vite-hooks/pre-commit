@@ -2,7 +2,6 @@
 # Runs the repo's checks before each commit. `pnpm install` installs the Vite+
 # hook dispatcher (the `prepare` script runs `vp config`); bypass once with
 # `git commit --no-verify`, or set VP_GIT_HOOKS=0.
-# chezmoi skips dot-prefixed source entries, so this folder is never deployed.
 
 # The Vite+ dispatcher runs hooks with `sh -e`, ignoring the shebang; re-exec
 # under bash for pipefail and path.bash.

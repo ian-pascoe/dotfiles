@@ -17,13 +17,13 @@ creates these files lazily when terminology or decisions are resolved.
 ## Contexts
 
 - **Pi agent configuration**
-  - Source: `dot_pi/agent/`
-  - Glossary: `dot_pi/agent/GLOSSARY.md`
-  - ADRs: `dot_pi/agent/docs/adr/`
+  - Source: `home/.pi/agent/`
+  - Glossary: `home/.pi/agent/GLOSSARY.md`
+  - ADRs: `home/.pi/agent/docs/adr/`
 - **Theming**
-  - Source: `dot_themes/`, theme scripts in `dot_local/bin/`
-  - Glossary: `dot_themes/GLOSSARY.md`
-  - ADRs: `dot_themes/docs/adr/`
+  - Source: `themes/`, theme scripts in `home/.local/bin/`
+  - Glossary: `themes/GLOSSARY.md`
+  - ADRs: `themes/docs/adr/`
 
 Read every affected context for cross-context changes.
 

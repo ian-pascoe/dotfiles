@@ -8,13 +8,12 @@ export default defineConfig({
   fmt: {
     ignorePatterns: [
       "**/.brv/**",
-      "dot_agents/skills",
-      "**/modify_*",
-      "dot_local/state/skills/dot_skill-lock.json",
+      "home/.agents/skills",
+      "home/.local/state/skills/.skill-lock.json",
     ],
   },
   lint: {
-    ignorePatterns: ["dot_agents/skills"],
+    ignorePatterns: ["home/.agents/skills"],
     plugins: ["typescript", "unicorn", "oxc"],
     options: {
       typeAware: true,

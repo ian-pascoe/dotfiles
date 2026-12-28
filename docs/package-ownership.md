@@ -1,25 +1,25 @@
 # Package ownership
 
-Prefer `dot_config/mise/config.toml` for shared CLI tools and runtimes. Use registry
+Prefer `.config/mise/config.toml` for shared CLI tools and runtimes. Use registry
 shorthands first, then explicit `npm:`, `cargo:`, `pipx:` or `go:` backends. Python
 tools belong to Mise even though the backend is called `pipx`.
 
-- `dot_config/packages/private_apt.txt`: Linux system packages, development
+- `home/.config/packages/apt.txt`: Linux system packages, development
   headers, native toolchains, services and bootstrap tools.
 - Orca on Linux: the `orca-ide` `.deb` from GitHub releases. It has no APT
   repository, so `upgrade-all` installs newer releases and restarts
-  `orca-serve.service`; it is deliberately absent from `private_apt.txt`, and
+  `orca-serve.service`; it is deliberately absent from `apt.txt`, and
   APT pruning keeps it because no repository provides it.
 - Zen browser on Linux: no APT repository or `.deb` exists, so it is absent from
-  `private_apt.txt`. Install it once with the official tarball script
+  `apt.txt`. Install it once with the official tarball script
   (`curl -fsSL https://github.com/zen-browser/updates-server/raw/refs/heads/main/install.sh | bash`),
   which puts it in `~/.tarball-installations/zen` with a `~/.local/bin/zen`
   launcher; it updates itself. macOS uses the `zen` cask and Windows the
   `zen-browser` Scoop app.
-- `dot_config/scoop/scoopfile.json`: Windows apps, fonts, native libraries,
+- `home/.config/scoop/scoopfile.json`: Windows apps, fonts, native libraries,
   toolchains and bootstrap tools.
 - `Brewfile`: macOS apps, native libraries, services and bootstrap tools.
-- Language-manager lists in `dot_config/packages/`: currently empty; do not
+- Language-manager lists in `home/.config/packages/`: currently empty; do not
   re-add tools already owned by Mise.
 
 Git and Mise remain native bootstrap selections. Native package managers may
@@ -107,8 +107,8 @@ Mise replacements before pruning the old manager copies.
 ## Migration
 
 Changing these files does not uninstall existing packages. Deployment requires
-separate approval; see [the chezmoi hooks](chezmoi-hooks.md) for the scoped
-apply/install workflow. The Mise hook installs the shared manifest on each OS.
+separate approval; run `mise bootstrap` (or `mise install`) to install the
+shared manifest on each OS.
 
 After deployment, verify the new tools before removing any old copies:
 

@@ -14,5 +14,5 @@
     "moduleDetection": "force",
     "skipLibCheck": true
   },
-  "exclude": ["./dot_agents/skills/**"]
+  "exclude": ["./home/.agents/skills/**"]
 }

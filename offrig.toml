@@ -1,7 +1,5 @@
 # Project Environment specification for developing `dotfiles` with `offrig`.
 # Personal Rig selection and local overrides belong in gitignored `offrig.local.toml`.
-# Both `offrig.toml` and `offrig.local.toml` are listed in `.chezmoiignore` so
-# `chezmoi apply` never deploys them into `~/`.
 
 [env]
 # Curated Ubuntu 24.04 + mise base (no `image`/`dockerfile`).
@@ -18,7 +16,7 @@ lockfiles = ["pnpm-lock.yaml", "pnpm-workspace.yaml"]
 command = "CI=1 pnpm install --frozen-lockfile"
 
 [sync]
-remote_only = ["node_modules/", "dot_pi/agent/node_modules/", ".vitest/"]
+remote_only = ["node_modules/", "home/.pi/agent/node_modules/", ".vitest/"]
 
 [resources]
 cpu = 4

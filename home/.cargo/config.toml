@@ -1,0 +1,9 @@
+[build]
+build-dir = "{cargo-cache-home}/build/{workspace-path-hash}"
+rustc-wrapper = "sccache"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = 0
