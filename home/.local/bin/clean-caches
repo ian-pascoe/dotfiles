@@ -35,12 +35,13 @@ free_kib() {
 	df -k "$HOME" | awk 'NR == 2 { print $4 }'
 }
 
-# Portable newest mtime (epoch seconds) of a directory and its direct children.
+# Portable newest mtime (epoch seconds) of a directory and children up to depth $2 (default 1).
 dir_mtime() {
+	depth="${2:-1}"
 	if [ "$os_name" = "Darwin" ]; then
-		find "$1" -maxdepth 1 -exec /usr/bin/stat -f '%m' {} + 2>/dev/null | sort -rn | head -n 1
+		find "$1" -maxdepth "$depth" -exec /usr/bin/stat -f '%m' {} + 2>/dev/null | sort -rn | head -n 1
 	else
-		find "$1" -maxdepth 1 -exec stat -c '%Y' {} + 2>/dev/null | sort -rn | head -n 1
+		find "$1" -maxdepth "$depth" -exec stat -c '%Y' {} + 2>/dev/null | sort -rn | head -n 1
 	fi
 }
 
@@ -341,8 +342,10 @@ prune_cargo_build_dir() {
 		fi
 	fi
 
-	# Collect per-hash build unit dirs (<profile>/build/<crate>/<hash> and
-	# <triple>/<profile>/build/<crate>/<hash>) and incremental session dirs.
+	# Collect per-hash build unit dirs and incremental session dirs across both
+	# flat (<profile>/{build,incremental}, <triple>/<profile>/...) and hashed
+	# ({workspace-path-hash}: <2hex>/<14hex>/<profile>/..., <2hex>/<14hex>/<triple>/<profile>/...)
+	# layouts.
 	: >"$work_dir/entries"
 	for kind in incremental build; do
 		if [ "$kind" = "build" ]; then
@@ -352,7 +355,7 @@ prune_cargo_build_dir() {
 			max_age=3
 			depth_opts="-mindepth 1 -maxdepth 1"
 		fi
-		find "$build_dir" -mindepth 2 -maxdepth 3 -type d -name "$kind" -prune -print 2>/dev/null |
+		find "$build_dir" -mindepth 2 -maxdepth 5 -type d -name "$kind" -prune -print 2>/dev/null |
 			while IFS= read -r parent; do
 				# shellcheck disable=SC2086
 				find "$parent" $depth_opts -type d -print 2>/dev/null |
@@ -418,15 +421,170 @@ prune_cargo_build_dir() {
 	fi
 
 	if [ -z "$dry_run" ] && [ $((removed_age + removed_lru)) -gt 0 ]; then
-		# Clean up empty <crate> dirs under build/ after removing stale hashes.
-		find "$build_dir" -mindepth 2 -maxdepth 3 -type d -name build -prune -print 2>/dev/null |
-			while IFS= read -r bdir; do
-				find "$bdir" -mindepth 1 -maxdepth 1 -type d -empty -delete 2>/dev/null || true
-			done
+		# Clean up empty <crate>/build/<profile>/<hash> dirs left after pruning.
+		find "$build_dir" -mindepth 1 -type d -empty -delete 2>/dev/null || true
 	fi
 
 	size="$(du -sh "$build_dir" 2>/dev/null | cut -f1)"
 	log "Cargo build-dir ($build_dir, ${size:-?}, cap ${max_gib}G): $checked checked, $removed_age age-pruned, $removed_lru lru-evicted${dry_run:+ (dry run)}"
+}
+
+# Blood compiler cache (~/.cache/blood):
+# - objs/ is shared compiled code; trim via `blood cache prune --max-gb`.
+# - v1/ws/<key>/ holds per-checkout stores that Blood never trims automatically
+#   (even after a worktree is deleted). Prune orphaned stores whose physical_path
+#   no longer exists, stale stores (>= 7d idle, or >= 1d under low disk), and
+#   enforce an LRU cap across v1/ws/ while skipping active stores (< 30m or open).
+prune_blood_cache() {
+	blood_cache="${BLOOD_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/blood}"
+	[ -d "$blood_cache" ] || return 0
+
+	if [ -n "${BLOOD_OBJS_MAX_GIB:-}" ]; then
+		objs_max_gib="$BLOOD_OBJS_MAX_GIB"
+	elif [ -n "$low_disk" ]; then
+		objs_max_gib=2
+	else
+		objs_max_gib=4
+	fi
+
+	if [ -n "${BLOOD_WS_MAX_GIB:-}" ]; then
+		ws_max_gib="$BLOOD_WS_MAX_GIB"
+	elif [ -n "$low_disk" ]; then
+		ws_max_gib=2
+	else
+		ws_max_gib=4
+	fi
+	ws_max_kib=$((ws_max_gib * 1048576))
+
+	if [ -n "${BLOOD_WS_MAX_AGE_DAYS:-}" ]; then
+		ws_max_age="$BLOOD_WS_MAX_AGE_DAYS"
+	elif [ -n "$low_disk" ]; then
+		ws_max_age=1
+	else
+		ws_max_age=7
+	fi
+
+	# Trim shared objs/ using Blood's own cache pruner when installed.
+	if has blood && [ -d "$blood_cache/objs" ]; then
+		if [ -n "$dry_run" ]; then
+			step blood cache prune --max-gb "$objs_max_gib" --dry-run
+		else
+			step blood cache prune --max-gb "$objs_max_gib"
+		fi
+	fi
+
+	ws_root="$blood_cache/v1/ws"
+	locks_root="$blood_cache/v1/locks"
+	checked=0
+	removed_orphan=0
+	removed_age=0
+	removed_lru=0
+
+	if [ -d "$ws_root" ]; then
+		: >"$work_dir/blood_ws_remaining"
+		for ws_dir in "$ws_root"/*; do
+			[ -d "$ws_dir" ] || continue
+			checked=$((checked + 1))
+
+			# Never disturb a store touched in the last 30 minutes or held open.
+			if [ -n "$(find "$ws_dir" -mmin -30 -print -quit 2>/dev/null)" ]; then
+				continue
+			fi
+			if path_in_use "$ws_dir"; then
+				continue
+			fi
+
+			ws_key="$(basename "$ws_dir")"
+			reason=""
+
+			# Layer 1: checkout/worktree recorded in origin no longer exists.
+			if [ -f "$ws_dir/origin" ]; then
+				phys="$(sed -n 's/.*"physical_path":"\([^"]*\)".*/\1/p' "$ws_dir/origin" 2>/dev/null | head -n 1)"
+				if [ -n "$phys" ] && [ ! -e "$phys" ]; then
+					reason="orphan"
+				fi
+			fi
+
+			# Layer 2: idle workspace store older than retention window.
+			if [ -z "$reason" ] && [ -z "$(find "$ws_dir" -mtime -"$ws_max_age" -print -quit 2>/dev/null)" ]; then
+				reason="age"
+			fi
+
+			if [ -n "$reason" ]; then
+				if [ -n "$dry_run" ]; then
+					if [ "$reason" = "orphan" ]; then
+						removed_orphan=$((removed_orphan + 1))
+					else
+						removed_age=$((removed_age + 1))
+					fi
+				else
+					if rm -rf "$ws_dir" 2>&1; then
+						if [ "$reason" = "orphan" ]; then
+							removed_orphan=$((removed_orphan + 1))
+						else
+							removed_age=$((removed_age + 1))
+						fi
+						if [ -f "$locks_root/${ws_key}.lock" ] && ! path_in_use "$locks_root/${ws_key}.lock"; then
+							rm -f "$locks_root/${ws_key}.lock" 2>/dev/null || true
+						fi
+					else
+						log "failed ($?): rm -rf $ws_dir"
+						printf '%s\n' "$ws_dir" >>"$work_dir/blood_ws_remaining"
+					fi
+				fi
+			else
+				printf '%s\n' "$ws_dir" >>"$work_dir/blood_ws_remaining"
+			fi
+		done
+
+		# Layer 3: enforce LRU size cap across remaining inactive v1/ws/ stores.
+		current_kib="$(du -sk "$ws_root" 2>/dev/null | awk '{ print $1 }')"
+		if [ -n "$current_kib" ] && [ "$current_kib" -gt "$ws_max_kib" ] && [ -s "$work_dir/blood_ws_remaining" ]; then
+			: >"$work_dir/blood_ws_lru"
+			while IFS= read -r ws_dir; do
+				[ -d "$ws_dir" ] || continue
+				mt="$(dir_mtime "$ws_dir" 3)"
+				printf '%s\t%s\n' "${mt:-0}" "$ws_dir" >>"$work_dir/blood_ws_lru"
+			done <"$work_dir/blood_ws_remaining"
+
+			sort -t '	' -k1,1n "$work_dir/blood_ws_lru" >"$work_dir/blood_ws_lru_sorted"
+			while IFS='	' read -r _mt ws_dir; do
+				[ "$current_kib" -le "$ws_max_kib" ] && break
+				[ -d "$ws_dir" ] || continue
+				entry_kib="$(du -sk "$ws_dir" 2>/dev/null | awk '{ print $1 }')"
+				entry_kib="${entry_kib:-0}"
+				ws_key="$(basename "$ws_dir")"
+				if [ -n "$dry_run" ]; then
+					removed_lru=$((removed_lru + 1))
+					current_kib=$((current_kib - entry_kib))
+				else
+					if rm -rf "$ws_dir" 2>&1; then
+						removed_lru=$((removed_lru + 1))
+						current_kib=$((current_kib - entry_kib))
+						if [ -f "$locks_root/${ws_key}.lock" ] && ! path_in_use "$locks_root/${ws_key}.lock"; then
+							rm -f "$locks_root/${ws_key}.lock" 2>/dev/null || true
+						fi
+					else
+						log "failed ($?): rm -rf $ws_dir"
+					fi
+				fi
+			done <"$work_dir/blood_ws_lru_sorted"
+		fi
+	fi
+
+	# Clean up orphaned v1/locks/*.lock files whose workspace store is gone.
+	if [ -z "$dry_run" ] && [ -d "$locks_root" ]; then
+		for lfile in "$locks_root"/*.lock; do
+			[ -f "$lfile" ] || continue
+			lkey="$(basename "$lfile" .lock)"
+			[ -d "$ws_root/$lkey" ] && continue
+			path_in_use "$lfile" && continue
+			rm -f "$lfile" 2>/dev/null || true
+		done
+	fi
+
+	size="$(du -sh "$blood_cache" 2>/dev/null | cut -f1)"
+	log "Blood cache ($blood_cache, ${size:-?}, ws cap ${ws_max_gib}G, objs cap ${objs_max_gib}G): $checked checked, $removed_orphan orphaned, $removed_age age-pruned, $removed_lru lru-evicted${dry_run:+ (dry run)}"
 }
 
 # T3 logs/scratch, old collie versions, and bounded macOS regenerable caches.
@@ -744,6 +902,7 @@ prune_pi_sessions() {
 
 prune_rust_targets
 prune_cargo_build_dir
+prune_blood_cache
 prune_antigravity_acp
 prune_pi_sessions
 prune_misc_caches

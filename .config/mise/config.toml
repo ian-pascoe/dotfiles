@@ -154,10 +154,17 @@ zoxide = "latest"
 "npm:@kitlangton/terminal-control-darwin-x64" = { version = "latest", os = [
   "macos/x64",
 ], allow_low_downloads = true }
-"npm:agent-browser" = { version = "latest", os = ["linux"], allow_builds = ["agent-browser"] }
+"npm:@spiritledsoftware/aorta" = "latest"
+"npm:agent-browser" = { version = "latest", os = [
+  "linux",
+], allow_builds = [
+  "agent-browser",
+] }
 "npm:alchemy" = { version = "next", allow_builds = ["alchemy"] }
 # 2.0 betas are token-published without provenance after moving to UsefulSoftwareCo/executor.
-"npm:executor" = { version = "beta", trust_policy_excludes = ["executor@>=2.0.0-beta.0 <2.0.0"] }
+"npm:executor" = { version = "beta", trust_policy_excludes = [
+  "executor@>=2.0.0-beta.0 <2.0.0",
+] }
 "npm:hunkdiff" = "latest"
 "npm:impeccable" = "latest"
 
@@ -172,7 +179,7 @@ zoxide = "latest"
 "npm:rea-agents" = "latest"
 "npm:skills" = "latest"
 "npm:sql-language-server" = "latest"
-"npm:t3" = "nightly"
+"npm:t3" = "latest"
 "npm:tsrs" = "latest"
 "npm:typescript" = "latest"
 "npm:vscode-langservers-extracted" = "latest"
