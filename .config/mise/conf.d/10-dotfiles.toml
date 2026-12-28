@@ -76,7 +76,7 @@
 "~/.themes" = { source = "../../../themes", mode = "symlink-each", exclude = ["docs/**", "tools/**", "wallpapers.toml", "GLOSSARY.md", "vitest.config.ts", "*.test.ts", "node_modules/**"] }
 
 # --- ~/.local/bin & ~/.local/lib ---------------------------------------------
-"~/.local/bin" = { source = "../../../home/.local/bin", mode = "symlink-each", exclude = ["vitest.config.ts", "*.test.ts", "*.ps1", "*.cmd", "clean-code-sign-clones", "clean-tmp", "herdr", "install-package-manifests", "sync-package-manifests"], variants = [{ os = ["macos", "linux"] }] }
+"~/.local/bin" = { source = "../../../home/.local/bin", mode = "symlink-each", exclude = ["vitest.config.ts", "*.test.ts", "*.ps1", "*.cmd", "clean-code-sign-clones", "clean-tmp", "install-package-manifests", "sync-package-manifests"], variants = [{ os = ["macos", "linux"] }] }
 "~/.local/bin/install-package-manifests" = { source = "../../../home/.local/bin/install-package-manifests" }
 "~/.local/bin/sync-package-manifests" = { source = "../../../home/.local/bin/sync-package-manifests" }
 "~/.local/bin/clean-code-sign-clones" = { source = "../../../home/.local/bin/clean-code-sign-clones", variants = [{ os = "macos" }] }
@@ -109,6 +109,7 @@
 "~/.config/karabiner/assets/complex_modifications/.keep" = { source = "../../../home/.config/karabiner/assets/complex_modifications/.keep", variants = [{ os = "macos" }] }
 "~/.hammerspoon" = { source = "../../../home/.hammerspoon", mode = "symlink", variants = [{ os = "macos" }] }
 "~/Library/KeyBindings" = { source = "../../../home/Library/KeyBindings", mode = "symlink-each", variants = [{ os = "macos" }] }
+"~/Library/Preferences" = { permissions = "0700", variants = [{ os = "macos" }] }
 "~/Library/Preferences/pnpm" = { source = "../../../home/Library/Preferences/pnpm", mode = "symlink-each", variants = [{ os = "macos" }] }
 
 # --- macOS & Windows ---------------------------------------------------------

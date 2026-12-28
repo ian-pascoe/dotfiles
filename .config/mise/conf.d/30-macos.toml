@@ -1,8 +1,7 @@
 # macOS host configuration: LaunchAgents, defaults, symbolic hotkeys, and
 # cleanup of legacy pre-mise LaunchAgent plists.
-
-[bootstrap.hooks]
-post-defaults = "/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true"
+# Note: `[bootstrap.hooks]` (post-defaults) and Hex partial merge edits live in
+# `.config/mise/config.macos.toml` so they are never loaded on Linux/Windows.
 
 # --- Legacy LaunchAgent plists replaced by dev.mise.* ------------------------
 [dotfiles]

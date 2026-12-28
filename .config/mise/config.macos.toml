@@ -1,6 +1,10 @@
-# macOS-only partial edits (auto-loaded via `auto_env = true` in miserc.toml).
-# mise [dotfiles] merge edits do not support `variants`, so platform scoping
-# lives in this OS-specific config file.
+# macOS-only bootstrap hooks and partial edits (auto-loaded via
+# `auto_env = true` in miserc.toml). mise `[bootstrap.hooks]` and `[dotfiles]`
+# merge edits do not support `variants`, so platform scoping lives in this
+# OS-specific config file.
+
+[bootstrap.hooks]
+post-defaults = "/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true"
 
 [dotfiles."~/Library/Application Support/hex/settings.json/base"]
 source = "../../merges/hex/settings.managed.json"

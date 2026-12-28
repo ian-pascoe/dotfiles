@@ -16,7 +16,7 @@ export interface MiseDotfileDecl {
 }
 
 export interface AuditIssue {
-  category: "unaccounted" | "executable-mode" | "private-permissions";
+  category: "unaccounted" | "executable-mode" | "private-permissions" | "missing-source";
   originPath: string;
   migratedPath?: string;
   message: string;
@@ -133,6 +133,7 @@ export function classifyDeletedSurface(originPath: string): string | null {
     originPath === ".chezmoiexternal.toml.tmpl" ||
     originPath === ".chezmoiignore" ||
     originPath === ".chezmoiremove" ||
+    originPath === "docs/chezmoi-hooks.md" ||
     originPath.startsWith(".chezmoiscripts/") ||
     originPath.startsWith(".chezmoitemplates/")
   ) {
@@ -367,21 +368,29 @@ function listCurrentFiles(repoRoot: string): Map<string, string> {
   return map;
 }
 
-function loadMiseTomls(repoRoot: string): string[] {
-  const contents: string[] = [];
-  const mainConfig = join(repoRoot, ".config", "mise", "config.toml");
-  if (existsSync(mainConfig)) {
-    contents.push(readFileSync(mainConfig, "utf8"));
+interface LoadedMiseToml {
+  path: string;
+  content: string;
+}
+
+function loadMiseTomls(repoRoot: string): LoadedMiseToml[] {
+  const files: LoadedMiseToml[] = [];
+  for (const rel of ["config.toml", "config.macos.toml"]) {
+    const abs = join(repoRoot, ".config", "mise", rel);
+    if (existsSync(abs)) {
+      files.push({ path: abs, content: readFileSync(abs, "utf8") });
+    }
   }
   const confDir = join(repoRoot, ".config", "mise", "conf.d");
   if (existsSync(confDir)) {
     for (const name of readdirSync(confDir).sort()) {
       if (name.endsWith(".toml")) {
-        contents.push(readFileSync(join(confDir, name), "utf8"));
+        const abs = join(confDir, name);
+        files.push({ path: abs, content: readFileSync(abs, "utf8") });
       }
     }
   }
-  return contents;
+  return files;
 }
 
 export function auditMigration(options: AuditMigrationOptions = {}): AuditResult {
@@ -389,10 +398,30 @@ export function auditMigration(options: AuditMigrationOptions = {}): AuditResult
   const originRef = options.originRef ?? "origin/main";
   const originFiles = options.originFiles ?? listOriginFiles(repoRoot, originRef);
   const currentFiles = options.currentFiles ?? listCurrentFiles(repoRoot);
-  const miseTomlContents = options.miseTomlContents ?? loadMiseTomls(repoRoot);
-  const miseDecls = parseMiseDotfileDecls(miseTomlContents);
+  const loadedMiseTomls = options.miseTomlContents
+    ? options.miseTomlContents.map((content, idx) => ({ path: `<inline:${idx}>`, content }))
+    : loadMiseTomls(repoRoot);
+  const miseDecls = parseMiseDotfileDecls(loadedMiseTomls.map((f) => f.content));
 
   const issues: AuditIssue[] = [];
+  if (!options.miseTomlContents) {
+    for (const tomlFile of loadedMiseTomls) {
+      const decls = parseMiseDotfileDecls([tomlFile.content]);
+      const baseDir = resolve(tomlFile.path, "..");
+      for (const decl of decls) {
+        if (!decl.source) continue;
+        const resolvedSource = resolve(baseDir, decl.source);
+        if (!existsSync(resolvedSource)) {
+          issues.push({
+            category: "missing-source",
+            originPath: decl.target,
+            migratedPath: decl.source,
+            message: `Declared mise dotfile source ${decl.source} in ${tomlFile.path} does not exist (${resolvedSource})`,
+          });
+        }
+      }
+    }
+  }
   let migratedCount = 0;
   let deletedCount = 0;
 

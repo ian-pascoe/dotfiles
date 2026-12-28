@@ -1,7 +1,8 @@
 # Post-dotfiles bootstrap and Day-2 tasks.
 # Note: in global conf.d, `{{ config_root }}` resolves to `$HOME`, while
 # `{{ xdg_config_home }}/mise` is symlinked to `<dotfiles-repo>/.config/mise`.
-# Therefore `{{ xdg_config_home }}/mise/../..` resolves to the dotfiles repo root.
+# Using `| canonicalize` follows the symlink before resolving `../..` so Node
+# and `sources` globs never collapse `mise/..` lexically into `$HOME`.
 
 [tasks.bootstrap]
 description = "Post-dotfiles idempotent setup (merges, theme links, wallpapers, caches)"
@@ -23,35 +24,35 @@ depends = [
 description = "Unified diff: mise dot diff + custom managed JSON merges"
 run = """
 mise dot diff
-node "{{ xdg_config_home }}/mise/../../scripts/merge-managed.ts" --diff
+node "{{ (xdg_config_home ~ '/mise/../..') | canonicalize }}/scripts/merge-managed.ts" --diff
 """
 
 [tasks.merge-managed]
 description = "Sync T3 OP secret bins and apply non-recursive/custom JSON merges"
-run = 'node "{{ xdg_config_home }}/mise/../../scripts/merge-managed.ts"'
+run = 'node "{{ (xdg_config_home ~ "/mise/../..") | canonicalize }}/scripts/merge-managed.ts"'
 
 [tasks.sync-theme-links]
 description = "Link Yazi flavors and active-theme pointers"
-run = 'node "{{ xdg_config_home }}/mise/../../scripts/sync-theme-links.ts"'
+run = 'node "{{ (xdg_config_home ~ "/mise/../..") | canonicalize }}/scripts/sync-theme-links.ts"'
 
 [tasks.sync-wallpapers]
 description = "Download missing theme wallpapers from themes/wallpapers.toml"
-run = 'node "{{ xdg_config_home }}/mise/../../scripts/sync-wallpapers.ts"'
+run = 'node "{{ (xdg_config_home ~ "/mise/../..") | canonicalize }}/scripts/sync-wallpapers.ts"'
 
 [tasks.sync-pi-models]
 description = "Lazily fetch ~/.pi/agent/models.json from 1Password on workstations"
-run = 'node "{{ xdg_config_home }}/mise/../../scripts/sync-pi-models.ts"'
+run = 'node "{{ (xdg_config_home ~ "/mise/../..") | canonicalize }}/scripts/sync-pi-models.ts"'
 
 [tasks.sync-antigravity-skills]
 description = "Copy ~/.agents/skills into ~/.gemini/config/skills as real files (Unix)"
 sources = [
-  "{{ xdg_config_home }}/mise/../../home/.agents/skills/**/*",
+  "{{ (xdg_config_home ~ '/mise/../..') | canonicalize }}/home/.agents/skills/**/*",
   "{{ config_root }}/.agents/skills/**/*",
 ]
 outputs = ["{{ xdg_state_home }}/mise/dot-stamps/sync-antigravity-skills.ok"]
 run = """
 set -eu
-node "{{ xdg_config_home }}/mise/../../scripts/sync-antigravity-skills.ts"
+node "{{ (xdg_config_home ~ '/mise/../..') | canonicalize }}/scripts/sync-antigravity-skills.ts"
 mkdir -p "{{ xdg_state_home }}/mise/dot-stamps"
 date -u +%Y-%m-%dT%H:%M:%SZ > "{{ xdg_state_home }}/mise/dot-stamps/sync-antigravity-skills.ok"
 """
@@ -61,12 +62,12 @@ powershell -NoProfile -NonInteractive -Command "New-Item -ItemType Directory -Pa
 
 [tasks.sync-t3-antigravity-mcp]
 description = "Link Antigravity MCP config and OAuth tokens into T3 Code profiles (Unix)"
-run = 'node "{{ xdg_config_home }}/mise/../../scripts/sync-t3-antigravity-mcp.ts"'
+run = 'node "{{ (xdg_config_home ~ "/mise/../..") | canonicalize }}/scripts/sync-t3-antigravity-mcp.ts"'
 run_windows = "rem Unix-only"
 
 [tasks.pi-deps]
 description = "Install Pi agent dependencies via pnpm"
-sources = ["{{ xdg_config_home }}/mise/../../home/.pi/agent/package.json"]
+sources = ["{{ (xdg_config_home ~ '/mise/../..') | canonicalize }}/home/.pi/agent/package.json"]
 outputs = ["{{ xdg_state_home }}/mise/dot-stamps/pi-deps.ok"]
 run = """
 set -eu
@@ -82,8 +83,8 @@ powershell -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; p
 description = "Rebuild bat syntax/theme cache when bat config or themes change"
 depends = ["sync-theme-links"]
 sources = [
-  "{{ xdg_config_home }}/mise/../../home/.config/bat/config",
-  "{{ xdg_config_home }}/mise/../../themes/*/bat.tmTheme",
+  "{{ (xdg_config_home ~ '/mise/../..') | canonicalize }}/home/.config/bat/config",
+  "{{ (xdg_config_home ~ '/mise/../..') | canonicalize }}/themes/*/bat.tmTheme",
 ]
 outputs = ["{{ xdg_state_home }}/mise/dot-stamps/bat-cache.ok"]
 run = """
@@ -100,7 +101,7 @@ powershell -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $
 
 [tasks.telemetry]
 description = "Apply tool-managed telemetry opt-outs (Go, Dart, Syncthing, Windows env)"
-sources = ["{{ xdg_config_home }}/mise/../../home/.config/shell/telemetry.env"]
+sources = ["{{ (xdg_config_home ~ '/mise/../..') | canonicalize }}/home/.config/shell/telemetry.env"]
 outputs = ["{{ xdg_state_home }}/mise/dot-stamps/telemetry.ok"]
 run = """
 set -eu
@@ -122,7 +123,7 @@ mkdir -p "{{ xdg_state_home }}/mise/dot-stamps"
 date -u +%Y-%m-%dT%H:%M:%SZ > "{{ xdg_state_home }}/mise/dot-stamps/telemetry.ok"
 """
 run_windows = """
-powershell -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; foreach ($line in Get-Content -LiteralPath '{{ xdg_config_home }}/mise/../../home/.config/shell/telemetry.env') { if ($line -match '^\\s*([A-Za-z_][A-Za-z0-9_]*)=(.*)$') { $n = $Matches[1]; $v = $Matches[2].Trim(); if ([Environment]::GetEnvironmentVariable($n, 'User') -ne $v) { [Environment]::SetEnvironmentVariable($n, $v, 'User') }; Set-Item -Path ('Env:' + $n) -Value $v } }; if (Get-Command go -ErrorAction SilentlyContinue) { go telemetry off }; if (Get-Command dart -ErrorAction SilentlyContinue) { dart --disable-analytics | Out-Null }; New-Item -ItemType Directory -Path '{{ xdg_state_home }}/mise/dot-stamps' -Force | Out-Null; Set-Content -Path '{{ xdg_state_home }}/mise/dot-stamps/telemetry.ok' -Value (Get-Date -Format o)"
+powershell -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; foreach ($line in Get-Content -LiteralPath '{{ (xdg_config_home ~ "/mise/../..") | canonicalize }}/home/.config/shell/telemetry.env') { if ($line -match '^\\s*([A-Za-z_][A-Za-z0-9_]*)=(.*)$') { $n = $Matches[1]; $v = $Matches[2].Trim(); if ([Environment]::GetEnvironmentVariable($n, 'User') -ne $v) { [Environment]::SetEnvironmentVariable($n, $v, 'User') }; Set-Item -Path ('Env:' + $n) -Value $v } }; if (Get-Command go -ErrorAction SilentlyContinue) { go telemetry off }; if (Get-Command dart -ErrorAction SilentlyContinue) { dart --disable-analytics | Out-Null }; New-Item -ItemType Directory -Path '{{ xdg_state_home }}/mise/dot-stamps' -Force | Out-Null; Set-Content -Path '{{ xdg_state_home }}/mise/dot-stamps/telemetry.ok' -Value (Get-Date -Format o)"
 """
 
 [tasks.default-browser]
@@ -149,8 +150,8 @@ run_windows = "rem Windows guards default browser against scripted changes"
 [tasks.systemd-reload]
 description = "Reload user systemd daemon when units or telemetry env change (Linux)"
 sources = [
-  "{{ xdg_config_home }}/mise/../../home/.config/systemd/user/*.service",
-  "{{ xdg_config_home }}/mise/../../home/.config/shell/telemetry.env",
+  "{{ (xdg_config_home ~ '/mise/../..') | canonicalize }}/home/.config/systemd/user/*.service",
+  "{{ (xdg_config_home ~ '/mise/../..') | canonicalize }}/home/.config/shell/telemetry.env",
 ]
 outputs = ["{{ xdg_state_home }}/mise/dot-stamps/systemd-reload.ok"]
 run = """

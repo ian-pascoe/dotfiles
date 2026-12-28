@@ -17,6 +17,7 @@ describe("audit-migration", () => {
 
   test("classifies intentionally deleted chezmoi surfaces", () => {
     expect(classifyDeletedSurface(".chezmoiignore")).not.toBeNull();
+    expect(classifyDeletedSurface("docs/chezmoi-hooks.md")).not.toBeNull();
     expect(classifyDeletedSurface("dot_config/yazi/flavors/symlink_nord.yazi.tmpl")).not.toBeNull();
     expect(
       classifyDeletedSurface(
