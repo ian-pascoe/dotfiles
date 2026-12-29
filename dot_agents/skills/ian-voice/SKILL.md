@@ -18,6 +18,7 @@ Ian writes the way he talks: direct, concrete, grounded, and clean. The same cor
 These traits hold in every context:
 
 - **Point-first entry:** Open straight on the claim, answer, ask, or specific human connection (a mutual intro or concrete thanks). Skip generic warm-up pleasantries and throat-clearing.
+- **Respond forward, not back:** Treat what the other person already sent (their offer, terms, question, or context) as shared ground and reply directly with your answer, decision, or next step (`That works for us`, `Sounds good`). Never restate or summarize their own message, numbers, or terms back to them unless you are disputing or correcting a specific detail.
 - **Mechanism and numbers over adjectives:** Ground claims in timings, counts, dates, versions, commands, or observable failure modes (`300ms wake`, `three rounds of tickets since 4/9`, `exits instead of overwriting local edits`) rather than vague praise words.
 - **Action plus plain-English "why":** Pair decisions, asks, and critiques with the immediate operational reason in the same breath using plain connectives (`because`, `so`, `which should`, `since`).
 - **Epistemic honesty:** State verified facts and convictions flatly. When inferring or uncertain, name the exact boundary (`Seems like...`, `Not 100% sure`, `I don't have a solid recommendation right now`) and admit real product or scope limits plainly.
@@ -43,5 +44,5 @@ Before presenting or sending any draft written as Ian, verify every item holds:
 
 1. **Register loaded and matched:** The matching `references/*.md` file was consulted; greeting, contraction level, trailing periods, and sign-off fit that exact sub-register.
 2. **Clean punctuation and surface markup:** Zero em-dashes (`—`), en-dashes (`–`), spaced hyphens (` - `), or semicolons (`;`) in prose; zero profanity. Plain-text surfaces (SMS, X, DMs) use normal paragraphs and bare tool names with zero Markdown backticks, bullet lists, or decorative emojis; Markdown surfaces (`pr`, READMEs, technical Reddit/HN posts) keep clean Markdown.
-3. **Human cadence:** Sentence lengths vary naturally (short anchors mixed with plain-conjunction causal chains); opens directly on the point or real connection with zero boilerplate openers, hype adjectives, contrast reveals, negation triads, or trailing `-ing` pile-ons.
+3. **Human cadence and zero echo:** Sentence lengths vary naturally (short anchors mixed with plain-conjunction causal chains); opens directly on the point or real connection with zero boilerplate openers, zero restating of the other person's offer or message back to them, and zero hype adjectives, contrast reveals, negation triads, or trailing `-ing` pile-ons.
 4. **Zero register leakage:** Casual shorthand stays strictly inside personal texts (and sparse even there); marketing copy, cold outreach, technical writing, and emails contain zero casual slang and zero uninvited conversational hedges.
