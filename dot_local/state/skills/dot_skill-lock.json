@@ -471,14 +471,14 @@
       "updatedAt": "2026-12-28T21:02:00.000Z"
     },
     "swarming": {
-      "commit": "3b582e9e63b54c08a5977d49ca2072eb5565f511",
+      "commit": "b96136d3714a24ca48be76f12099c1dc01f4cbf6",
       "installedAt": "2026-12-28T21:02:00.000Z",
-      "skillFolderHash": "1273893518b8d88c7858a0de81e08718452b4883",
+      "skillFolderHash": "03a02879e85af6c828b181fd54e626ae44f3af5a",
       "skillPath": "skills/swarming/SKILL.md",
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "updatedAt": "2026-12-28T21:02:00.000Z"
+      "updatedAt": "2026-12-29T11:30:57.000Z"
     },
     "tdd": {
       "commit": "5bcbabacf49c8158152a05ce361e0b5b846dd888",
