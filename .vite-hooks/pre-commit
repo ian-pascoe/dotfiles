@@ -5,24 +5,121 @@
 # chezmoi skips dot-prefixed source entries, so this folder is never deployed.
 
 # The Vite+ dispatcher runs hooks with `sh -e`, ignoring the shebang; re-exec
-# under bash for pipefail and path.bash.
-if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
+# under bash for pipefail, process substitution, and path.bash (macOS /bin/sh
+# is bash in POSIX mode, which sets BASH_VERSION and POSIXLY_CORRECT).
+if [ -z "${BASH_VERSION:-}" ] || [ -n "${POSIXLY_CORRECT:-}" ]; then
+  unset POSIXLY_CORRECT
+  exec bash "$0" "$@"
+fi
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 # GUI git clients (Tern's git panel, editors) run hooks with launchd's bare
 # PATH, which lacks the mise shims that provide vp, pnpm, and node.
 if [ -f "$HOME/.config/shell/path.bash" ]; then
+  # shellcheck source=/dev/null
   source "$HOME/.config/shell/path.bash"
   _bash_apply_base_path_order
 fi
 
 # Format and lint staged files (the `staged` block in vite.config.ts), then run
-# the whole-repo checks that staged files alone can't cover.
+# only the typechecks and test projects affected by staged files. Full-repo
+# checks run in CI.
 vp staged
-for script in typecheck test; do
-  if ! output=$(pnpm run -s "$script" 2>&1); then
-    printf '%s\n\npre-commit: `pnpm run %s` failed\n' "$output" "$script" >&2
+
+staged_files=()
+while IFS= read -r -d '' file; do
+  staged_files+=("$file")
+done < <(git diff --cached --name-only --no-renames -z)
+
+if [ "${#staged_files[@]}" -eq 0 ]; then
+  exit 0
+fi
+
+run_root_typecheck=0
+run_pi_typecheck=0
+run_all_tests=0
+test_pi=0
+test_tern=0
+test_themes=0
+test_bin=0
+
+for file in "${staged_files[@]}"; do
+  case "$file" in
+    package.json | pnpm-lock.yaml | pnpm-workspace.yaml | tsconfig.json | tsconfig.*.json)
+      run_root_typecheck=1
+      run_pi_typecheck=1
+      ;;
+    vite.config.* | vitest.config.*)
+      run_root_typecheck=1
+      ;;
+    dot_pi/agent/package.json | dot_pi/agent/tsconfig.json | dot_pi/agent/tsconfig.*.json | dot_pi/agent/vite.config.* | dot_pi/agent/vitest.config.*)
+      run_pi_typecheck=1
+      ;;
+    dot_pi/agent/*.ts | dot_pi/agent/*.tsx | dot_pi/agent/*.mts | dot_pi/agent/*.cts | dot_pi/agent/*.js | dot_pi/agent/*.jsx | dot_pi/agent/*.mjs | dot_pi/agent/*.cjs)
+      run_pi_typecheck=1
+      ;;
+    dot_agents/skills/*)
+      ;;
+    *.ts | *.tsx | *.mts | *.cts | *.js | *.jsx | *.mjs | *.cjs)
+      run_root_typecheck=1
+      ;;
+  esac
+
+  case "$file" in
+    vitest.config.* | vite.config.* | package.json | pnpm-lock.yaml | pnpm-workspace.yaml)
+      run_all_tests=1
+      ;;
+    dot_pi/agent/*)
+      test_pi=1
+      ;;
+    tern/* | "Library/private_Application Support/private_Tern/"* | dot_config/tern/* | AppData/Roaming/Tern/*)
+      test_tern=1
+      ;;
+    dot_themes/* | dot_config/nvim/lua/plugins/colorscheme.lua | dot_config/shell/interactive.sh | .chezmoiexternal.toml.tmpl | dot_config/yazi/flavors/*)
+      test_themes=1
+      ;;
+    dot_local/bin/*)
+      test_bin=1
+      ;;
+  esac
+done
+
+run_check() {
+  local label=$1
+  shift
+  local output
+  if ! output=$("$@" 2>&1); then
+    printf '%s\n\npre-commit: %s failed\n' "$output" "$label" >&2
     exit 1
   fi
-done
+}
+
+if [ "$run_root_typecheck" -eq 1 ]; then
+  run_check "pnpm exec tsc --noEmit" pnpm exec tsc --noEmit
+fi
+
+if [ "$run_pi_typecheck" -eq 1 ]; then
+  run_check "pnpm --dir dot_pi/agent run typecheck" pnpm --dir dot_pi/agent run -s typecheck
+fi
+
+if [ "$run_all_tests" -eq 1 ]; then
+  run_check "vp test run" vp test run --passWithNoTests
+else
+  project_args=()
+  if [ "$test_pi" -eq 1 ]; then
+    project_args+=(--project @ian-pascoe/pi-config)
+  fi
+  if [ "$test_tern" -eq 1 ]; then
+    project_args+=(--project tern)
+  fi
+  if [ "$test_themes" -eq 1 ]; then
+    project_args+=(--project dot_themes)
+  fi
+  if [ "$test_bin" -eq 1 ]; then
+    project_args+=(--project bin)
+  fi
+  if [ "${#project_args[@]}" -gt 0 ]; then
+    run_check "vp test run ${project_args[*]}" vp test run --passWithNoTests "${project_args[@]}"
+  fi
+fi
