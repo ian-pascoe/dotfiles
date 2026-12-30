@@ -1,5 +1,5 @@
 {%- set home = env.HOME | default(value=env.USERPROFILE) | replace(from="\\", to="/") -%}
-default_rig = "daytona"
+default_rig = "sprites"
 [rigs.daytona]
 provider = "daytona"
 {%- if "/var/lib/t3flare" is exists %}

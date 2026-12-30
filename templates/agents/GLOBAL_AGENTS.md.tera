@@ -18,7 +18,7 @@
 {%- endif %}
 - 1Password CLI (`op`) uses `OP_SERVICE_ACCOUNT_TOKEN` (`Agents` vault): read agent secrets via `op://Agents/...`.
 - Uninstalled skills: check Executor's `skills` tool.
-- T3 Code `tool_call`: skip `tool_search` for common PR/thread ops — call directly: repo/number ops `pull_request_read({ repository: "owner/repo", number, include?: ["body"|"checks"|"threads"|"comments"|"diff"|"artifacts"] })`, `pull_request_merge({ repository, number, expectedHeadSha, method? })` (`expectedHeadSha` from `pull_request_read`'s `headSha`); URL ops `link_pull_request({ url })`, `watch_pull_request({ url })`, `unwatch_pull_request({ url })`, `link_issue({ url })`; thread ops `t3_thread_read({ environmentId, threadId })`, `t3_thread_send({ environmentId, threadId, message })`.
+- T3 Code `tool_call`: skip `tool_search` for common PR/thread ops — call directly: repo/number ops `pull_request_read({ repository: "owner/repo", number, include?: ["body"|"checks"|"threads"|"comments"|"diff"|"artifacts"] })`, `pull_request_merge({ repository, number, expectedHeadSha, method? })` (`expectedHeadSha` from `pull_request_read`'s `headSha`), `ci_logs({ repository, number, check?, tailLines? })`, `ci_rerun({ repository, number, check? })`; URL ops `link_pull_request({ url })`, `watch_pull_request({ url })`, `unwatch_pull_request({ url })`, `link_issue({ url })`; thread ops `t3_thread_read({ environmentId, threadId })`, `t3_thread_send({ environmentId, threadId, message })`.
 - Context hygiene: compact proactively before 200K tokens or split long work into fresh threads to protect prompt cache.
 
 ## Machine resources & verification
@@ -32,3 +32,5 @@
 ## Subagent models
 
 Before spawning or delegating to a subagent, read `~/.config/agents/subagent-models.md` for model selection and effort tiers.
+
+Swarms: for wide read-only audits, bug-hunts, multi-source research, or experiment sweeps, run the `swarming` skill (or `$swarm`).

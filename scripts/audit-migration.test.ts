@@ -31,15 +31,22 @@ describe("audit-migration", () => {
     expect(classifyDeletedSurface("dot_zshrc")).toBeNull();
   });
 
-  test("parses inline and table-header mise dotfile permissions", () => {
+  test("parses inline, table-header, and partial block mise dotfile declarations", () => {
     const decls = parseMiseDotfileDecls([
       `[dotfiles]
-"~/.npmrc" = { source = "../../../home/.npmrc", mode = "copy", permissions = "0600" }
+"~/.npmrc" = { permissions = "0600" }
 "~/.ssh/config" = {
   source = "../../../templates/ssh/config.tera",
   mode = "template",
   permissions = "0600",
 }
+
+[dotfiles."~/.npmrc/managed"]
+comment = "#"
+block = '''
+prefix=\${HOME}/.npm-global
+allow-remote=all
+'''
 
 [dotfiles."~/.gemini/antigravity-cli/settings.json/managed"]
 source = "../../../merges/antigravity-cli-settings.json"
@@ -48,12 +55,16 @@ permissions = "0600"
 `,
     ]);
     expect(decls).toEqual([
-      { target: "~/.npmrc", source: "../../../home/.npmrc", mode: "copy", permissions: "0600" },
+      { target: "~/.npmrc", permissions: "0600" },
       {
         target: "~/.ssh/config",
         source: "../../../templates/ssh/config.tera",
         mode: "template",
         permissions: "0600",
+      },
+      {
+        target: "~/.npmrc/managed",
+        hasBlock: true,
       },
       {
         target: "~/.gemini/antigravity-cli/settings.json/managed",
@@ -76,14 +87,18 @@ permissions = "0600"
     ];
     const currentFiles = new Map<string, string>([
       ["home/.local/bin/set-theme", "100755"],
-      ["home/.npmrc", "100644"],
       ["merges/t3/settings.managed.json", "100644"],
       ["themes/nord/bat.tmTheme", "100644"],
     ]);
     const miseTomlContents = [
       `[dotfiles]
 "~/.local/bin" = { source = "../../../home/.local/bin", mode = "symlink-each" }
-"~/.npmrc" = { source = "../../../home/.npmrc", permissions = "0600" }
+"~/.npmrc" = { permissions = "0600" }
+[dotfiles."~/.npmrc/managed"]
+comment = "#"
+block = '''
+prefix=\${HOME}/.npm-global
+'''
 [dotfiles."~/.gemini/antigravity-cli/settings.json/managed"]
 permissions = "0600"
 `,
@@ -94,6 +109,24 @@ permissions = "0600"
     expect(res.issues).toEqual([]);
     expect(res.migratedCount).toBe(4);
     expect(res.deletedCount).toBe(4);
+  });
+
+  test("fails when private_dot_npmrc block edit lacks 0600 permissions", () => {
+    const originFiles = ["private_dot_npmrc"];
+    const currentFiles = new Map<string, string>();
+    const miseTomlContents = [
+      `[dotfiles."~/.npmrc/managed"]
+comment = "#"
+block = '''
+prefix=\${HOME}/.npm-global
+'''
+`,
+    ];
+
+    const res = auditMigration({ originFiles, currentFiles, miseTomlContents });
+    expect(res.ok).toBe(false);
+    expect(res.issues).toHaveLength(1);
+    expect(res.issues[0]?.category).toBe("private-permissions");
   });
 
   test("fails when a file is unaccounted, non-executable, uncovered under home/, or missing private permissions", () => {

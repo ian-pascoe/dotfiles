@@ -13,6 +13,7 @@ export interface MiseDotfileDecl {
   permissions?: string;
   source?: string;
   mode?: string;
+  hasBlock?: boolean;
 }
 
 export interface AuditIssue {
@@ -257,6 +258,7 @@ export function parseMiseDotfileDecls(tomlContents: string[]): MiseDotfileDecl[]
     const lines = content.split(/\r?\n/);
     let section: string | null = null;
     let activeDecl: MiseDotfileDecl | null = null;
+    let multilineDelim: "'''" | '"""' | null = null;
 
     const flushActive = (): void => {
       if (activeDecl) {
@@ -266,7 +268,15 @@ export function parseMiseDotfileDecls(tomlContents: string[]): MiseDotfileDecl[]
     };
 
     for (let i = 0; i < lines.length; i++) {
-      const cleaned = stripTomlComment(lines[i]!).trim();
+      const rawLine = lines[i]!;
+      if (multilineDelim) {
+        if (rawLine.includes(multilineDelim)) {
+          multilineDelim = null;
+        }
+        continue;
+      }
+
+      const cleaned = stripTomlComment(rawLine).trim();
       if (!cleaned) continue;
 
       if (cleaned.startsWith("[")) {
@@ -290,6 +300,19 @@ export function parseMiseDotfileDecls(tomlContents: string[]): MiseDotfileDecl[]
         if (sourceMatch) activeDecl.source = sourceMatch[1]!;
         const modeMatch = /^mode\s*=\s*"([^"]+)"/.exec(cleaned);
         if (modeMatch) activeDecl.mode = modeMatch[1]!;
+        if (/^block\s*=/.test(cleaned)) {
+          activeDecl.hasBlock = true;
+          const rhs = cleaned.slice(cleaned.indexOf("=") + 1).trim();
+          for (const delim of ["'''", '"""'] as const) {
+            if (rhs.startsWith(delim)) {
+              const afterOpen = rhs.slice(3);
+              if (!afterOpen.includes(delim)) {
+                multilineDelim = delim;
+              }
+              break;
+            }
+          }
+        }
         continue;
       }
 
@@ -315,6 +338,7 @@ export function parseMiseDotfileDecls(tomlContents: string[]): MiseDotfileDecl[]
         if (sourceMatch) decl.source = sourceMatch[1]!;
         const modeMatch = /mode\s*=\s*"([^"]+)"/.exec(rhs);
         if (modeMatch) decl.mode = modeMatch[1]!;
+        if (/\bblock\s*=/.test(rhs)) decl.hasBlock = true;
         decls.push(decl);
 
         // Also record variant targets inheriting permissions if present.
@@ -378,6 +402,14 @@ function isDeclaredInlineInMise(homeTarget: string, decls: MiseDotfileDecl[]): b
   return decls.some((decl) => normalizeHomeTarget(decl.target) === normalized);
 }
 
+function isDeclaredPartialBlockInMise(homeTarget: string, decls: MiseDotfileDecl[]): boolean {
+  const normalized = normalizeHomeTarget(homeTarget);
+  return decls.some(
+    (decl) =>
+      decl.hasBlock === true && normalizeHomeTarget(decl.target).startsWith(`${normalized}/`),
+  );
+}
+
 function hasExecutableSegment(chezmoiPath: string): boolean {
   return chezmoiPath.split("/").some((segment) => segment.includes("executable_"));
 }
@@ -417,7 +449,7 @@ interface LoadedMiseToml {
 
 function loadMiseTomls(repoRoot: string): LoadedMiseToml[] {
   const files: LoadedMiseToml[] = [];
-  for (const rel of ["config.toml", "config.macos.toml"]) {
+  for (const rel of ["config.toml", "config.macos.toml", "config.linux.toml"]) {
     const abs = join(repoRoot, ".config", "mise", rel);
     if (existsSync(abs)) {
       files.push({ path: abs, content: readFileSync(abs, "utf8") });
@@ -510,13 +542,14 @@ export function auditMigration(options: AuditMigrationOptions = {}): AuditResult
     const candidates = candidateMigratedPaths(originPath);
     const matched = candidates.find((candidate) => currentFiles.has(candidate));
 
-    // Special cases: static content/symlink targets may be declared inline in .config/mise/conf.d/*.toml.
+    // Special cases: static content/symlink targets or partial block edits may be declared inline in .config/mise/conf.d/*.toml.
     const homeTarget = `~/${stripChezmoiPath(originPath)}`;
     const baseName = originPath.split("/").pop() ?? "";
     const declaredInline =
-      (originPath === "dot_gemini/config/private_mcp_config.json.tmpl" ||
+      ((originPath === "dot_gemini/config/private_mcp_config.json.tmpl" ||
         (baseName.startsWith("symlink_") && !baseName.endsWith(".tmpl"))) &&
-      isDeclaredInlineInMise(homeTarget, miseDecls);
+        isDeclaredInlineInMise(homeTarget, miseDecls)) ||
+      (originPath === "private_dot_npmrc" && isDeclaredPartialBlockInMise(homeTarget, miseDecls));
 
     if (!matched && !declaredInline) {
       issues.push({

@@ -9,7 +9,7 @@
 "~/.gemrc" = { source = "../../../home/.gemrc" }
 "~/.hushlogin" = { source = "../../../home/.hushlogin", mode = "copy" }
 "~/.inputrc" = { source = "../../../home/.inputrc" }
-"~/.npmrc" = { source = "../../../home/.npmrc", mode = "copy", permissions = "0600" }
+"~/.npmrc" = { permissions = "0600" }
 "~/.profile" = { source = "../../../home/.profile" }
 "~/.wslconfig" = { source = "../../../home/.wslconfig", variants = [{ os = "windows" }] }
 "~/.zprofile" = { source = "../../../home/.zprofile" }

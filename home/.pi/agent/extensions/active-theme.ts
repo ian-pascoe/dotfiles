@@ -1,7 +1,14 @@
-import { type FSWatcher, readlinkSync, watch } from "node:fs";
+import { lstatSync, readlinkSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+
+const DEFAULT_POLL_INTERVAL_MS = 250;
+
+export interface FollowSystemThemeOptions {
+  /** Poll interval in ms for checking `<configDir>/theme` symlink changes. */
+  pollIntervalMs?: number;
+}
 
 /**
  * Follows the system theme: `set-theme` points `<configDir>/theme` at
@@ -9,26 +16,37 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
  * and whenever the link changes. Pi loads the themes themselves: the `themes`
  * setting points at `~/.themes`, so each theme's `pi.json` is available by name.
  */
-export function followSystemTheme(configDir: string) {
+export function followSystemTheme(configDir: string, options?: FollowSystemThemeOptions) {
   const link = join(configDir, "theme");
+  const pollIntervalMs = options?.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS;
 
-  /** The linked theme's directory, or undefined when there is no link. */
-  const linkedTheme = (): string | undefined => {
+  /**
+   * Reads the `theme` symlink's target and identity (inode/ctime + target), so
+   * polling detects both target changes and same-target link replacements
+   * without reacting to unrelated writes in `configDir`.
+   */
+  const readLink = (): { target: string; signature: string } | undefined => {
     try {
-      return resolve(configDir, readlinkSync(link));
+      const stat = lstatSync(link, { bigint: true });
+      const rawTarget = readlinkSync(link);
+      return {
+        target: resolve(configDir, rawTarget),
+        signature: `${stat.dev}:${stat.ino}:${stat.ctimeNs}:${rawTarget}`,
+      };
     } catch {
       return undefined;
     }
   };
 
   return (pi: ExtensionAPI) => {
-    let watcher: FSWatcher | undefined;
-    let debounce: NodeJS.Timeout | undefined;
+    let pollTimer: NodeJS.Timeout | undefined;
+    let discoverTimer: NodeJS.Timeout | undefined;
+    let lastSignature: string | undefined;
 
-    const apply = (ctx: ExtensionContext) => {
-      const linked = linkedTheme();
-      if (!linked) return;
-      const themeName = basename(linked);
+    const apply = (ctx: ExtensionContext, current = readLink()) => {
+      if (!current) return;
+      lastSignature = current.signature;
+      const themeName = basename(current.target);
       // Passing the Theme, not its name, keeps the switch out of settings.json.
       const theme = ctx.ui.getTheme(themeName);
       const result = theme
@@ -40,22 +58,27 @@ export function followSystemTheme(configDir: string) {
     };
 
     const stop = () => {
-      clearTimeout(debounce);
-      watcher?.close();
-      watcher = undefined;
+      clearTimeout(discoverTimer);
+      discoverTimer = undefined;
+      clearInterval(pollTimer);
+      pollTimer = undefined;
     };
 
     pi.on("session_start", (_event, ctx) => {
       if (!ctx.hasUI) return;
       stop();
-      // The link is replaced rather than modified, so watch its directory.
-      watcher = watch(configDir, (_eventType, filename) => {
-        if (filename !== "theme") return;
-        // Replacing the link reports several events; apply once they settle.
-        clearTimeout(debounce);
-        debounce = setTimeout(() => apply(ctx), 100);
-      });
-      watcher.on("error", stop);
+      lastSignature = readLink()?.signature;
+
+      // Poll the symlink directly instead of `fs.watch(configDir)`: on macOS,
+      // directory watches go through `fseventsd`, which silently drops events
+      // and blocks `watcher.close()` when the daemon is unhealthy, and polling
+      // one link avoids waking on unrelated edits under `~/.config`.
+      pollTimer = setInterval(() => {
+        const current = readLink();
+        if (!current || current.signature === lastSignature) return;
+        apply(ctx, current);
+      }, pollIntervalMs);
+      pollTimer.unref();
     });
 
     // Fires after session_start, at startup and on reload.
@@ -63,7 +86,11 @@ export function followSystemTheme(configDir: string) {
       if (!ctx.hasUI) return;
       // Pi registers themes once this event's handlers return, then (on
       // reload) re-applies the theme in settings.json; apply after both.
-      setTimeout(() => apply(ctx), 0);
+      clearTimeout(discoverTimer);
+      discoverTimer = setTimeout(() => {
+        discoverTimer = undefined;
+        apply(ctx);
+      }, 0);
     });
 
     pi.on("session_shutdown", stop);

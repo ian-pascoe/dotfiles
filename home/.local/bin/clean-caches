@@ -311,14 +311,17 @@ prune_rust_targets() {
 	log "Rust targets: $checked checked, $removed ${dry_run:+would be }removed"
 }
 
-# Rust: shared Cargo build-dir ({cargo-cache-home}/build). Prune stale per-hash
-# build units (>= 7d idle) and incremental sessions (>= 3d idle), then enforce
-# an LRU size cap (default 10 GiB, or 4 GiB under low disk) so rapid parallel
+# Rust: shared Cargo build-dir ({cargo-cache-home}/build). Prune stale
+# incremental sessions, per-hash build units, and deps artifacts, then enforce
+# an LRU size cap (default 10 GiB, or 4 GiB under low disk) across all tiers
+# (incremental -> build -> legacy hashed workspaces -> deps) so rapid parallel
 # worktree builds cannot fill the drive in a single day.
 prune_cargo_build_dir() {
 	build_dir="${CARGO_HOME:-$HOME/.cargo}/build"
 	[ -d "$build_dir" ] || return 0
-	[ -f "$build_dir/CACHEDIR.TAG" ] || return 0
+	if [ ! -f "$build_dir/CACHEDIR.TAG" ] && [ ! -f "$build_dir/shared/CACHEDIR.TAG" ]; then
+		return 0
+	fi
 
 	if [ -n "${CARGO_BUILD_DIR_MAX_GIB:-}" ]; then
 		max_gib="$CARGO_BUILD_DIR_MAX_GIB"
@@ -328,6 +331,14 @@ prune_cargo_build_dir() {
 		max_gib=10
 	fi
 	max_kib=$((max_gib * 1048576))
+
+	if [ -n "$low_disk" ]; then
+		inc_max_age=1
+		unit_max_age=2
+	else
+		inc_max_age=3
+		unit_max_age=7
+	fi
 
 	# Skip entirely if any process has files open inside the shared build-dir.
 	if has lsof; then
@@ -343,16 +354,15 @@ prune_cargo_build_dir() {
 	fi
 
 	# Collect per-hash build unit dirs and incremental session dirs across both
-	# flat (<profile>/{build,incremental}, <triple>/<profile>/...) and hashed
-	# ({workspace-path-hash}: <2hex>/<14hex>/<profile>/..., <2hex>/<14hex>/<triple>/<profile>/...)
-	# layouts.
+	# shared (shared/<profile>/{build,incremental}, shared/<triple>/<profile>/...)
+	# and hashed ({workspace-path-hash}: <2hex>/<14hex>/<profile>/...) layouts.
 	: >"$work_dir/entries"
 	for kind in incremental build; do
 		if [ "$kind" = "build" ]; then
-			max_age=7
+			max_age="$unit_max_age"
 			depth_opts="-mindepth 2 -maxdepth 2"
 		else
-			max_age=3
+			max_age="$inc_max_age"
 			depth_opts="-mindepth 1 -maxdepth 1"
 		fi
 		find "$build_dir" -mindepth 2 -maxdepth 5 -type d -name "$kind" -prune -print 2>/dev/null |
@@ -387,8 +397,32 @@ prune_cargo_build_dir() {
 		fi
 	done <"$work_dir/entries"
 
-	# Enforce LRU size cap if still over budget: evict oldest incremental
-	# sessions first (tier 0), then oldest per-hash build units (tier 1).
+	# Age-prune stale deps/ artifacts (rlib/rmeta/dylib/test bins make up ~80%
+	# of build-dir size). Cargo rebuilds missing artifacts on demand.
+	: >"$work_dir/deps_stale"
+	find "$build_dir" -mindepth 2 -maxdepth 5 -type d -name deps -prune -print 2>/dev/null |
+		while IFS= read -r deps_dir; do
+			find "$deps_dir" -mindepth 1 -maxdepth 1 -type f -mtime +"$((unit_max_age - 1))" -print 2>/dev/null
+		done >>"$work_dir/deps_stale"
+	while IFS= read -r dep_file; do
+		[ -f "$dep_file" ] || continue
+		checked=$((checked + 1))
+		if [ -n "$dry_run" ]; then
+			removed_age=$((removed_age + 1))
+		else
+			if rm -f "$dep_file" 2>&1; then
+				removed_age=$((removed_age + 1))
+			else
+				log "failed ($?): rm -f $dep_file"
+			fi
+		fi
+	done <"$work_dir/deps_stale"
+
+	# Enforce LRU size cap if still over budget:
+	# - tier 0: oldest incremental sessions
+	# - tier 1: oldest per-hash build units
+	# - tier 2: oldest legacy hashed workspace dirs (<2hex>/<14hex>)
+	# - tier 3: oldest individual files in deps/
 	removed_lru=0
 	current_kib="$(du -sk "$build_dir" 2>/dev/null | awk '{ print $1 }')"
 	if [ -n "$current_kib" ] && [ "$current_kib" -gt "$max_kib" ]; then
@@ -399,6 +433,16 @@ prune_cargo_build_dir() {
 			mt="$(dir_mtime "$entry")"
 			printf '%s\t%s\t%s\n' "$tier" "${mt:-0}" "$entry" >>"$work_dir/lru_list"
 		done <"$work_dir/remaining"
+
+		# Legacy per-workspace hashed dirs (<2hex>/<14hex>) outside shared/.
+		for bucket in "$build_dir"/[0-9a-f][0-9a-f]; do
+			[ -d "$bucket" ] || continue
+			for ws_hash in "$bucket"/*; do
+				[ -d "$ws_hash" ] || continue
+				mt="$(dir_mtime "$ws_hash" 3)"
+				printf '2\t%s\t%s\n' "${mt:-0}" "$ws_hash" >>"$work_dir/lru_list"
+			done
+		done
 
 		sort -t '	' -k1,1n -k2,2n "$work_dir/lru_list" >"$work_dir/lru_sorted"
 		while IFS='	' read -r _tier _mt entry; do
@@ -420,8 +464,39 @@ prune_cargo_build_dir() {
 		done <"$work_dir/lru_sorted"
 	fi
 
+	# Tier 3: if still over cap (e.g. shared/deps grew past cap in one day),
+	# evict oldest files in deps/ using a single stat pass.
+	if [ -n "$current_kib" ] && [ "$current_kib" -gt "$max_kib" ]; then
+		: >"$work_dir/deps_lru"
+		find "$build_dir" -mindepth 2 -maxdepth 5 -type d -name deps -prune -print 2>/dev/null |
+			while IFS= read -r deps_dir; do
+				if [ "$os_name" = "Darwin" ]; then
+					find "$deps_dir" -mindepth 1 -maxdepth 1 -type f -exec /usr/bin/stat -f '%m	%z	%N' {} + 2>/dev/null
+				else
+					find "$deps_dir" -mindepth 1 -maxdepth 1 -type f -exec stat -c '%Y	%s	%n' {} + 2>/dev/null
+				fi
+			done | sort -t '	' -k1,1n >"$work_dir/deps_lru"
+
+		while IFS='	' read -r _mt fbytes dep_file; do
+			[ "$current_kib" -le "$max_kib" ] && break
+			[ -f "$dep_file" ] || continue
+			fkib=$(((fbytes + 1023) / 1024))
+			if [ -n "$dry_run" ]; then
+				removed_lru=$((removed_lru + 1))
+				current_kib=$((current_kib - fkib))
+			else
+				if rm -f "$dep_file" 2>&1; then
+					removed_lru=$((removed_lru + 1))
+					current_kib=$((current_kib - fkib))
+				else
+					log "failed ($?): rm -f $dep_file"
+				fi
+			fi
+		done <"$work_dir/deps_lru"
+	fi
+
 	if [ -z "$dry_run" ] && [ $((removed_age + removed_lru)) -gt 0 ]; then
-		# Clean up empty <crate>/build/<profile>/<hash> dirs left after pruning.
+		# Clean up empty <crate>/build/<profile>/<hash> and bucket dirs left after pruning.
 		find "$build_dir" -mindepth 1 -type d -empty -delete 2>/dev/null || true
 	fi
 

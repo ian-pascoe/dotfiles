@@ -1,7 +1,15 @@
-# Cross-platform native recursive merge = true partial edits.
+# Cross-platform native partial edits (`merge = true` and `block`).
 # macOS-only Hex edits live in `.config/mise/config.macos.toml` (auto-loaded
-# via `auto_env = true` in `miserc.toml`), since merge edits do not accept
+# via `auto_env = true` in `miserc.toml`), since partial edits do not accept
 # `variants`. Non-recursive / custom JSON merges live in `scripts/merge-managed.ts`.
+
+[dotfiles."~/.npmrc/managed"]
+comment = "#"
+block = '''
+prefix=${HOME}/.npm-global
+allow-remote=all
+allow-scripts=@nubjs/nub
+'''
 
 [dotfiles."~/.claude/settings.json/managed"]
 source = "../../../merges/claude-settings.json"

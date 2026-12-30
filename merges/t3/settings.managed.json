@@ -3,7 +3,7 @@
   "worktreesDirectory": "~/.worktrees",
   "fastWorktreeCheckout": true,
   "usageHistoryRetentionDays": 185,
-  "deleteOldToolCalls": false,
+  "deleteOldToolCalls": true,
   "storageCleanup": {
     "worktreeAfterDays": 4,
     "worktreeSettledAfterDays": 0,
@@ -73,7 +73,6 @@
       "usageAccess": "allowed"
     }
   },
-  "mcpGatewayEnabled": true,
   "mcpServers": {
     "executor-cloud": {
       "enabled": true,

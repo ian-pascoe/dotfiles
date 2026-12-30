@@ -1,5 +1,5 @@
 [build]
-build-dir = "{cargo-cache-home}/build/{workspace-path-hash}"
+build-dir = "{cargo-cache-home}/build/shared"
 rustc-wrapper = "sccache"
 
 [profile.dev]

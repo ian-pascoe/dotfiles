@@ -3,7 +3,8 @@
 # symbolic hotkeys, and cleanup of legacy pre-mise LaunchAgent plists.
 
 [bootstrap.hooks]
-pre-dotfiles = "for l in local.clean-caches local.clean-code-sign-clones local.clean-tmp local.disk-guard net.syncthing.syncthing; do [ -f \"$HOME/Library/LaunchAgents/$l.plist\" ] && launchctl bootout \"gui/$(id -u)/$l\" 2>/dev/null || true; done"
+pre-dotfiles = "for l in local.clean-caches local.clean-code-sign-clones local.clean-tmp local.disk-guard net.syncthing.syncthing; do [ -f \"$HOME/Library/LaunchAgents/$l.plist\" ] && launchctl bootout \"gui/$(id -u)/$l\" 2>/dev/null || true; done; [ -e \"$HOME/.npmrc\" ] || (umask 077 && : > \"$HOME/.npmrc\")"
+post-dotfiles = '[ ! -f "$HOME/.npmrc" ] || chmod 600 "$HOME/.npmrc"'
 post-defaults = "/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true"
 
 # --- Legacy LaunchAgent plists replaced by dev.mise.* ------------------------
