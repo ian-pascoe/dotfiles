@@ -1,6 +1,6 @@
 ---
 name: offrig
-description: Offload heavy builds, test suites, linters, and dependency installs onto snapshotted remote Sandboxes with offrig while keeping the local Worktree as the source of truth. Use when running slow or CPU/memory-intensive commands in a repo using offrig, recovering from Write-back conflicts or OOM events, managing Snapshots and Sandboxes, or troubleshooting Rigs.
+description: Offload heavy or shared-machine builds, tests, linters, and installs onto snapshotted remote Sandboxes with offrig. Use when running CPU/memory-intensive commands, configuring offrig.toml, recovering from Write-back conflicts, OOM, or Daytona disk-cap/snap prune limits, or managing Sandboxes, Snapshots, and Rigs.
 license: MIT
 compatibility: Requires the offrig CLI on PATH or a connected offrig MCP server.
 ---
