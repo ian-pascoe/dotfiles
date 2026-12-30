@@ -2,11 +2,10 @@
 # Runs the repo's checks before each commit. `pnpm install` installs the Vite+
 # hook dispatcher (the `prepare` script runs `vp config`); bypass once with
 # `git commit --no-verify`, or set VP_GIT_HOOKS=0.
-# chezmoi skips dot-prefixed source entries, so this folder is never deployed.
 
 # The Vite+ dispatcher runs hooks with `sh -e`, ignoring the shebang; re-exec
-# under bash for pipefail, process substitution, and path.bash (macOS /bin/sh
-# is bash in POSIX mode, which sets BASH_VERSION and POSIXLY_CORRECT).
+# under bash for pipefail, read -d '', and path.bash (macOS /bin/sh is bash in
+# POSIX mode, which sets BASH_VERSION and POSIXLY_CORRECT).
 if [ -z "${BASH_VERSION:-}" ] || [ -n "${POSIXLY_CORRECT:-}" ]; then
   unset POSIXLY_CORRECT
   exec bash "$0" "$@"
@@ -27,24 +26,21 @@ fi
 # checks run in CI.
 vp staged
 
-staged_files=()
-while IFS= read -r -d '' file; do
-  staged_files+=("$file")
-done < <(git diff --cached --name-only --no-renames -z)
+staged_list=$(mktemp)
+trap 'rm -f "$staged_list"' EXIT
+git diff --cached --name-only --no-renames -z >"$staged_list"
 
-if [ "${#staged_files[@]}" -eq 0 ]; then
-  exit 0
-fi
-
+has_staged=0
 run_root_typecheck=0
 run_pi_typecheck=0
 run_all_tests=0
 test_pi=0
-test_tern=0
+test_scripts=0
 test_themes=0
 test_bin=0
 
-for file in "${staged_files[@]}"; do
+while IFS= read -r -d '' file; do
+  has_staged=1
   case "$file" in
     package.json | pnpm-lock.yaml | pnpm-workspace.yaml | tsconfig.json | tsconfig.*.json)
       run_root_typecheck=1
@@ -53,13 +49,13 @@ for file in "${staged_files[@]}"; do
     vite.config.* | vitest.config.*)
       run_root_typecheck=1
       ;;
-    dot_pi/agent/package.json | dot_pi/agent/tsconfig.json | dot_pi/agent/tsconfig.*.json | dot_pi/agent/vite.config.* | dot_pi/agent/vitest.config.*)
+    home/.pi/agent/package.json | home/.pi/agent/tsconfig.json | home/.pi/agent/tsconfig.*.json | home/.pi/agent/vite.config.* | home/.pi/agent/vitest.config.*)
       run_pi_typecheck=1
       ;;
-    dot_pi/agent/*.ts | dot_pi/agent/*.tsx | dot_pi/agent/*.mts | dot_pi/agent/*.cts | dot_pi/agent/*.js | dot_pi/agent/*.jsx | dot_pi/agent/*.mjs | dot_pi/agent/*.cjs)
+    home/.pi/agent/*.ts | home/.pi/agent/*.tsx | home/.pi/agent/*.mts | home/.pi/agent/*.cts | home/.pi/agent/*.js | home/.pi/agent/*.jsx | home/.pi/agent/*.mjs | home/.pi/agent/*.cjs)
       run_pi_typecheck=1
       ;;
-    dot_agents/skills/*)
+    home/.agents/skills/*)
       ;;
     *.ts | *.tsx | *.mts | *.cts | *.js | *.jsx | *.mjs | *.cjs)
       run_root_typecheck=1
@@ -70,20 +66,24 @@ for file in "${staged_files[@]}"; do
     vitest.config.* | vite.config.* | package.json | pnpm-lock.yaml | pnpm-workspace.yaml)
       run_all_tests=1
       ;;
-    dot_pi/agent/*)
+    home/.pi/agent/*)
       test_pi=1
       ;;
-    tern/* | "Library/private_Application Support/private_Tern/"* | dot_config/tern/* | AppData/Roaming/Tern/*)
-      test_tern=1
+    scripts/* | .config/mise/* | merges/* | templates/* | tern/*)
+      test_scripts=1
       ;;
-    dot_themes/* | dot_config/nvim/lua/plugins/colorscheme.lua | dot_config/shell/interactive.sh | .chezmoiexternal.toml.tmpl | dot_config/yazi/flavors/*)
+    themes/* | home/.config/nvim/lua/plugins/colorscheme.lua | home/.config/shell/interactive.sh)
       test_themes=1
       ;;
-    dot_local/bin/*)
+    home/.local/bin/*)
       test_bin=1
       ;;
   esac
-done
+done <"$staged_list"
+
+if [ "$has_staged" -eq 0 ]; then
+  exit 0
+fi
 
 run_check() {
   local label=$1
@@ -100,26 +100,26 @@ if [ "$run_root_typecheck" -eq 1 ]; then
 fi
 
 if [ "$run_pi_typecheck" -eq 1 ]; then
-  run_check "pnpm --dir dot_pi/agent run typecheck" pnpm --dir dot_pi/agent run -s typecheck
+  run_check "pnpm --dir home/.pi/agent run typecheck" pnpm --dir home/.pi/agent run -s typecheck
 fi
 
 if [ "$run_all_tests" -eq 1 ]; then
   run_check "vp test run" vp test run --passWithNoTests
 else
-  project_args=()
+  set --
   if [ "$test_pi" -eq 1 ]; then
-    project_args+=(--project @ian-pascoe/pi-config)
+    set -- "$@" --project @ian-pascoe/pi-config
   fi
-  if [ "$test_tern" -eq 1 ]; then
-    project_args+=(--project tern)
+  if [ "$test_scripts" -eq 1 ]; then
+    set -- "$@" --project scripts
   fi
   if [ "$test_themes" -eq 1 ]; then
-    project_args+=(--project dot_themes)
+    set -- "$@" --project themes
   fi
   if [ "$test_bin" -eq 1 ]; then
-    project_args+=(--project bin)
+    set -- "$@" --project bin
   fi
-  if [ "${#project_args[@]}" -gt 0 ]; then
-    run_check "vp test run ${project_args[*]}" vp test run --passWithNoTests "${project_args[@]}"
+  if [ "$#" -gt 0 ]; then
+    run_check "vp test run $*" vp test run --passWithNoTests "$@"
   fi
 fi

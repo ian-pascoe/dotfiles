@@ -1,0 +1,666 @@
+# Theme wallpapers are kept external so the source tree does not carry large
+# binary assets. The exceptions are wallpapers with no public source to fetch
+# from, which stay in themes/<theme>/backgrounds/: the shepherd artwork for
+# catppuccin and rose-pine, and the Tokyo city photo for tokyo-night.
+# Wallpapers match the theme's mode: dark for dark themes, light
+# for light themes (those with a light.mode marker). Photo quality and fit with
+# the theme's palette come first; among strong candidates, prefer Christian
+# imagery, then nature, cityscape, technology, and keep church and chapel shots
+# to a minority. Unsplash images are available under the Unsplash License and
+# Pexels images under the Pexels License; photographer credit is retained here
+# for convenience where known.
+#
+# Christian imagery:
+# - Crucifix (gruvbox): https://www.pexels.com/photo/10916607/
+# - Church interior (flexoki): https://unsplash.com/photos/church-interior-JRsZWmRd_Ws
+#   Karl Fredrickson (@kfred)
+# - Wooden cross on a rocky summit at golden-hour sunrise (ayu-light): https://www.pexels.com/photo/9719098/
+# - Small chapel on a hill under magenta aurora (boo): https://unsplash.com/photos/IBKygoBnLxc
+# - Black wooden church under aurora and stars with snowy peaks (cyberdream): https://unsplash.com/photos/ttVcVFWua6o
+# - Dark violet church nave below a Gothic rose window (dracula): https://www.pexels.com/photo/14582712/
+# - Small white chapel on a green hill under pale sky (everforest-light): https://www.pexels.com/photo/14865492/
+# - Monochrome mountain chapel under bright cloudy sky (github-light): https://www.pexels.com/photo/33164259/
+# - Red-roofed white church in snowy Icelandic highlands (iceberg-light): https://www.pexels.com/photo/1398059/
+# - Vitaleta chapel in Tuscany under the Milky Way (kanagawa): https://www.pexels.com/photo/37513892/
+# - Gothic church interior with rose window and dusty light shafts (kanso): https://www.pexels.com/photo/9614109/
+# - Candles glowing in a dark cathedral (matte-black): https://www.pexels.com/photo/30356385/
+# - Milan Duomo spires against the black night sky (modus-vivendi): https://unsplash.com/photos/Uast93YtLPo
+# - Summit cross in fog-shrouded mountains (nordic): https://www.pexels.com/photo/8747707/
+# - Christ statue emerging from white fog (oxocarbon-light): https://unsplash.com/photos/HPqiufbX9GQ
+# - Cross silhouetted against navy sky and blazing orange clouds (retro-82): https://www.pexels.com/photo/13915443/
+# - Silhouetted chapel interior framing a cross over mountains (vitesse-dark): https://www.pexels.com/photo/20889050/
+# - Blue-domed white church on Santorini above the Aegean (vscode-light): https://www.pexels.com/photo/15532995/
+# - White-washed church wall and cross against a teal sky (xcode-light): https://www.pexels.com/photo/5262259/
+# Nature:
+# - Lone bare tree on a pale blue snowfield (alabaster): https://www.pexels.com/photo/35563136/
+# - Foggy dark pine forest (alabaster-dark): https://www.pexels.com/photo/29546714/
+#   Cedé Joey
+# - Bright orange sun breaking over a dark sky (ayu-dark): https://www.pexels.com/photo/4178742/
+#   Samer Daboul
+# - Dramatic dusk sky over mountains (ayu-mirage): https://www.pexels.com/photo/17952327/
+# - Dark bamboo forest with mossy culms and leaf litter (bamboo): https://www.pexels.com/photo/12661706/
+# - Sunlit bamboo grove seen from below, bright greens (bamboo-light): https://www.pexels.com/photo/7924749/
+# - Monochrome winter forest (black-metal): https://www.pexels.com/photo/33671888/
+# - Blue night fjord mountains (bluloco): https://www.pexels.com/photo/9366862/
+# - Pink cloud in a pale teal sky (bluloco-light): https://www.pexels.com/photo/1612432/
+#   Eberhard Grossgasteiger
+# - Dark cloudy peaks (carbonfox): https://www.pexels.com/photo/17077985/
+# - Peach and lavender cumulus clouds (catppuccin-latte): https://www.pexels.com/photo/9704348/
+#   Dương Nhân
+# - Pink cumulus against a teal sky (cyberdream-light): https://www.pexels.com/photo/2217366/
+# - Pastel sunrise over misty blue mountain ridges (dawnfox): https://www.pexels.com/photo/34742289/
+#   Septimiu Lupea
+# - Pale white sand dunes under a pastel dawn sky (dayfox): https://www.pexels.com/photo/18926881/
+#   Alfo Medeiros
+# - Purple twilight snowy mountains (duskfox): https://www.pexels.com/photo/29496215/
+# - Purple Milky Way over trees (eldritch): https://www.pexels.com/photo/18120614/
+# - Purple and teal aurora over a dark ridge (embark): https://www.pexels.com/photo/35210217/
+# - Violet Milky Way, peach horizon glow (ethereal): https://www.pexels.com/photo/17425316/
+# - Dark teal lake shore below a forest (everblush): https://www.pexels.com/photo/14757356/
+# - Dark pine forest (everforest): https://www.pexels.com/photo/17655647/
+# - Warm cream sand dune under a soft grey sky (flexoki-light): https://www.pexels.com/photo/26447275/
+#   Eclipse Chasers
+# - Golden sand dunes at sunset (gruvbox-light): https://www.pexels.com/photo/28639303/
+#   Stephen Leonardi
+# - Moody autumn forest fog (gruvbox-material): https://www.pexels.com/photo/29463572/
+# - Golden wheat field close-up (gruvbox-material-light): https://www.pexels.com/photo/37449585/
+#   Eleonora Vokueva
+# - Green aurora over dark mountain (hackerman): https://www.pexels.com/photo/28909952/
+# - Pink and orange dusk over a pier (horizon): https://www.pexels.com/photo/15338522/
+#   Collab Media
+# - Peach clouds over a calm sea at dusk (horizon-bright): https://www.pexels.com/photo/4571245/
+# - Blue dusk seascape with rocks (iceberg): https://www.pexels.com/photo/5052829/
+# - Moonlit clouds over lake (jellybeans): https://www.pexels.com/photo/5398765/
+# - Foggy autumn hills (kanagawa-dragon): https://www.pexels.com/photo/19033943/
+# - Golden wheat field under a clear pale-blue sky (kanagawa-lotus): https://www.pexels.com/photo/11001127/
+#   Qnula
+# - Dark misty alpine lake (kanagawa-paper): https://www.pexels.com/photo/19487036/
+# - White sand dune in soft light (kanso-pearl): https://www.pexels.com/photo/38238055/
+#   Plato Terentev
+# - Turquoise sea on a white sand beach from above (light-owl): https://www.pexels.com/photo/15902765/
+# - Snowy fjord at dusk, deep blue sky (lumon): https://www.pexels.com/photo/29399268/
+# - Foggy ocean, pale misty horizon (material-lighter): https://www.pexels.com/photo/12765902/
+# - Navy ocean wave cresting at night (material-ocean): https://www.pexels.com/photo/9973280/
+# - Misty autumn forest path (melange): https://www.pexels.com/photo/1102912/
+# - Misty apricot desert dunes (melange-light): https://www.pexels.com/photo/31415639/
+#   Denys Gromov
+# - Moody misty mountain valley (mellow): https://www.pexels.com/photo/26510887/
+# - Foggy rust-floored pine forest (miasma): https://www.pexels.com/photo/18169916/
+# - Near-monochrome snowy mountain slopes (modus-operandi): https://www.pexels.com/photo/19510609/
+# - Volcano erupting under a starry sky (monokai-pro): https://www.pexels.com/photo/11617688/
+# - Warm sand dune ridge in soft light (monokai-pro-light): https://www.pexels.com/photo/8869381/
+#   Mart Production
+# - Crescent moon (moonfly): https://www.pexels.com/photo/10828622/
+# - Starry night sky over a calm navy lake (night-owl): https://www.pexels.com/photo/14478408/
+#   JackerKun
+# - Milky Way over mountains (nightfly): https://www.pexels.com/photo/33165370/
+# - Blue starry night sky over mountain silhouettes (nightfox): https://www.pexels.com/photo/5088435/
+#   Davide Baraldi
+# - Misty black-and-white forested hill (no-clown-fiesta): https://www.pexels.com/photo/31344929/
+# - Bright fog over pine treetops (no-clown-fiesta-light): https://www.pexels.com/photo/8568563/
+#   David J. Boozer
+# - Aurora over a snowy coast (nord): https://www.pexels.com/photo/9897390/
+# - Aurora over Lofoten mountains and fjord at dusk (nordfox): https://www.pexels.com/photo/14332489/
+#   stein egil liland
+# - Night lake reflection (one-dark): https://www.pexels.com/photo/9880532/
+# - Soft white cumulus clouds in a pale blue sky (one-light): https://www.pexels.com/photo/531972/
+#   Pixabay
+# - Dark green leaves (osaka-jade): https://www.pexels.com/photo/1334146/
+# - Violet twilight over a snowy mountain lake (palenight): https://www.pexels.com/photo/35423468/
+# - Teal storm over a snowy peak (poimandres): https://www.pexels.com/photo/540518/
+# - Mountains in fog at dusk (ristretto): https://www.pexels.com/photo/18907094/
+# - Dark blue lake below mountains at night (selenized-dark): https://www.pexels.com/photo/7348417/
+# - Golden morning fog over rolling hills (selenized-light): https://www.pexels.com/photo/33175695/
+# - Milky Way over dark violet night sky (shades-of-purple): https://www.pexels.com/photo/38302961/
+# - Dark teal water (solarized): https://www.pexels.com/photo/34155535/
+# - Sand dunes under a pale blue sky (solarized-light): https://www.pexels.com/photo/17728882/
+#   pauldor
+# - Starry night mountain lake (solarized-osaka): https://www.pexels.com/photo/38167361/
+# - Violet and magenta twilight sky over dark mountain ridges (synthwave-84): https://www.pexels.com/photo/16268672/
+# - Dark turquoise sea coast (terafox): https://www.pexels.com/photo/13695886/
+# - Layered misty mountains at dawn (tokyo-night-day): https://www.pexels.com/photo/37040540/
+# - Milky Way over mountains (tokyodark): https://www.pexels.com/photo/30894362/
+# - Misty grey forest (vague): https://www.pexels.com/photo/15421709/
+# - Snowy mountain under a starry night sky (vesper): https://unsplash.com/photos/kh-WRlKnEkQ
+#   Felix Rottmann (@felixrottmann)
+# - Lone tree in a pale misty field (vitesse-light): https://www.pexels.com/photo/212409/
+# - Purple and pink twilight sky over silhouetted mountains (xcode-dark): https://www.pexels.com/photo/3967143/
+#   Tove Liu
+# - Dark foggy forest road, near-monochrome charcoal (zenbones-dark): https://www.pexels.com/photo/18634896/
+#   Blooddrainer
+# - Misty island on pale lake (zenbones-light): https://www.pexels.com/photo/395198/
+# - Brown grass and trunks in a foggy forest (zenburn): https://www.pexels.com/photo/5829420/
+# Cityscape:
+# - Blue-lit city buildings at night (cobalt2): https://www.pexels.com/photo/10410241/
+#   Mathias Reding
+# - Foggy winter city at night with warm windows (darcula): https://www.pexels.com/photo/20825871/
+# - City night view with illuminated skyscrapers (github-dark): https://www.pexels.com/photo/30959445/
+# - Neon skyline at night (oxocarbon): https://www.pexels.com/photo/38833571/
+# - Purple night city and comet (sonokai): https://www.pexels.com/photo/4877400/
+# Technology:
+# - Blue-lit server rack in a data center (vscode-dark): https://www.pexels.com/photo/37730211/
+# Theme artwork:
+# - Leafy dawn illustration (rose-pine-dawn): https://github.com/rose-pine/wallpapers
+#   Rosé Pine (MIT), pinned to c14c3845
+# - Clouds at dusk (rose-pine, background-2): https://github.com/rose-pine/wallpapers
+#   Kainoa Kanter, via Rosé Pine (MIT), pinned to c14c3845
+# - NixOS and Apple logos (catppuccin, backgrounds 2-3): https://github.com/zhichaoh/catppuccin-wallpapers
+#   zhichaoh (MIT), pinned to 10230779
+
+[gruvbox]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/10916607/pexels-photo-10916607.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[kanagawa]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/37513892/pexels-photo-37513892.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[everforest]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/17655647/pexels-photo-17655647.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[dracula]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/14582712/pexels-photo-14582712.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[solarized]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/34155535/pexels-photo-34155535.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[one-dark]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/9880532/pexels-photo-9880532.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[vesper]
+files = [
+  { name = "background-1.jpg", url = "https://images.unsplash.com/photo-1725663656850-7bc515816fcd?auto=format&fit=crop&w=3840&q=90&fm=jpg" },
+]
+
+[flexoki]
+files = [
+  { name = "background-1.jpg", url = "https://images.unsplash.com/photo-1438032005730-c779502df39b?auto=format&fit=crop&w=3840&q=90&fm=jpg" },
+]
+
+[nord]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/9897390/pexels-photo-9897390.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[cyberdream]
+files = [
+  { name = "background-1.jpg", url = "https://images.unsplash.com/photo-1517147763025-9aedcd945208?auto=format&fit=crop&w=3840&q=90&fm=jpg" },
+]
+
+[carbonfox]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/17077985/pexels-photo-17077985.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[vague]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/15421709/pexels-photo-15421709.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[moonfly]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/10828622/pexels-photo-10828622.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[monokai-pro]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/11617688/pexels-photo-11617688.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[poimandres]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/540518/pexels-photo-540518.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[oxocarbon]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/38833571/pexels-photo-38833571.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[melange]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/1102912/pexels-photo-1102912.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[matte-black]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/30356385/pexels-photo-30356385.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[osaka-jade]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/1334146/pexels-photo-1334146.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[eldritch]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/18120614/pexels-photo-18120614.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[black-metal]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/33671888/pexels-photo-33671888.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[ayu-mirage]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/17952327/pexels-photo-17952327.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[ayu-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/9719098/pexels-photo-9719098.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[modus-operandi]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/19510609/pexels-photo-19510609.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[modus-vivendi]
+files = [
+  { name = "background-1.jpg", url = "https://images.unsplash.com/photo-1773266110034-a1de2102043f?auto=format&fit=crop&w=3840&q=90&fm=jpg" },
+]
+
+[zenbones-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/395198/pexels-photo-395198.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[miasma]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/18169916/pexels-photo-18169916.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[iceberg]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/5052829/pexels-photo-5052829.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[mellow]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/26510887/pexels-photo-26510887.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[kanso]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/9614109/pexels-photo-9614109.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[nightfly]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/33165370/pexels-photo-33165370.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[duskfox]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/29496215/pexels-photo-29496215.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[terafox]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/13695886/pexels-photo-13695886.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[kanagawa-dragon]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/19033943/pexels-photo-19033943.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[ristretto]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/18907094/pexels-photo-18907094.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[gruvbox-material]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/29463572/pexels-photo-29463572.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[sonokai]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/4877400/pexels-photo-4877400.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[nordic]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/8747707/pexels-photo-8747707.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[solarized-osaka]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/38167361/pexels-photo-38167361.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[tokyodark]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/30894362/pexels-photo-30894362.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[jellybeans]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/5398765/pexels-photo-5398765.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[bluloco]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/9366862/pexels-photo-9366862.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[embark]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/35210217/pexels-photo-35210217.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[no-clown-fiesta]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/31344929/pexels-photo-31344929.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[kanagawa-paper]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/19487036/pexels-photo-19487036.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[boo]
+files = [
+  { name = "background-1.jpg", url = "https://images.unsplash.com/photo-1716155705161-fcf2e13da07a?auto=format&fit=crop&w=3840&q=90&fm=jpg" },
+]
+
+[retro-82]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/13915443/pexels-photo-13915443.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[ethereal]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/17425316/pexels-photo-17425316.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[hackerman]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/28909952/pexels-photo-28909952.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[lumon]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/29399268/pexels-photo-29399268.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[catppuccin]
+files = [
+  { name = "background-2.png", url = "https://raw.githubusercontent.com/zhichaoh/catppuccin-wallpapers/1023077979591cdeca76aae94e0359da1707a60e/os/nix-black-4k.png" },
+  { name = "background-3.png", url = "https://raw.githubusercontent.com/zhichaoh/catppuccin-wallpapers/1023077979591cdeca76aae94e0359da1707a60e/os/apple-colors-small-4k.png" },
+]
+
+# Keeps the uppercase extension the file was deployed with; on a
+# case-insensitive filesystem a renamed copy would collide with it.
+[rose-pine]
+files = [
+  { name = "background-2.JPG", url = "https://raw.githubusercontent.com/rose-pine/wallpapers/c14c3845853d170a500dfaceb25d5cde243aab46/photography/kainoa-kanter/clouds.jpg" },
+]
+
+[catppuccin-latte]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/9704348/pexels-photo-9704348.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[rose-pine-dawn]
+files = [
+  { name = "background-1.png", url = "https://raw.githubusercontent.com/rose-pine/wallpapers/c14c3845853d170a500dfaceb25d5cde243aab46/illustration/leafy-dawn.png" },
+]
+
+[tokyo-night-day]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/37040540/pexels-photo-37040540.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[gruvbox-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/28639303/pexels-photo-28639303.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[gruvbox-material-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/37449585/pexels-photo-37449585.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[everforest-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/14865492/pexels-photo-14865492.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[solarized-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/17728882/pexels-photo-17728882.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[flexoki-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/26447275/pexels-photo-26447275.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[iceberg-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/1398059/pexels-photo-1398059.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[kanagawa-lotus]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/11001127/pexels-photo-11001127.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[kanso-pearl]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/38238055/pexels-photo-38238055.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[melange-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/31415639/pexels-photo-31415639.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[bluloco-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/1612432/pexels-photo-1612432.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[one-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/531972/pexels-photo-531972.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[monokai-pro-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/8869381/pexels-photo-8869381.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[dawnfox]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/34742289/pexels-photo-34742289.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[no-clown-fiesta-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/8568563/pexels-photo-8568563.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[oxocarbon-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.unsplash.com/photo-1781041004489-c5f06b80bf20?auto=format&fit=crop&w=3840&q=90&fm=jpg" },
+]
+
+[cyberdream-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/2217366/pexels-photo-2217366.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[zenbones-dark]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/18634896/pexels-photo-18634896.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[github-dark]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/30959445/pexels-photo-30959445.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[github-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/33164259/pexels-photo-33164259.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[vscode-dark]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/37730211/pexels-photo-37730211.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[vscode-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/15532995/pexels-photo-15532995.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[xcode-dark]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/3967143/pexels-photo-3967143.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[xcode-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/5262259/pexels-photo-5262259.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[darcula]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/20825871/pexels-photo-20825871.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[horizon]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/15338522/pexels-photo-15338522.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[horizon-bright]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/4571245/pexels-photo-4571245.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[cobalt2]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/10410241/pexels-photo-10410241.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[shades-of-purple]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/38302961/pexels-photo-38302961.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[night-owl]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/14478408/pexels-photo-14478408.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[light-owl]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/15902765/pexels-photo-15902765.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[synthwave-84]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/16268672/pexels-photo-16268672.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[everblush]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/14757356/pexels-photo-14757356.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[material-ocean]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/9973280/pexels-photo-9973280.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[material-lighter]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/12765902/pexels-photo-12765902.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[palenight]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/35423468/pexels-photo-35423468.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[zenburn]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/5829420/pexels-photo-5829420.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[alabaster]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/35563136/pexels-photo-35563136.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[alabaster-dark]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/29546714/pexels-photo-29546714.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[selenized-dark]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/7348417/pexels-photo-7348417.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[selenized-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/33175695/pexels-photo-33175695.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[nightfox]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/5088435/pexels-photo-5088435.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[dayfox]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/18926881/pexels-photo-18926881.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[nordfox]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/14332489/pexels-photo-14332489.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[ayu-dark]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/4178742/pexels-photo-4178742.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[bamboo]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/12661706/pexels-photo-12661706.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[bamboo-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/7924749/pexels-photo-7924749.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[vitesse-dark]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/20889050/pexels-photo-20889050.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]
+
+[vitesse-light]
+files = [
+  { name = "background-1.jpg", url = "https://images.pexels.com/photos/212409/pexels-photo-212409.jpeg?auto=compress&cs=tinysrgb&w=3840" },
+]

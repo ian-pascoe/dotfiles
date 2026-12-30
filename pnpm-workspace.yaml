@@ -1,5 +1,5 @@
 packages:
-  - dot_pi/agent
+  - home/.pi/agent
 
 allowBuilds:
   "@google/genai": true

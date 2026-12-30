@@ -1,0 +1,177 @@
+# Post-dotfiles bootstrap and Day-2 tasks.
+# Note: in global conf.d, `{{ config_root }}` resolves to `$HOME`, while
+# `{{ xdg_config_home }}/mise` is symlinked to `<dotfiles-repo>/.config/mise`.
+# Using `| canonicalize | dirname | dirname` dereferences `mise` first before
+# walking up to the repo root (Win32 collapses `mise\..\..` lexically before
+# resolving the symlink/junction).
+
+[tasks.bootstrap]
+description = "Post-dotfiles idempotent setup (merges, theme links, wallpapers, caches)"
+depends = [
+  "merge-managed",
+  "sync-theme-links",
+  "sync-wallpapers",
+  "sync-pi-models",
+  "sync-antigravity-skills",
+  "sync-t3-antigravity-mcp",
+  "pi-deps",
+  "bat-cache",
+  "telemetry",
+  "default-browser",
+  "systemd-reload",
+]
+
+[tasks.dot-diff]
+description = "Unified diff: mise dot diff + custom managed JSON merges"
+run = """
+set -eu
+mise dot diff
+node "{{ (xdg_config_home ~ '/mise') | canonicalize | dirname | dirname }}/scripts/merge-managed.ts" --diff
+"""
+run_windows = """
+powershell -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; mise dot diff; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node '{{ (xdg_config_home ~ "/mise") | canonicalize | dirname | dirname }}/scripts/merge-managed.ts' --diff; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"
+"""
+
+[tasks.merge-managed]
+description = "Sync T3 OP secret bins and apply non-recursive/custom JSON merges"
+run = 'node "{{ (xdg_config_home ~ "/mise") | canonicalize | dirname | dirname }}/scripts/merge-managed.ts"'
+
+[tasks.sync-theme-links]
+description = "Link Yazi flavors and active-theme pointers"
+run = 'node "{{ (xdg_config_home ~ "/mise") | canonicalize | dirname | dirname }}/scripts/sync-theme-links.ts"'
+
+[tasks.sync-wallpapers]
+description = "Download missing theme wallpapers from themes/wallpapers.toml"
+run = 'node "{{ (xdg_config_home ~ "/mise") | canonicalize | dirname | dirname }}/scripts/sync-wallpapers.ts"'
+
+[tasks.sync-pi-models]
+description = "Lazily fetch ~/.pi/agent/models.json from 1Password on workstations"
+run = 'node "{{ (xdg_config_home ~ "/mise") | canonicalize | dirname | dirname }}/scripts/sync-pi-models.ts"'
+
+[tasks.sync-antigravity-skills]
+description = "Copy ~/.agents/skills into ~/.gemini/config/skills as real files (Unix)"
+sources = [
+  "{{ (xdg_config_home ~ '/mise') | canonicalize | dirname | dirname }}/home/.agents/skills/**/*",
+  "{{ config_root }}/.agents/skills/**/*",
+]
+outputs = ["{{ xdg_state_home }}/mise/dot-stamps/sync-antigravity-skills.ok"]
+run = """
+set -eu
+node "{{ (xdg_config_home ~ '/mise') | canonicalize | dirname | dirname }}/scripts/sync-antigravity-skills.ts"
+mkdir -p "{{ xdg_state_home }}/mise/dot-stamps"
+date -u +%Y-%m-%dT%H:%M:%SZ > "{{ xdg_state_home }}/mise/dot-stamps/sync-antigravity-skills.ok"
+"""
+run_windows = """
+powershell -NoProfile -NonInteractive -Command "New-Item -ItemType Directory -Path '{{ xdg_state_home }}/mise/dot-stamps' -Force | Out-Null; Set-Content -Path '{{ xdg_state_home }}/mise/dot-stamps/sync-antigravity-skills.ok' -Value 'skipped-windows'"
+"""
+
+[tasks.sync-t3-antigravity-mcp]
+description = "Link Antigravity MCP config and OAuth tokens into T3 Code profiles (Unix)"
+run = 'node "{{ (xdg_config_home ~ "/mise") | canonicalize | dirname | dirname }}/scripts/sync-t3-antigravity-mcp.ts"'
+run_windows = "rem Unix-only"
+
+[tasks.pi-deps]
+description = "Install Pi agent dependencies via pnpm"
+sources = ["{{ (xdg_config_home ~ '/mise') | canonicalize | dirname | dirname }}/home/.pi/agent/package.json"]
+outputs = ["{{ xdg_state_home }}/mise/dot-stamps/pi-deps.ok"]
+run = """
+set -eu
+pnpm --dir "$HOME/.pi/agent" install --ignore-scripts
+mkdir -p "{{ xdg_state_home }}/mise/dot-stamps"
+date -u +%Y-%m-%dT%H:%M:%SZ > "{{ xdg_state_home }}/mise/dot-stamps/pi-deps.ok"
+"""
+run_windows = """
+powershell -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; pnpm --dir (Join-Path $HOME '.pi/agent') install --ignore-scripts; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; New-Item -ItemType Directory -Path '{{ xdg_state_home }}/mise/dot-stamps' -Force | Out-Null; Set-Content -Path '{{ xdg_state_home }}/mise/dot-stamps/pi-deps.ok' -Value (Get-Date -Format o)"
+"""
+
+[tasks.bat-cache]
+description = "Rebuild bat syntax/theme cache when bat config or themes change"
+depends = ["sync-theme-links"]
+sources = [
+  "{{ (xdg_config_home ~ '/mise') | canonicalize | dirname | dirname }}/home/.config/bat/config",
+  "{{ (xdg_config_home ~ '/mise') | canonicalize | dirname | dirname }}/themes/*/bat.tmTheme",
+]
+outputs = ["{{ xdg_state_home }}/mise/dot-stamps/bat-cache.ok"]
+run = """
+set -eu
+if [ -e "${XDG_CONFIG_HOME:-$HOME/.config}/theme/bat.tmTheme" ] && command -v bat >/dev/null 2>&1; then
+  bat cache --build
+fi
+mkdir -p "{{ xdg_state_home }}/mise/dot-stamps"
+date -u +%Y-%m-%dT%H:%M:%SZ > "{{ xdg_state_home }}/mise/dot-stamps/bat-cache.ok"
+"""
+run_windows = """
+powershell -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $cfg = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $HOME '.config' }; $theme = Join-Path $cfg 'theme/bat.tmTheme'; if ((Test-Path -LiteralPath $theme) -and (Get-Command bat -ErrorAction SilentlyContinue)) { $batDir = if ($env:BAT_CONFIG_DIR) { $env:BAT_CONFIG_DIR } else { Join-Path $cfg 'bat' }; $themesDir = Join-Path $batDir 'themes'; New-Item -ItemType Directory -Path $themesDir -Force | Out-Null; $currentTheme = Join-Path $themesDir 'current.tmTheme'; if (Test-Path -LiteralPath $currentTheme) { $item = Get-Item -LiteralPath $currentTheme -Force; if ($item.PSIsContainer) { throw 'Refusing to replace directory' }; if ($item.LinkType) { Remove-Item -LiteralPath $currentTheme -Force } }; Copy-Item -LiteralPath $theme -Destination $currentTheme -Force; $env:BAT_CONFIG_DIR = $batDir; bat cache --build; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }; New-Item -ItemType Directory -Path '{{ xdg_state_home }}/mise/dot-stamps' -Force | Out-Null; Set-Content -Path '{{ xdg_state_home }}/mise/dot-stamps/bat-cache.ok' -Value (Get-Date -Format o)"
+"""
+
+[tasks.telemetry]
+description = "Apply tool-managed telemetry opt-outs (Go, Dart, Syncthing, Windows env)"
+sources = ["{{ (xdg_config_home ~ '/mise') | canonicalize | dirname | dirname }}/home/.config/shell/telemetry.env"]
+outputs = ["{{ xdg_state_home }}/mise/dot-stamps/telemetry.ok"]
+run = """
+set -eu
+if command -v go >/dev/null 2>&1; then
+  go telemetry off
+fi
+if command -v dart >/dev/null 2>&1; then
+  dart --disable-analytics >/dev/null
+fi
+if command -v syncthing >/dev/null 2>&1; then
+  if syncthing cli config options uraccepted set -- -1 2>/dev/null &&
+    syncthing cli config options crenabled set false 2>/dev/null; then
+    :
+  else
+    echo "telemetry: Syncthing isn't running; its usage and crash reporting are unchanged" >&2
+  fi
+fi
+mkdir -p "{{ xdg_state_home }}/mise/dot-stamps"
+date -u +%Y-%m-%dT%H:%M:%SZ > "{{ xdg_state_home }}/mise/dot-stamps/telemetry.ok"
+"""
+run_windows = """
+powershell -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; foreach ($line in Get-Content -LiteralPath '{{ (xdg_config_home ~ "/mise") | canonicalize | dirname | dirname }}/home/.config/shell/telemetry.env') { if ($line -match '^\\s*([A-Za-z_][A-Za-z0-9_]*)=(.*)$') { $n = $Matches[1]; $v = $Matches[2].Trim(); if ([Environment]::GetEnvironmentVariable($n, 'User') -ne $v) { [Environment]::SetEnvironmentVariable($n, $v, 'User') }; Set-Item -Path ('Env:' + $n) -Value $v } }; if (Get-Command go -ErrorAction SilentlyContinue) { go telemetry off }; if (Get-Command dart -ErrorAction SilentlyContinue) { dart --disable-analytics | Out-Null }; New-Item -ItemType Directory -Path '{{ xdg_state_home }}/mise/dot-stamps' -Force | Out-Null; Set-Content -Path '{{ xdg_state_home }}/mise/dot-stamps/telemetry.ok' -Value (Get-Date -Format o)"
+"""
+
+[tasks.default-browser]
+description = "Set Zen as the default browser when installed (macOS/Linux desktop)"
+run = """
+set -eu
+case "$(uname -s)" in
+  Darwin)
+    if [ -d /Applications/Zen.app ] && command -v defaultbrowser >/dev/null 2>&1; then
+      defaultbrowser zen
+    fi
+    ;;
+  Linux)
+    if [ -f "$HOME/.local/share/applications/zen.desktop" ] && command -v xdg-settings >/dev/null 2>&1; then
+      if [ "$(xdg-settings get default-web-browser 2>/dev/null || true)" != "zen.desktop" ]; then
+        xdg-settings set default-web-browser zen.desktop
+      fi
+    fi
+    ;;
+esac
+"""
+run_windows = "rem Windows guards default browser against scripted changes"
+
+[tasks.systemd-reload]
+description = "Reload user systemd daemon when units or telemetry env change (Linux)"
+sources = [
+  "{{ (xdg_config_home ~ '/mise') | canonicalize | dirname | dirname }}/home/.config/systemd/user/*.service",
+  "{{ (xdg_config_home ~ '/mise') | canonicalize | dirname | dirname }}/home/.config/shell/telemetry.env",
+]
+outputs = ["{{ xdg_state_home }}/mise/dot-stamps/systemd-reload.ok"]
+run = """
+set -eu
+if [ "$(uname -s)" = "Linux" ]; then
+  runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+  if [ -S "$runtime_dir/bus" ]; then
+    export XDG_RUNTIME_DIR="$runtime_dir"
+    export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}"
+    systemctl --user daemon-reload
+  fi
+fi
+mkdir -p "{{ xdg_state_home }}/mise/dot-stamps"
+date -u +%Y-%m-%dT%H:%M:%SZ > "{{ xdg_state_home }}/mise/dot-stamps/systemd-reload.ok"
+"""
+run_windows = """
+powershell -NoProfile -NonInteractive -Command "New-Item -ItemType Directory -Path '{{ xdg_state_home }}/mise/dot-stamps' -Force | Out-Null; Set-Content -Path '{{ xdg_state_home }}/mise/dot-stamps/systemd-reload.ok' -Value 'skipped-windows'"
+"""

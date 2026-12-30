@@ -1,0 +1,3 @@
+[history]
+persistence = "save-all"
+max_bytes = 52428800

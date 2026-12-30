@@ -6,10 +6,10 @@ live in `docs/adr/`.
 
 ## Contexts
 
-- [Pi agent configuration](./dot_pi/agent/GLOSSARY.md): Pi settings,
-  extensions, and runtime behavior under `dot_pi/agent/`
-- [Theming](./dot_themes/GLOSSARY.md): theme folders under `dot_themes/`, the
-  `set-theme` family of scripts in `dot_local/bin/`, and the per-app wiring to
+- [Pi agent configuration](./home/.pi/agent/GLOSSARY.md): Pi settings,
+  extensions, and runtime behavior under `home/.pi/agent/`
+- [Theming](./themes/GLOSSARY.md): theme folders under `themes/`, the
+  `set-theme` family of scripts in `home/.local/bin/`, and the per-app wiring to
   `~/.config/theme`
 
 ## Relationships

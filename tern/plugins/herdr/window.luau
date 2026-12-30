@@ -1,13 +1,12 @@
 -- Multiplexer compat (Rex / Herdr App parity): the actions Tern has no
 -- built-in for, as palette commands `plugin.herdr.<id>`. settings.json
--- `keybinds` gives them the shared keys (managed by chezmoi's
--- modify_settings.json); nothing is bound here because preset chords win over
--- plugin binds.
+-- `keybinds` gives them the shared keys (merged by scripts/merge-managed.ts
+-- from tern/settings.managed.json); nothing is bound here because preset
+-- chords win over plugin binds.
 
--- Vim-aware pane navigation (matching dot_config/rex/init.lua and
--- .chezmoitemplates/herdr-app-action.js). A Vim in the focused pane gets the
--- Ctrl chord and moves between its own splits; at an edge it calls `tern focus`
--- itself (dot_config/nvim/lua/plugins/util.lua). Nested multiplexers and
+-- Vim-aware pane navigation (matching home/.config/rex/init.lua). A Vim in
+-- the focused pane gets the Ctrl chord and moves between its own splits; at
+-- an edge it calls `tern focus` itself (home/.config/nvim/lua/plugins/util.lua). Nested multiplexers and
 -- short-lived TUIs that move their selection with Ctrl+h/j/k/l get it too.
 -- Any other program: Tern moves pane focus.
 

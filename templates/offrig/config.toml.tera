@@ -1,0 +1,26 @@
+{%- set home = env.HOME | default(value=env.USERPROFILE) | replace(from="\\", to="/") -%}
+default_rig = "sprites"
+[rigs.daytona]
+provider = "daytona"
+{%- if "/var/lib/t3flare" is exists %}
+api_key = { cmd = ["op", "read", "op://Agents/Offrig Daytona API Key/credential"] }
+{%- else %}
+api_key = { file = "{{ home }}/.config/offrig/daytona.key" }
+{%- endif %}
+
+[rigs.cf]
+provider = "cloudflare"
+url = "https://offrig-gw-cf.ian-g-pascoe.workers.dev"
+{%- if "/var/lib/t3flare" is exists %}
+token = { cmd = ["op", "read", "op://Agents/Offrig Cloudflare Gateway Token/credential"] }
+{%- else %}
+token = { file = "{{ home }}/.local/state/offrig/credentials/cf.cloudflare.token" }
+{%- endif %}
+
+[rigs.sprites]
+provider = "sprites"
+{%- if "/var/lib/t3flare" is exists %}
+token = { cmd = ["op", "read", "op://Agents/Offrig Sprites Token/credential"] }
+{%- else %}
+token = { file = "{{ home }}/.config/offrig/sprites.key" }
+{%- endif %}

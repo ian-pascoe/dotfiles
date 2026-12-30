@@ -31,6 +31,13 @@ offrig.local.toml
 .vitest/
 
 # herdr-app check writes these into a mod folder it checks
-dot_config/herdr-app/mods/*/gpui-kit.d.ts
-dot_config/herdr-app/mods/*/herdr.d.ts
-dot_config/herdr-app/mods/*/jsconfig.json
+home/.config/herdr-app/mods/*/gpui-kit.d.ts
+home/.config/herdr-app/mods/*/herdr.d.ts
+home/.config/herdr-app/mods/*/jsconfig.json
+
+# Downloaded theme wallpapers (see themes/wallpapers.toml)
+themes/*/backgrounds/*
+!themes/catppuccin/backgrounds/background-1.png
+!themes/nord/backgrounds/background-2.jpg
+!themes/rose-pine/backgrounds/background-1.png
+!themes/tokyo-night/backgrounds/background-1.jpg

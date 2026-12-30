@@ -1,0 +1,146 @@
+# Dotfile deployments. Relative `source` paths resolve from this file's
+# directory (`.config/mise/conf.d/`), so `../../../` is the dotfiles repo root.
+
+[dotfiles]
+# --- Root dotfiles -----------------------------------------------------------
+"~/.bash_profile" = { source = "../../../home/.bash_profile" }
+"~/.bashrc" = { source = "../../../home/.bashrc" }
+"~/.editorconfig" = { source = "../../../home/.editorconfig" }
+"~/.gemrc" = { source = "../../../home/.gemrc" }
+"~/.hushlogin" = { source = "../../../home/.hushlogin", mode = "copy" }
+"~/.inputrc" = { source = "../../../home/.inputrc" }
+"~/.npmrc" = { permissions = "0600" }
+"~/.profile" = { source = "../../../home/.profile" }
+"~/.wslconfig" = { source = "../../../home/.wslconfig", variants = [{ os = "windows" }] }
+"~/.zprofile" = { source = "../../../home/.zprofile" }
+"~/.zshenv" = { source = "../../../home/.zshenv" }
+"~/.zshrc" = { source = "../../../home/.zshrc" }
+"~/Brewfile" = { source = "../../../Brewfile", variants = [{ os = "macos" }] }
+
+# --- Agents & skills ---------------------------------------------------------
+"~/.agents/skills" = { source = "../../../home/.agents/skills", mode = "symlink-each" }
+"~/.local/state/skills/.skill-lock.json" = { source = "../../../home/.local/state/skills/.skill-lock.json" }
+
+# --- Cargo -------------------------------------------------------------------
+"~/.cargo/config.toml" = { source = "../../../home/.cargo/config.toml" }
+
+# --- ~/.config (cross-platform) ----------------------------------------------
+"~/.config/bat/config" = { source = "../../../home/.config/bat/config" }
+"~/.config/btop/btop.conf" = { source = "../../../home/.config/btop/btop.conf" }
+"~/.config/fastfetch" = { source = "../../../home/.config/fastfetch", mode = "symlink" }
+"~/.config/ghostty" = { source = "../../../home/.config/ghostty", mode = "symlink-each" }
+"~/.config/git" = { source = "../../../home/.config/git", mode = "symlink-each" }
+"~/.config/hunk" = { source = "../../../home/.config/hunk", mode = "symlink-each" }
+"~/.config/k9s/aliases.yaml" = { source = "../../../home/.config/k9s/aliases.yaml" }
+"~/.config/k9s/config.yaml" = { source = "../../../home/.config/k9s/config.yaml" }
+"~/.config/keybindings" = { source = "../../../home/.config/keybindings", mode = "symlink-each" }
+"~/.config/lsd/config.yaml" = { source = "../../../home/.config/lsd/config.yaml" }
+"~/.config/nvim" = { source = "../../../home/.config/nvim", mode = "symlink" }
+"~/.config/opencode/opencode.jsonc" = { source = "../../../home/.config/opencode/opencode.jsonc" }
+"~/.config/opencode/cli.json" = { source = "../../../home/.config/opencode/cli.json", mode = "copy", permissions = "0600" }
+"~/.config/packages/pipx.txt" = { source = "../../../home/.config/packages/pipx.txt" }
+"~/.config/packages/apt.txt" = { source = "../../../home/.config/packages/apt.txt", mode = "copy", permissions = "0600" }
+"~/.config/packages/bun-global.txt" = { source = "../../../home/.config/packages/bun-global.txt", mode = "copy", permissions = "0600" }
+"~/.config/packages/cargo-install.txt" = { source = "../../../home/.config/packages/cargo-install.txt", mode = "copy", permissions = "0600" }
+"~/.config/packages/npm-global.txt" = { source = "../../../home/.config/packages/npm-global.txt", mode = "copy", permissions = "0600" }
+"~/.config/packages/pnpm-global.txt" = { source = "../../../home/.config/packages/pnpm-global.txt", mode = "copy", permissions = "0600" }
+"~/.config/packages/uv-tools.txt" = { source = "../../../home/.config/packages/uv-tools.txt", mode = "copy", permissions = "0600" }
+"~/.config/pnpm" = { source = "../../../home/.config/pnpm", mode = "symlink-each", variants = [{ os = ["macos", "linux"] }] }
+"~/.config/rex" = { source = "../../../home/.config/rex", mode = "symlink-each" }
+"~/.config/shell" = { source = "../../../home/.config/shell", mode = "symlink-each" }
+"~/.config/spotify-player" = { source = "../../../home/.config/spotify-player", mode = "symlink-each" }
+"~/.config/starship.toml" = { source = "../../../home/.config/starship.toml" }
+"~/.config/terminal-browser" = { source = "../../../home/.config/terminal-browser", mode = "symlink-each" }
+"~/.config/yazi/keymap.toml" = { source = "../../../home/.config/yazi/keymap.toml" }
+"~/.config/yazi/package.toml" = { source = "../../../home/.config/yazi/package.toml" }
+"~/.config/yazi/yazi.toml" = { source = "../../../home/.config/yazi/yazi.toml" }
+
+# --- Tern plugins (single source across all 3 OSes) --------------------------
+"~/.config/tern/plugins" = { source = "../../../tern/plugins", mode = "symlink-each", variants = [
+  { os = "macos", target = "~/Library/Application Support/Tern/plugins" },
+  { os = "linux", target = "~/.config/tern/plugins" },
+  { os = "windows", target = "~/AppData/Roaming/Tern/plugins" },
+] }
+
+# --- Gemini ------------------------------------------------------------------
+"~/.gemini/config/mcp_config.json" = { source = "../../../home/.gemini/config/mcp_config.json", mode = "copy", permissions = "0600" }
+"~/.gemini/config/skills/gemini-frontend-design" = { source = "../../../home/.gemini/config/skills/gemini-frontend-design", mode = "symlink-each" }
+
+# --- Pi agent ----------------------------------------------------------------
+"~/.pi/agent/extensions" = { source = "../../../home/.pi/agent/extensions", mode = "symlink-each", exclude = ["**/*.test.ts"] }
+"~/.pi/agent/keybindings.json" = { source = "../../../home/.pi/agent/keybindings.json" }
+"~/.pi/agent/mcp.json" = { source = "../../../home/.pi/agent/mcp.json", mode = "copy", permissions = "0600" }
+"~/.pi/agent/package.json" = { source = "../../../home/.pi/agent/package.json" }
+
+# --- Themes ------------------------------------------------------------------
+"~/.themes" = { source = "../../../themes", mode = "symlink-each", exclude = ["docs/**", "tools/**", "wallpapers.toml", "GLOSSARY.md", "vitest.config.ts", "*.test.ts", "node_modules/**"] }
+
+# --- ~/.local/bin & ~/.local/lib ---------------------------------------------
+"~/.local/bin" = { source = "../../../home/.local/bin", mode = "symlink-each", exclude = ["vitest.config.ts", "*.test.ts", "*.ps1", "*.cmd", "clean-code-sign-clones", "clean-tmp", "install-package-manifests", "sync-package-manifests"], variants = [{ os = ["macos", "linux"] }] }
+"~/.local/bin/install-package-manifests" = { source = "../../../home/.local/bin/install-package-manifests" }
+"~/.local/bin/sync-package-manifests" = { source = "../../../home/.local/bin/sync-package-manifests" }
+"~/.local/bin/clean-code-sign-clones" = { source = "../../../home/.local/bin/clean-code-sign-clones", variants = [{ os = "macos" }] }
+"~/.local/bin/clean-tmp" = { source = "../../../home/.local/bin/clean-tmp", variants = [{ os = "macos" }] }
+"~/.local/bin/Theme-Menu.cmd" = { source = "../../../home/.local/bin/Theme-Menu.cmd", variants = [{ os = "windows" }] }
+"~/.local/bin/Fix-ScreenReader.ps1" = { source = "../../../home/.local/bin/Fix-ScreenReader.ps1", variants = [{ os = "windows" }] }
+"~/.local/bin/Get-AllCertificates.ps1" = { source = "../../../home/.local/bin/Get-AllCertificates.ps1", variants = [{ os = "windows" }] }
+"~/.local/bin/Get-Theme.ps1" = { source = "../../../home/.local/bin/Get-Theme.ps1", variants = [{ os = "windows" }] }
+"~/.local/bin/List-Themes.ps1" = { source = "../../../home/.local/bin/List-Themes.ps1", variants = [{ os = "windows" }] }
+"~/.local/bin/Random-Theme-All.ps1" = { source = "../../../home/.local/bin/Random-Theme-All.ps1", variants = [{ os = "windows" }] }
+"~/.local/bin/Random-Theme.ps1" = { source = "../../../home/.local/bin/Random-Theme.ps1", variants = [{ os = "windows" }] }
+"~/.local/bin/Set-BG.ps1" = { source = "../../../home/.local/bin/Set-BG.ps1", variants = [{ os = "windows" }] }
+"~/.local/bin/Set-Mode.ps1" = { source = "../../../home/.local/bin/Set-Mode.ps1", variants = [{ os = "windows" }] }
+"~/.local/bin/Set-Theme-All.ps1" = { source = "../../../home/.local/bin/Set-Theme-All.ps1", variants = [{ os = "windows" }] }
+"~/.local/bin/Set-Theme.ps1" = { source = "../../../home/.local/bin/Set-Theme.ps1", variants = [{ os = "windows" }] }
+"~/.local/bin/Theme-Menu.ps1" = { source = "../../../home/.local/bin/Theme-Menu.ps1", variants = [{ os = "windows" }] }
+"~/.local/bin/Theme-Palette.ps1" = { source = "../../../home/.local/bin/Theme-Palette.ps1", variants = [{ os = "windows" }] }
+"~/.local/bin/Update-JavaCacerts.ps1" = { source = "../../../home/.local/bin/Update-JavaCacerts.ps1", variants = [{ os = "windows" }] }
+"~/.local/bin/install-package-manifests.ps1" = { source = "../../../home/.local/bin/install-package-manifests.ps1", variants = [{ os = "windows" }] }
+"~/.local/bin/sync-package-manifests.ps1" = { source = "../../../home/.local/bin/sync-package-manifests.ps1", variants = [{ os = "windows" }] }
+"~/.local/lib/package_manifests.py" = { source = "../../../home/.local/lib/package_manifests.py" }
+
+# --- macOS-only configs ------------------------------------------------------
+"~/.config/aerospace" = { source = "../../../home/.config/aerospace", mode = "symlink", variants = [{ os = "macos" }] }
+"~/.config/borders" = { source = "../../../home/.config/borders", mode = "symlink", variants = [{ os = "macos" }] }
+"~/.config/karabiner" = { permissions = "0700", variants = [{ os = "macos" }] }
+"~/.config/karabiner/assets" = { permissions = "0700", variants = [{ os = "macos" }] }
+"~/.config/karabiner/assets/complex_modifications" = { permissions = "0700", variants = [{ os = "macos" }] }
+"~/.config/karabiner/karabiner.json" = { source = "../../../home/.config/karabiner/karabiner.json", variants = [{ os = "macos" }] }
+"~/.config/karabiner/assets/complex_modifications/.keep" = { source = "../../../home/.config/karabiner/assets/complex_modifications/.keep", variants = [{ os = "macos" }] }
+"~/.hammerspoon" = { source = "../../../home/.hammerspoon", mode = "symlink", variants = [{ os = "macos" }] }
+"~/Library/KeyBindings" = { source = "../../../home/Library/KeyBindings", mode = "symlink-each", variants = [{ os = "macos" }] }
+"~/Library/Preferences" = { permissions = "0700", variants = [{ os = "macos" }] }
+"~/Library/Preferences/pnpm" = { source = "../../../home/Library/Preferences/pnpm", mode = "symlink-each", variants = [{ os = "macos" }] }
+
+# --- macOS & Windows ---------------------------------------------------------
+"~/.glzr" = { source = "../../../home/.glzr", mode = "symlink-each", variants = [{ os = ["macos", "windows"] }] }
+
+# --- Linux-only configs ------------------------------------------------------
+"~/.config/environment.d" = { source = "../../../home/.config/environment.d", mode = "symlink-each", variants = [{ os = "linux" }] }
+"~/.config/systemd/user" = { source = "../../../home/.config/systemd/user", mode = "symlink-each", variants = [{ os = "linux" }] }
+"~/.config/tigervnc" = { source = "../../../home/.config/tigervnc", mode = "symlink-each", variants = [{ os = "linux" }] }
+
+# --- Windows-only configs ----------------------------------------------------
+"~/.config/autohotkey" = { source = "../../../home/.config/autohotkey", mode = "symlink-each", variants = [{ os = "windows" }] }
+"~/.config/scoop" = { source = "../../../home/.config/scoop", mode = "symlink-each", variants = [{ os = "windows" }] }
+"~/.config/vcxsrv" = { source = "../../../home/.config/vcxsrv", mode = "symlink-each", variants = [{ os = "windows" }] }
+"~/.config/wezterm" = { source = "../../../home/.config/wezterm", mode = "symlink-each", variants = [{ os = "windows" }] }
+"~/.config/yasb" = { source = "../../../home/.config/yasb", mode = "symlink-each", variants = [{ os = "windows" }] }
+"~/Documents/PowerShell" = { source = "../../../home/Documents/PowerShell", mode = "symlink-each", variants = [{ os = "windows" }] }
+
+# --- Tera v2 templates (6 rendered targets, 7 template sources) --------------
+"~/.ssh" = { permissions = "0700" }
+"~/.ssh/config" = { source = "../../../templates/ssh/config.tera", mode = "template", permissions = "0600" }
+"~/.config/offrig" = { permissions = "0700" }
+"~/.config/offrig/config.toml" = { source = "../../../templates/offrig/config.toml.tera", mode = "template", permissions = "0600" }
+"~/.config/agents/subagent-models.md" = { source = "../../../templates/agents/subagent-models.md.tera", mode = "template" }
+"~/.config/opencode/AGENTS.md" = { source = "../../../templates/agents/opencode-AGENTS.md.tera", mode = "template" }
+"~/.gemini/AGENTS.md" = { source = "../../../templates/agents/gemini-AGENTS.md.tera", mode = "template" }
+"~/.pi/agent/AGENTS.md" = { source = "../../../templates/agents/pi-AGENTS.md.tera", mode = "template" }
+
+# --- Cleanup of former .chezmoiremove file entries ---------------------------
+# Note: mise `mode = "absent"` removes files/symlinks only (errors on
+# directories and rejects wildcards), so only exact removed files live here.
+"~/.themes/rose-pine-dawn/backgrounds/background-1.jpg" = { mode = "absent" }
+"~/.config/autohotkey/flow_launcher.ahk" = { mode = "absent", variants = [{ os = "windows" }] }
+"~/Documents/PowerShell/Scripts/Setup-FlowLauncher.ps1" = { mode = "absent", variants = [{ os = "windows" }] }

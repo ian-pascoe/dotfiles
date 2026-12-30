@@ -1,45 +1,54 @@
 # dotfiles
 
-Ian Pascoe's dotfiles for macOS, Linux (including WSL) and Windows, managed with
-[chezmoi](https://www.chezmoi.io/).
+Ian Pascoe's dotfiles for macOS, Linux (including WSL and `t3flare` containers),
+and Windows, managed with [`mise dot`](https://mise.jdx.dev/) and
+`mise bootstrap`.
 
 ## Install
 
-On a new machine, install chezmoi and apply these dotfiles in one step:
+On macOS or Linux, install `mise` and bootstrap these dotfiles into
+`~/src/dotfiles`:
 
 ```sh
-sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply ian-pascoe
+curl -fsSL https://mise.run | sh
+mise bootstrap --from ian-pascoe/dotfiles --from-dir ~/src/dotfiles --config-dir .config/mise
 ```
 
 On Windows (PowerShell):
 
 ```powershell
-iex "&{$(irm 'https://get.chezmoi.io/ps1')} -- init --apply ian-pascoe"
+winget install jdx.mise # or: scoop install mise
+mise bootstrap --from ian-pascoe/dotfiles --from-dir "$HOME\src\dotfiles" --config-dir .config/mise
 ```
 
-If chezmoi is already installed:
+On `t3flare` containers (where `MISE_GLOBAL_CONFIG_FILE` is set):
 
 ```sh
-chezmoi init --apply ian-pascoe
+env -u MISE_GLOBAL_CONFIG_FILE mise bootstrap \
+  --from ian-pascoe/dotfiles \
+  --from-dir /root/src/dotfiles \
+  --config-dir .config/mise \
+  -E t3flare --yes
 ```
 
 ### Prerequisites
 
 - [Git](https://git-scm.com/)
-- [mise](https://mise.jdx.dev/): installs the global CLIs and runtimes after
-  apply. Install it first and resolve any config trust prompts yourself.
+- [mise](https://mise.jdx.dev/) (`>= v2026.12.22`)
 - A native package manager: [Homebrew](https://brew.sh/) on macOS, APT on
   Linux, or [Scoop](https://scoop.sh/) on Windows.
 
-## Update
+## Day-2 Usage
 
 ```sh
-chezmoi update      # pull the latest changes and apply them
-chezmoi diff        # preview what apply would change
-chezmoi apply       # apply the source state to $HOME
+mise run dot-diff    # preview dotfile + managed JSON merge diffs
+mise dot apply       # apply symlinks, templates, and native merges
+mise run bootstrap   # run post-dotfiles idempotent tasks (merges, theme links, wallpapers, caches)
+mise bootstrap --yes # converge everything (tools, macOS defaults/launchd, dotfiles, tasks)
 ```
 
-`upgrade-all` upgrades the packages installed by every package manager.
+`upgrade-all` upgrades packages across every package manager and pulls
+`~/src/dotfiles`.
 
 ## What's inside
 
@@ -50,39 +59,34 @@ chezmoi apply       # apply the source state to $HOME
 | Terminals         | Ghostty, WezTerm, Tern, Rex, Herdr                                                                     |
 | Window management | AeroSpace, JankyBorders, Karabiner-Elements, Hammerspoon (macOS); GlazeWM, YASB, AutoHotkey (Windows)  |
 | CLI tools         | bat, btop, fastfetch, k9s, lsd, yazi, spotify-player                                                   |
-| Coding agents     | [Pi](https://github.com/badlogic/pi-mono) config, extensions and skills                                |
+| Coding agents     | [Pi](https://github.com/badlogic/pi-mono) config, extensions, and skills                               |
 | Themes            | 100+ coordinated themes with wallpapers, in light and dark variants                                    |
 
 ## Layout
 
-chezmoi source names encode their target paths: `dot_config/` deploys to
-`~/.config/`, `private_` sets restrictive permissions, `executable_` sets the
-executable bit, and `.tmpl` files are rendered as templates.
+Files use their real target names and git executable bits—no filename mangling.
 
-| Path                         | Purpose                                                               |
-| ---------------------------- | --------------------------------------------------------------------- |
-| `dot_config/`                | `~/.config` app configuration                                         |
-| `dot_local/bin/`             | Personal scripts: theme switching, package sync, maintenance          |
-| `dot_themes/`                | Theme variants deployed to `~/.themes`                                |
-| `dot_pi/`, `dot_agents/`     | Pi coding-agent config and installed agent skills                     |
-| `.chezmoiscripts/`           | Post-apply hooks (see [docs/chezmoi-hooks.md](docs/chezmoi-hooks.md)) |
-| `.chezmoiexternal.toml.tmpl` | Externally fetched assets, such as theme wallpapers                   |
-| `.chezmoiignore`             | Repo-only files and per-OS exclusions                                 |
-| `Brewfile`                   | macOS Homebrew packages                                               |
-| `AppData/`, `Documents/`     | Windows-only configuration                                            |
-| `Library/`                   | macOS-only configuration and LaunchAgents                             |
-| `tern/`                      | Shared Tern config, included by each OS's config stub                 |
-| `docs/`                      | Design notes, specs and research                                      |
+| Path            | Purpose                                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `.config/mise/` | `config.toml` (`[settings]` + `[tools]`), `config.macos.toml` (macOS bootstrap), and `conf.d/` (`dotfiles`, `merges`, `tasks`) |
+| `home/`         | Static dotfiles mirroring `~` (`.config/`, `.local/bin/`, `.pi/`, `.agents/`, `Library/`, `Documents/`)                        |
+| `templates/`    | Tera v2 templates (global agent instructions, `offrig`, `~/.ssh/config`)                                                       |
+| `merges/`       | Managed JSON/TOML fragments for native `merge = true` and `merge-managed.ts`                                                   |
+| `tern/`         | Shared Tern plugins and `settings.managed.json` (deployed across all 3 OSes)                                                   |
+| `themes/`       | Theme variants deployed to `~/.themes` + `wallpapers.toml`                                                                     |
+| `scripts/`      | Cross-platform Node TypeScript bootstrap tasks and tests                                                                       |
+| `Brewfile`      | macOS Homebrew packages                                                                                                        |
+| `docs/`         | Design notes, specs, and research                                                                                              |
 
 ## Packages
 
 Shared CLI tools and runtimes are declared in
-[`dot_config/mise/config.toml`](dot_config/mise/config.toml) and installed by a
-post-apply hook. OS packages live in the native package manager's manifest:
+[`.config/mise/config.toml`](.config/mise/config.toml) and installed by
+`mise bootstrap`. OS packages live in the native package manager's manifest:
 
 - macOS: [`Brewfile`](Brewfile)
-- Linux: [`dot_config/packages/private_apt.txt`](dot_config/packages/private_apt.txt)
-- Windows: [`dot_config/scoop/scoopfile.json`](dot_config/scoop/scoopfile.json)
+- Linux: [`home/.config/packages/apt.txt`](home/.config/packages/apt.txt)
+- Windows: [`home/.config/scoop/scoopfile.json`](home/.config/scoop/scoopfile.json)
 
 See [docs/package-ownership.md](docs/package-ownership.md) for which manager
 owns what. `install-package-manifests` installs from the manifests, and
@@ -104,7 +108,7 @@ random-theme                      # pick a random theme
 
 Windows has PowerShell equivalents (`Set-Theme.ps1`, `List-Themes.ps1`, ...).
 To add a theme, see
-[dot_themes/docs/adding-a-variant.md](dot_themes/docs/adding-a-variant.md).
+[themes/docs/adding-a-variant.md](themes/docs/adding-a-variant.md).
 
 ## Development
 
@@ -123,9 +127,9 @@ vp check            # format + lint + type-aware checks in one pass
 
 ## Acknowledgements
 
-- [chezmoi](https://www.chezmoi.io/) by Tom Payne
+- [mise](https://mise.jdx.dev/) by Jeff Dickey
 - Wallpaper sources and credits are listed in
-  [`.chezmoiexternal.toml.tmpl`](.chezmoiexternal.toml.tmpl)
+  [`themes/wallpapers.toml`](themes/wallpapers.toml)
 
 ## License
 
@@ -133,11 +137,11 @@ My own work in this repo is licensed under the [MIT License](LICENSE).
 
 Third-party content keeps its original license and is not covered by it:
 
-- Agent skills in `dot_agents/skills/` from other authors; their sources are
+- Agent skills in `home/.agents/skills/` from other authors; their sources are
   recorded in
-  [`dot_local/state/skills/dot_skill-lock.json`](dot_local/state/skills/dot_skill-lock.json).
-- Wallpapers, whether stored in `dot_themes/*/backgrounds/` or fetched via
-  [`.chezmoiexternal.toml.tmpl`](.chezmoiexternal.toml.tmpl).
+  [`home/.local/state/skills/.skill-lock.json`](home/.local/state/skills/.skill-lock.json).
+- Wallpapers, whether stored in `themes/*/backgrounds/` or listed in
+  [`themes/wallpapers.toml`](themes/wallpapers.toml).
 - Color palettes ported from upstream themes, which belong to their authors.
 - Bible passages, which are public domain or CC0; see
   [docs/licenses/bible-translations.md](docs/licenses/bible-translations.md).

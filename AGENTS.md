@@ -1,35 +1,49 @@
-# Chezmoi Dotfiles Instructions
+# Dotfiles Instructions
 
-- Chezmoi source names encode target paths and attributes: for example,
-  `dot_config/` deploys to `~/.config/`. Check `.chezmoiignore` for repo-only and
-  OS-specific paths.
-- Define fetched plugins and assets in `.chezmoiexternal.toml`; keep their
-  downloaded contents external.
-- Keep repo-only agent guidance here. Before editing another `AGENTS.md`, check
-  whether chezmoi manages its target; managed copies change user-level behavior.
-- Deployment is a separate, user-approved step. Scope `chezmoi apply` to the
-  changed targets after explicit direction or confirmed proposal; otherwise
-  report that the source changed but the targets remain unapplied.
+- This repository lives at `~/src/dotfiles` and is managed with
+  `mise dot` and `mise bootstrap`.
+- `~/.config/mise` is symlinked to `.config/mise/`:
+  - `.config/mise/config.toml` holds `[settings]` and `[tools]` only (kept
+    single-file so `t3flare` containers can hash and symlink it directly).
+  - `.config/mise/conf.d/` holds `10-dotfiles.toml`, `20-merges.toml`, and
+    `40-tasks.toml`.
+  - `.config/mise/config.macos.toml` holds macOS-only bootstrap hooks, Hex
+    merges, LaunchAgents, and macOS defaults (auto-loaded via `miserc.toml`).
+- Static files under `home/` use real target names and real git `+x` modes (no
+  chezmoi filename prefixes). Most entries deploy as live symlinks on Unix.
+- Keep repo-only agent guidance here. Before editing global agent templates
+  under `templates/agents/`, note that rendered copies change user-level
+  behavior across harnesses.
+- Applying changes to `$HOME` (`mise dot apply`, `mise bootstrap`,
+  `mise run bootstrap`) is a separate, user-approved step. Preview with
+  `mise run dot-diff` (runs `mise dot diff` plus `scripts/merge-managed.ts --diff`)
+  before applying; otherwise report that the repo changed and remains unapplied.
 
 ## Managed Surfaces
 
-- TypeScript tooling is a pnpm workspace. Verify package-local changes with that
-  package's scripts; verify shared tooling and cross-package changes from the
-  root.
-- Edit Tern config in `tern/`. Each OS's Tern config directory in the source
-  state holds only stubs that include it; add a stub to every OS tree when
-  adding a file (`tern/os-trees.test.ts` checks).
-- T3 Code settings: edit the managed entries in `t3/settings.managed.json`
-  (server), `t3/client-settings.managed.json` (desktop), and
-  `t3/keybindings.managed.json` (keybindings, merged by `(command, when)`);
-  keys and bindings left out are T3 Code's own state and defaults.
-- Theme variants: adding one or changing what a variant touches →
-  `dot_themes/docs/adding-a-variant.md`.
-- Installed skill changes are complete only when `dot_agents/skills/` and the
-  provenance lockfile at `dot_local/state/skills/dot_skill-lock.json` agree.
-- Global agent instructions live in `GLOBAL_AGENTS.md.tmpl` (repo-only);
-  `dot_pi/agent/AGENTS.md.tmpl`, `dot_gemini/AGENTS.md.tmpl`, and
-  `dot_config/opencode/AGENTS.md.tmpl` are stubs that include it.
+- TypeScript tooling is a pnpm workspace (`home/.pi/agent` + root). Verify
+  package-local changes with that package's scripts; verify shared tooling and
+  cross-package changes from the root.
+- Tern config lives in `tern/` (`tern/plugins/` deployed via a single
+  `symlink-each` entry with macOS/Linux/Windows variants; `tern/settings.managed.json`
+  merged by `scripts/merge-managed.ts`).
+- Native recursive merges live in `merges/` (`claude-settings.json`,
+  `codex-config.toml`, `gemini-settings.json`, `antigravity-cli-settings.json`,
+  `hex/settings.managed*.json`).
+- Non-recursive / custom JSON merges are applied by `scripts/merge-managed.ts`:
+  - T3 Code settings: edit `merges/t3/settings.managed.json` (server),
+    `merges/t3/client-settings.managed.json` (desktop), and
+    `merges/t3/keybindings.managed.json` (merged by `(command, when)`).
+  - Pi settings: edit `home/.pi/agent/settings.defaults.json` and
+    `home/.pi/agent/settings.managed.json`.
+  - Tern settings: edit `tern/settings.managed.json`.
+- Theme variants live in `themes/` (with wallpapers listed in
+  `themes/wallpapers.toml`): adding one or changing what a variant touches →
+  `themes/docs/adding-a-variant.md`.
+- Installed skill changes are complete only when `home/.agents/skills/` and the
+  provenance lockfile at `home/.local/state/skills/.skill-lock.json` agree.
+- Global agent instructions live in `templates/agents/GLOBAL_AGENTS.md.tera`;
+  `templates/agents/{opencode,gemini,pi}-AGENTS.md.tera` include it.
 
 ## Agent skills
 

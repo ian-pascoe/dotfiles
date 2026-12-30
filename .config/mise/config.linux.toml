@@ -1,0 +1,5 @@
+# Linux-only bootstrap hooks (auto-loaded via `auto_env = true` in miserc.toml).
+
+[bootstrap.hooks]
+pre-dotfiles = '[ -e "$HOME/.npmrc" ] || (umask 077 && : > "$HOME/.npmrc")'
+post-dotfiles = '[ ! -f "$HOME/.npmrc" ] || chmod 600 "$HOME/.npmrc"'

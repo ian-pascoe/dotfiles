@@ -1,0 +1,3 @@
+# Enable OS-specific platform config files (e.g. config.macos.toml) now so
+# macOS-only partial merge edits (Hex) are never loaded on Linux or Windows.
+auto_env = true
