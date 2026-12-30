@@ -31,6 +31,6 @@
 
 ## Subagent models
 
-Before spawning or delegating to a subagent, read `~/.config/agents/subagent-models.md` for model selection and effort tiers (default split: `gemini-helium` or `deepseek-v4.1-flash` for straightforward implementation reviewed by `gemini-4-neon`; reserve `gemini-4-neon` implementation for complex/multi-concern work).
+Before spawning or delegating to a subagent, read `~/.config/agents/subagent-models.md` for model selection and effort tiers (default split: `deepseek-v4.1-flash` or `gemini-helium` for straightforward implementation & swarm map shards, reviewed/synthesized by `gemini-4-neon`; reserve `gemini-4-neon` implementation for complex/multi-concern work).
 
 Swarms: for wide read-only audits, bug-hunts, multi-source research, or experiment sweeps, run the `swarming` skill (or `$swarm`).
