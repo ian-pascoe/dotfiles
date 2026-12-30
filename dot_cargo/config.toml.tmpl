@@ -1,5 +1,5 @@
 [build]
-build-dir = "{cargo-cache-home}/build/{workspace-path-hash}"
+build-dir = "{cargo-cache-home}/build/shared"
 {{- if lookPath "sccache" }}
 rustc-wrapper = "sccache"
 {{- end }}
