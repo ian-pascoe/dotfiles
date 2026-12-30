@@ -55,7 +55,9 @@
     "context": true,
     "usage": true,
     "gitActions": true,
-    "repositories": true
+    "repositories": true,
+    "machineLoad": true,
+    "tasks": true
   },
   "sidebarWorkingShelfEnabled": true,
   "sidebarProjectGroupingMode": "repository",
