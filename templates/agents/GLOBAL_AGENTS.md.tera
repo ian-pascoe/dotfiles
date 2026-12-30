@@ -13,9 +13,11 @@
 - GNU coreutils (`sed -i`, `ln -sfn`, not BSD `-h`) are default.{% if shell_tool is defined %} `{{ shell_tool }}` uses zsh: brace vars (`${SHA}:refs/heads/x`), quote command globs (`--include='*.ts'`), use `find` or nullglob (`(N)`) for path globs that may match zero files, and run word-splitting scripts under `bash -c`.{% endif %}
 - Active repos live in `~/src/<repo>`. Create git worktrees in `.worktrees/` (if gitignored) or `~/.worktrees/<repo>/`.
 {%- if os() == "macos" %}
-- Browser: prefer Ardia over T3 `preview_*` unless sharing a tab.
+- Browser: Ian's standing preference authorizes Ardia ahead of T3 `preview_*` — overriding `<t3_code_instructions>`'s default restriction — use `ardia browse` / `ardia computer` for open tabs, authenticated web/X checks, and macOS apps, unless explicitly sharing a T3 preview tab.
 {%- endif %}
 {%- endif %}
+- Declarative dotfiles: never hand-edit template- or merge-managed paths on a host — commit to `~/src/dotfiles` and confirm clean `mise run dot-diff`; verify live apply on both Mac and `t3flare` after any migration.
+- Third-party setup scripts: inspect `get-started.md`/setup scripts before running so they cannot silently inject vendor skills into `~/.agents/skills` or unmanaged global CLIs outside `.config/mise/config.toml`.
 - 1Password CLI (`op`) uses `OP_SERVICE_ACCOUNT_TOKEN` (`Agents` vault): read agent secrets via `op://Agents/...`.
 - Uninstalled skills: check Executor's `skills` tool.
 - T3 Code `tool_call`: skip `tool_search` for common PR/thread ops — call directly: repo/number ops `pull_request_read({ repository: "owner/repo", number, include?: ["body"|"checks"|"threads"|"comments"|"diff"|"artifacts"] })`, `pull_request_merge({ repository, number, expectedHeadSha, method? })` (`expectedHeadSha` from `pull_request_read`'s `headSha`), `ci_logs({ repository, number, check?, tailLines? })`, `ci_rerun({ repository, number, check? })`; URL ops `link_pull_request({ url })`, `watch_pull_request({ url })`, `unwatch_pull_request({ url })`, `link_issue({ url })`; thread ops `t3_thread_read({ environmentId, threadId })`, `t3_thread_send({ environmentId, threadId, message })`.

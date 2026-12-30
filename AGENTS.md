@@ -18,6 +18,10 @@
   `mise run bootstrap`) is a separate, user-approved step. Preview with
   `mise run dot-diff` (runs `mise dot diff` plus `scripts/merge-managed.ts --diff`)
   before applying; otherwise report that the repo changed and remains unapplied.
+- Live-agent hot dotfiles cutover: run `mise bootstrap --skip tools` while agent
+  CLIs are active. After structural dotfiles layout changes, confirm both Mac
+  (`mise run dot-diff`) and `t3flare` (`t3flare-settings.get_status` /
+  `check_skill_updates`).
 
 ## Managed Surfaces
 
