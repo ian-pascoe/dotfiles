@@ -389,14 +389,14 @@
       "updatedAt": "2026-12-25T19:13:46.004Z"
     },
     "remotion-best-practices": {
-      "commit": "f5a5c35113cc558a1cadb5c2c1201adbdba368e3",
+      "commit": "82b4a2d87e24bab5384976b91a8aa2ed3da4162a",
       "installedAt": "2026-07-21T10:41:08.762Z",
-      "skillFolderHash": "46b8584aaf744fe44f4e673c8373f0e92663640c",
+      "skillFolderHash": "68fddcadab68d0dbc4d445d2569c6c0ef794cfa2",
       "skillPath": "skills/remotion-best-practices/SKILL.md",
       "source": "remotion-dev/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/remotion-dev/skills.git",
-      "updatedAt": "2026-12-28T11:48:01.409Z"
+      "updatedAt": "2026-12-31T10:48:02.220Z"
     },
     "research": {
       "installedAt": "2026-07-09T16:48:12.424Z",
