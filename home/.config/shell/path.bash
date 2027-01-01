@@ -61,6 +61,7 @@ _bash_apply_base_path_order() {
     "$HOME/.local/share/pnpm/bin" \
     "$HOME/.npm-global/bin" \
     "$HOME/.cargo/bin" \
+    /opt/homebrew/opt/curl/bin \
     ${gnubin[@]+"${gnubin[@]}"} \
     /opt/homebrew/bin \
     /opt/homebrew/sbin \

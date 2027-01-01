@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export interface MergeManagedOptions {
@@ -262,10 +262,30 @@ export function mergeShallowTopLevel(
   return next;
 }
 
+export interface MergeT3SettingsOptions {
+  homeDir?: string;
+  platform?: NodeJS.Platform;
+}
+
+function upsertProviderEnvironment(
+  providers: Record<string, unknown>,
+  providerName: string,
+  name: string,
+  value: string,
+): void {
+  const provider = providers[providerName];
+  if (!isPlainObject(provider)) return;
+  const existingEnv = Array.isArray(provider.environment) ? provider.environment : [];
+  const filteredEnv = existingEnv.filter((entry) => !(isPlainObject(entry) && entry.name === name));
+  filteredEnv.push({ name, value, sensitive: false });
+  providers[providerName] = { ...provider, environment: filteredEnv };
+}
+
 export function mergeT3Settings(
   current: Record<string, unknown>,
   managed: Record<string, unknown>,
   hasOpToken: boolean,
+  options: MergeT3SettingsOptions = {},
 ): Record<string, unknown> {
   const next: Record<string, unknown> = { ...current };
   for (const [key, value] of Object.entries(managed)) {
@@ -278,6 +298,28 @@ export function mergeT3Settings(
     } else {
       next[key] = structuredClone(value);
     }
+  }
+
+  if (
+    options.platform === "darwin" &&
+    typeof options.homeDir === "string" &&
+    options.homeDir.length > 0 &&
+    isPlainObject(next.providerInstances)
+  ) {
+    const nextProviders: Record<string, unknown> = { ...next.providerInstances };
+    upsertProviderEnvironment(
+      nextProviders,
+      "antigravity",
+      "ZDOTDIR",
+      posix.join(options.homeDir, ".config", "zsh-agent"),
+    );
+    upsertProviderEnvironment(
+      nextProviders,
+      "opencode",
+      "BASH_ENV",
+      posix.join(options.homeDir, ".config", "shell", "bash-agent-env.sh"),
+    );
+    next.providerInstances = nextProviders;
   }
 
   if (hasOpToken && isPlainObject(next.providerInstances)) {
@@ -562,7 +604,7 @@ export function mergeManaged(options: MergeManagedOptions = {}): MergeManagedRes
     } else {
       const beforeRaw = readOptionalFile(targetPath);
       const current = parseJsonObject(beforeRaw, targetPath);
-      const next = mergeT3Settings(current, t3Managed, hasOpToken);
+      const next = mergeT3Settings(current, t3Managed, hasOpToken, { homeDir, platform });
       const unchanged = beforeRaw !== null && canonicalJson(current) === canonicalJson(next);
       applyJsonTarget({
         name: "t3-settings",

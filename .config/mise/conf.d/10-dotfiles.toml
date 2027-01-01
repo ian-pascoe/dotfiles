@@ -36,7 +36,6 @@
 "~/.config/keybindings" = { source = "../../../home/.config/keybindings", mode = "symlink-each" }
 "~/.config/lsd/config.yaml" = { source = "../../../home/.config/lsd/config.yaml" }
 "~/.config/nvim" = { source = "../../../home/.config/nvim", mode = "symlink" }
-"~/.config/opencode/opencode.jsonc" = { source = "../../../home/.config/opencode/opencode.jsonc" }
 "~/.config/opencode/cli.json" = { source = "../../../home/.config/opencode/cli.json", mode = "copy", permissions = "0600" }
 "~/.config/packages/pipx.txt" = { source = "../../../home/.config/packages/pipx.txt" }
 "~/.config/packages/apt.txt" = { source = "../../../home/.config/packages/apt.txt", mode = "copy", permissions = "0600" }
@@ -102,6 +101,7 @@
 # --- macOS-only configs ------------------------------------------------------
 "~/.config/aerospace" = { source = "../../../home/.config/aerospace", mode = "symlink", variants = [{ os = "macos" }] }
 "~/.config/borders" = { source = "../../../home/.config/borders", mode = "symlink", variants = [{ os = "macos" }] }
+"~/.config/zsh-agent" = { source = "../../../home/.config/zsh-agent", mode = "symlink-each", variants = [{ os = "macos" }] }
 "~/.config/karabiner" = { permissions = "0700", variants = [{ os = "macos" }] }
 "~/.config/karabiner/assets" = { permissions = "0700", variants = [{ os = "macos" }] }
 "~/.config/karabiner/assets/complex_modifications" = { permissions = "0700", variants = [{ os = "macos" }] }
@@ -128,12 +128,13 @@
 "~/.config/yasb" = { source = "../../../home/.config/yasb", mode = "symlink-each", variants = [{ os = "windows" }] }
 "~/Documents/PowerShell" = { source = "../../../home/Documents/PowerShell", mode = "symlink-each", variants = [{ os = "windows" }] }
 
-# --- Tera v2 templates (6 rendered targets, 7 template sources) --------------
+# --- Tera v2 templates (7 rendered targets, 8 template sources) --------------
 "~/.ssh" = { permissions = "0700" }
 "~/.ssh/config" = { source = "../../../templates/ssh/config.tera", mode = "template", permissions = "0600" }
 "~/.config/offrig" = { permissions = "0700" }
 "~/.config/offrig/config.toml" = { source = "../../../templates/offrig/config.toml.tera", mode = "template", permissions = "0600" }
 "~/.config/agents/subagent-models.md" = { source = "../../../templates/agents/subagent-models.md.tera", mode = "template" }
+"~/.config/opencode/opencode.jsonc" = { source = "../../../templates/opencode/opencode.jsonc.tera", mode = "template" }
 "~/.config/opencode/AGENTS.md" = { source = "../../../templates/agents/opencode-AGENTS.md.tera", mode = "template" }
 "~/.gemini/AGENTS.md" = { source = "../../../templates/agents/gemini-AGENTS.md.tera", mode = "template" }
 "~/.pi/agent/AGENTS.md" = { source = "../../../templates/agents/pi-AGENTS.md.tera", mode = "template" }

@@ -40,7 +40,7 @@ export OPENCODE_EXPERIMENTAL_OXFMT=true
 export PI_CACHE_RETENTION=long
 
 ## Editor
-if [ -n "$REX_SESSION" ] && command -v neopane &>/dev/null; then
+if [ -n "${REX_SESSION:-}" ] && command -v neopane &>/dev/null; then
   export EDITOR='neopane'
 elif command -v nvim &>/dev/null; then
   export EDITOR='nvim'

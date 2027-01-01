@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, posix } from "node:path";
 import { afterEach, describe, expect, test } from "vite-plus/test";
 import {
   mergeManaged,
@@ -163,6 +163,82 @@ describe("merge-managed unit helpers", () => {
     ]);
   });
 
+  test("mergeT3Settings injects darwin agent shell env only on antigravity/opencode", () => {
+    const homeDir = "/Users/test";
+    const providerInstances = {
+      antigravity: {
+        driver: "antigravity",
+        environment: [
+          { name: "AGY_CLI_FORCE_FILE_TOKEN_STORAGE", value: "1", sensitive: false },
+          { name: "ZDOTDIR", value: "/stale", sensitive: false },
+          { name: "ZDOTDIR", value: "/stale-2", sensitive: false },
+        ],
+      },
+      opencode: {
+        driver: "opencode",
+        environment: [{ name: "BASH_ENV", value: "/stale", sensitive: false }],
+      },
+      claudeAgent: {
+        driver: "claudeAgent",
+        environment: [{ name: "KEEP", value: "1", sensitive: false }],
+      },
+      codex: { driver: "codex" },
+    };
+
+    const merged = mergeT3Settings(
+      { providerInstances },
+      { providerInstances: structuredClone(providerInstances) },
+      true,
+      { homeDir, platform: "darwin" },
+    );
+    const providers = merged.providerInstances as Record<string, { environment?: unknown[] }>;
+    expect(providers.antigravity!.environment).toEqual([
+      { name: "AGY_CLI_FORCE_FILE_TOKEN_STORAGE", value: "1", sensitive: false },
+      { name: "ZDOTDIR", value: posix.join(homeDir, ".config", "zsh-agent"), sensitive: false },
+      { name: "OP_SERVICE_ACCOUNT_TOKEN", value: "", sensitive: true, valueRedacted: true },
+    ]);
+    expect(providers.opencode!.environment).toEqual([
+      {
+        name: "BASH_ENV",
+        value: posix.join(homeDir, ".config", "shell", "bash-agent-env.sh"),
+        sensitive: false,
+      },
+      { name: "OP_SERVICE_ACCOUNT_TOKEN", value: "", sensitive: true, valueRedacted: true },
+    ]);
+    expect(providers.claudeAgent!.environment).toEqual([
+      { name: "KEEP", value: "1", sensitive: false },
+      { name: "OP_SERVICE_ACCOUNT_TOKEN", value: "", sensitive: true, valueRedacted: true },
+    ]);
+    expect(providers.codex!.environment).toEqual([
+      { name: "OP_SERVICE_ACCOUNT_TOKEN", value: "", sensitive: true, valueRedacted: true },
+    ]);
+
+    const linuxProviders = {
+      antigravity: {
+        driver: "antigravity",
+        environment: [{ name: "AGY_CLI_FORCE_FILE_TOKEN_STORAGE", value: "1", sensitive: false }],
+      },
+      opencode: { driver: "opencode" },
+    };
+    const linuxMerged = mergeT3Settings(
+      { providerInstances: linuxProviders },
+      { providerInstances: structuredClone(linuxProviders) },
+      true,
+      { homeDir, platform: "linux" },
+    );
+    const linuxResult = linuxMerged.providerInstances as Record<
+      string,
+      { environment?: unknown[] }
+    >;
+    expect(linuxResult.antigravity!.environment).toEqual([
+      { name: "AGY_CLI_FORCE_FILE_TOKEN_STORAGE", value: "1", sensitive: false },
+      { name: "OP_SERVICE_ACCOUNT_TOKEN", value: "", sensitive: true, valueRedacted: true },
+    ]);
+    expect(linuxResult.opencode!.environment).toEqual([
+      { name: "OP_SERVICE_ACCOUNT_TOKEN", value: "", sensitive: true, valueRedacted: true },
+    ]);
+  });
+
   test("mergeT3Keybindings replaces in-place by (command, when), dedupes extras, preserves unmanaged, appends unseen", () => {
     const existing = [
       { key: "cmd+1", command: "unmanaged.first" },
@@ -288,7 +364,21 @@ describe("mergeManaged end-to-end", () => {
     const t3Settings = JSON.parse(t3SettingsRaw) as {
       providerInstances: Record<string, { environment: unknown[] }>;
     };
+    expect(t3Settings.providerInstances.antigravity!.environment).toEqual([
+      { name: "AGY_CLI_FORCE_FILE_TOKEN_STORAGE", value: "1", sensitive: false },
+      {
+        name: "ZDOTDIR",
+        value: posix.join(homeDir, ".config", "zsh-agent"),
+        sensitive: false,
+      },
+      { name: "OP_SERVICE_ACCOUNT_TOKEN", value: "", sensitive: true, valueRedacted: true },
+    ]);
     expect(t3Settings.providerInstances.opencode!.environment).toEqual([
+      {
+        name: "BASH_ENV",
+        value: posix.join(homeDir, ".config", "shell", "bash-agent-env.sh"),
+        sensitive: false,
+      },
       { name: "OP_SERVICE_ACCOUNT_TOKEN", value: "", sensitive: true, valueRedacted: true },
     ]);
 

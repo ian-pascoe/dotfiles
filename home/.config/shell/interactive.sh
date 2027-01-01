@@ -268,6 +268,13 @@ _run_with_agent_op_token() {
   fi
 }
 if command -v agy &>/dev/null; then
+  _run_agy() {
+    if [ -f "$HOME/.config/zsh-agent/.zshenv" ]; then
+      _run_with_agent_op_token env "ZDOTDIR=${ZDOTDIR:-$HOME/.config/zsh-agent}" "$@"
+    else
+      _run_with_agent_op_token "$@"
+    fi
+  }
   # Inside Tern's ACP chat integration, `agy acp` starts new sessions in
   # `default` mode instead of the TUI's `auto` default; pass `--mode auto`
   # through `tern acp` unless the caller picked a mode or opted out of TSP.
@@ -287,17 +294,23 @@ if command -v agy &>/dev/null; then
         esac
       done
       if [ "$_has_mode" -eq 0 ]; then
-        _run_with_agent_op_token "$TERN_ACP" acp --typed=agy --mode auto "$@"
+        _run_agy "$TERN_ACP" acp --typed=agy --mode auto "$@"
       else
-        _run_with_agent_op_token "$TERN_ACP" acp --typed=agy "$@"
+        _run_agy "$TERN_ACP" acp --typed=agy "$@"
       fi
     else
-      _run_with_agent_op_token agy "$@"
+      _run_agy agy "$@"
     fi
   }
 fi
 if command -v opencode &>/dev/null; then
-  opencode() { _run_with_agent_op_token opencode "$@"; }
+  opencode() {
+    if [ -f "$HOME/.config/shell/bash-agent-env.sh" ]; then
+      _run_with_agent_op_token env "BASH_ENV=${BASH_ENV:-$HOME/.config/shell/bash-agent-env.sh}" opencode "$@"
+    else
+      _run_with_agent_op_token opencode "$@"
+    fi
+  }
 fi
 if command -v pi &>/dev/null; then
   pi() { _run_with_agent_op_token pi "$@"; }
