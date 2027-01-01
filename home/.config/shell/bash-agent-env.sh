@@ -23,7 +23,9 @@ if [ -z "${HOME:-}" ] || [ "${HOME}" = "~" ]; then
   esac
   unset _bash_agent_env_source
 fi
-export HOME
+if [ -n "${HOME:-}" ] && [ "${HOME}" != "~" ]; then
+  export HOME
+fi
 
 ## User Profile
 if [ -n "${HOME:-}" ] && [ -f "$HOME/.profile" ]; then

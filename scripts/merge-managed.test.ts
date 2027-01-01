@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, posix } from "node:path";
 import { afterEach, describe, expect, test } from "vite-plus/test";
 import {
   mergeManaged,
@@ -194,13 +194,13 @@ describe("merge-managed unit helpers", () => {
     const providers = merged.providerInstances as Record<string, { environment?: unknown[] }>;
     expect(providers.antigravity!.environment).toEqual([
       { name: "AGY_CLI_FORCE_FILE_TOKEN_STORAGE", value: "1", sensitive: false },
-      { name: "ZDOTDIR", value: join(homeDir, ".config", "zsh-agent"), sensitive: false },
+      { name: "ZDOTDIR", value: posix.join(homeDir, ".config", "zsh-agent"), sensitive: false },
       { name: "OP_SERVICE_ACCOUNT_TOKEN", value: "", sensitive: true, valueRedacted: true },
     ]);
     expect(providers.opencode!.environment).toEqual([
       {
         name: "BASH_ENV",
-        value: join(homeDir, ".config", "shell", "bash-agent-env.sh"),
+        value: posix.join(homeDir, ".config", "shell", "bash-agent-env.sh"),
         sensitive: false,
       },
       { name: "OP_SERVICE_ACCOUNT_TOKEN", value: "", sensitive: true, valueRedacted: true },
@@ -368,7 +368,7 @@ describe("mergeManaged end-to-end", () => {
       { name: "AGY_CLI_FORCE_FILE_TOKEN_STORAGE", value: "1", sensitive: false },
       {
         name: "ZDOTDIR",
-        value: join(homeDir, ".config", "zsh-agent"),
+        value: posix.join(homeDir, ".config", "zsh-agent"),
         sensitive: false,
       },
       { name: "OP_SERVICE_ACCOUNT_TOKEN", value: "", sensitive: true, valueRedacted: true },
@@ -376,7 +376,7 @@ describe("mergeManaged end-to-end", () => {
     expect(t3Settings.providerInstances.opencode!.environment).toEqual([
       {
         name: "BASH_ENV",
-        value: join(homeDir, ".config", "shell", "bash-agent-env.sh"),
+        value: posix.join(homeDir, ".config", "shell", "bash-agent-env.sh"),
         sensitive: false,
       },
       { name: "OP_SERVICE_ACCOUNT_TOKEN", value: "", sensitive: true, valueRedacted: true },

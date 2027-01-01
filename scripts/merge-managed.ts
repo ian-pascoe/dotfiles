@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export interface MergeManagedOptions {
@@ -311,13 +311,13 @@ export function mergeT3Settings(
       nextProviders,
       "antigravity",
       "ZDOTDIR",
-      join(options.homeDir, ".config", "zsh-agent"),
+      posix.join(options.homeDir, ".config", "zsh-agent"),
     );
     upsertProviderEnvironment(
       nextProviders,
       "opencode",
       "BASH_ENV",
-      join(options.homeDir, ".config", "shell", "bash-agent-env.sh"),
+      posix.join(options.homeDir, ".config", "shell", "bash-agent-env.sh"),
     );
     next.providerInstances = nextProviders;
   }
