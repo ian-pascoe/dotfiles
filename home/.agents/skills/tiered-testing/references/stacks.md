@@ -48,6 +48,7 @@ Keep existing production paths as they are (for example `apps/*/test/` and `infr
 - **Linter / formatter (`oxlint`, ESLint, `vite.config.ts`)**:
   - `oxlint`: add `"verify"` to `ignorePatterns` in `.oxlintrc.json` (or `lint.ignorePatterns` in `vite.config.ts`).
   - ESLint flat config: add `{ ignores: ["verify/**"] }`.
+  - Vite+ formatter (`vp fmt --check`): add `"verify/**"` to `fmt.ignorePatterns` in `vite.config.ts`, and mirror that exclusion in custom `--changed` check/format filters.
 - **Vitest / Vite+ root exclusion** — spread default excludes so `node_modules/` and `dist/` stay excluded:
 
   ```ts
@@ -64,9 +65,10 @@ Keep existing production paths as they are (for example `apps/*/test/` and `infr
   });
   ```
 
-- **`verify/vitest.config.ts`** — keep `configDefaults.exclude` intact so `node_modules/` never leaks in:
+- **`verify/vitest.config.ts`** — keep `configDefaults.exclude` intact so `node_modules/` never leaks in. In strict pnpm + Vite+ workspaces (where `vitest` is not hoisted at root), import from `"vite-plus/test/config"` here and `"vite-plus/test"` in verify proofs so module resolution finds Vite+'s bundled Vitest instead of throwing `ERR_MODULE_NOT_FOUND`; non-Vite+ repos use `"vitest/config"` and `"vitest"`:
 
   ```ts
+  // Vite+: import { configDefaults, defineConfig } from "vite-plus/test/config";
   import { configDefaults, defineConfig } from "vitest/config";
 
   export default defineConfig({
@@ -82,12 +84,12 @@ Keep existing production paths as they are (for example `apps/*/test/` and `infr
   - Vite+: `"test:verify": "vp test run --config verify/vitest.config.ts"` (invoked as `pnpm test:verify verify/<file>`).
   - Vitest: `"test:verify": "vitest run --config verify/vitest.config.ts"` (invoked as `pnpm test:verify verify/<file>`).
   - Bun: `"test:verify": "bun test"` (invoked as `bun test verify/<file>`).
-- **Optional local prune script**:
+- **Optional local prune script** (ESM-safe on Node 24/26 in both `"type": "module"` and CJS repos; skips missing `verify/`, symlinks, directories, scaffolding, and invalid calendar dates):
 
   ```json
   {
     "scripts": {
-      "prune:verify": "node -e \"const fs=require('fs'),p=require('path');const cut=Date.now()-30*864e5;for(const f of fs.readdirSync('verify')){const m=f.match(/^(\\d{4}-\\d{2}-\\d{2})-/);if(m&&Date.parse(m[1])<cut)fs.unlinkSync(p.join('verify',f));}\""
+      "prune:verify": "node --input-type=module -e \"import fs from 'node:fs'; import path from 'node:path'; if (!fs.existsSync('verify')) process.exit(0); const cut = Date.now() - 30 * 864e5; for (const f of fs.readdirSync('verify')) { const m = f.match(/^(\\d{4}-\\d{2}-\\d{2})-/); if (!m) continue; const d = new Date(m[1] + 'T00:00:00Z'); if (!Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === m[1] && d.getTime() < cut) { const fp = path.join('verify', f); if (fs.lstatSync(fp).isFile()) fs.unlinkSync(fp); } }\""
     }
   }
   ```
@@ -105,6 +107,14 @@ Keep existing workspace tests (`crates/*/tests/`, `tests/`) intact. Make `verify
   exclude = ["verify"]
   ```
 
+- **Root `.gitignore`**:
+
+  ```gitignore
+  /verify/Cargo.lock
+  ```
+
+  Gitignoring `/verify/Cargo.lock` prevents routine lockfile and `release-please` churn.
+
 - **`verify/Cargo.toml`**:
 
   ```toml
@@ -115,9 +125,11 @@ Keep existing workspace tests (`crates/*/tests/`, `tests/`) intact. Make `verify
   publish = false
 
   [dev-dependencies]
-  # Depend on workspace crates by relative path:
+  # Depend on library workspace crates by relative path:
   # my-crate = { path = "../crates/my-crate" }
   ```
+
+  List only workspace crates with a `lib` target in `[dev-dependencies]`; binary-only crates cannot be listed there, so test them by invoking the built binary.
 
 - **`verify/src/lib.rs`** (empty file): required so Cargo parses `verify/Cargo.toml` cleanly when `verify/tests/` is empty (after Setup cleanup or TTL pruning).
 - **`verify/.cargo/config.toml`**:
@@ -129,7 +141,7 @@ Keep existing workspace tests (`crates/*/tests/`, `tests/`) intact. Make `verify
 
   Cargo reads `.cargo/config.toml` relative to `cwd`, not `--manifest-path`. Keep this file for commands run inside `verify/`, and pass `--target-dir target` explicitly when invoking Cargo from the repo root.
 
-- **Proof layout**: place each proof at `verify/tests/YYYY-MM-DD-<slug>.rs` (Cargo compiles it as its own integration test binary, isolated from sibling files; verified on `cargo`/`rustc` 1.101.0 that digit-prefixed stems compile cleanly).
+- **Proof layout**: set **Verify path:** to `verify/tests/` in `docs/agents/testing.md` (inside the excluded `verify/` Cargo package) and place each proof at `verify/tests/YYYY-MM-DD-<slug>.rs` (Cargo compiles it as its own integration test binary, isolated from sibling files; verified on `cargo`/`rustc` 1.101.0 that digit-prefixed stems compile cleanly).
 - **Targeted verify command**:
 
   ```sh

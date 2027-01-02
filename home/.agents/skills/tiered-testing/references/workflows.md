@@ -33,6 +33,7 @@ env:
 jobs:
   prune:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,7 +66,7 @@ jobs:
           }
 
           while IFS= read -r -d '' file; do
-            rel="${file#${VERIFY_DIR}/}"
+            rel="${file#"${VERIFY_DIR}"/}"
             if is_scaffolding "$rel"; then
               continue
             fi
@@ -109,7 +110,7 @@ jobs:
           remote_exists=false
           if git ls-remote --exit-code --heads origin "$PRUNE_BRANCH" >/dev/null 2>&1; then
             remote_exists=true
-            git fetch origin "$PRUNE_BRANCH"
+            git fetch origin "refs/heads/${PRUNE_BRANCH}:refs/remotes/origin/${PRUNE_BRANCH}"
           fi
 
           git checkout -B "$PRUNE_BRANCH"
@@ -147,7 +148,7 @@ jobs:
 
 ## 2. Production suite PR labeler (`.github/workflows/label-prod-suite.yml`)
 
-Labels PRs that touch permanent production test suite paths (never `verify/`) with `prod-suite`, and removes the label if a later push reverts those edits. Customize `PROD_SUITE_REGEX` to match `docs/agents/testing.md`.
+Labels PRs that touch permanent production test suite paths (never `verify/`) with `prod-suite`, and removes the label if a later push reverts those edits. Customize `PROD_SUITE_REGEX` to match `docs/agents/testing.md`: use `.+\.test\.ts$` under directory roots (for example `infra/src/.+\.test\.ts$`) so nested test files match, and verify the regex against `find` output.
 
 ```yaml
 name: Label prod-suite PRs
@@ -161,7 +162,6 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
   issues: write
   pull-requests: write
 
@@ -169,13 +169,14 @@ jobs:
   label:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       REPO: ${{ github.repository }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
       LABEL_NAME: "prod-suite"
       # Adjust to match the repo's production test suite paths (must exclude verify/)
-      PROD_SUITE_REGEX: '^(tests/|crates/[^/]+/tests/|apps/[^/]+/test/|infra/src/[^/]+\.test\.ts$)'
+      PROD_SUITE_REGEX: '^(tests/|crates/[^/]+/tests/|apps/[^/]+/test/|infra/src/.+\.test\.ts$)'
     steps:
       - name: Sync prod-suite label
         shell: bash
