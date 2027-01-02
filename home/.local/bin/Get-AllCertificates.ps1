@@ -30,9 +30,6 @@ New-Item $OutputDir -ItemType directory
 
 # Initialize CA bundle file
 $caBundlePath = "{0}\ca-bundle.crt" -f $OutputDir
-if (Test-Path $caBundlePath) {
-  Remove-Item $caBundlePath -Force
-}
 
 # Get all certificates from LocalMachine store
 $certCount = 0

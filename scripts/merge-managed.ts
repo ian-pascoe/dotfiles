@@ -1,18 +1,8 @@
-import { createHash, randomBytes } from "node:crypto";
-import {
-  chmodSync,
-  lstatSync,
-  mkdirSync,
-  readFileSync,
-  realpathSync,
-  renameSync,
-  statSync,
-  unlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { createHash } from "node:crypto";
+import { chmodSync, lstatSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, posix, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, posix, resolve } from "node:path";
+import { atomicWriteFile, isDirectExecution } from "./lib.ts";
 
 export interface MergeManagedOptions {
   homeDir?: string;
@@ -77,27 +67,23 @@ function readJsonFile(targetPath: string): unknown {
   return JSON.parse(readFileSync(targetPath, "utf8")) as unknown;
 }
 
-function parseJsonObject(raw: string | null, filePath: string): Record<string, unknown> {
-  if (raw === null || raw.trim() === "") return {};
-  let parsed: unknown;
+function parseJson(raw: string | null, filePath: string): unknown {
+  if (raw === null || raw.trim() === "") return undefined;
   try {
-    parsed = JSON.parse(raw) as unknown;
+    return JSON.parse(raw) as unknown;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(`Failed to parse JSON in ${filePath}: ${message}`);
   }
+}
+
+function parseJsonObject(raw: string | null, filePath: string): Record<string, unknown> {
+  const parsed = parseJson(raw, filePath);
   return isPlainObject(parsed) ? parsed : {};
 }
 
 function parseJsonArray(raw: string | null, filePath: string): unknown[] {
-  if (raw === null || raw.trim() === "") return [];
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw) as unknown;
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`Failed to parse JSON in ${filePath}: ${message}`);
-  }
+  const parsed = parseJson(raw, filePath);
   return Array.isArray(parsed) ? parsed : [];
 }
 
@@ -131,32 +117,6 @@ function readOpToken(homeDir: string): string | null {
     return trimmed.length > 0 ? trimmed : null;
   } catch {
     return null;
-  }
-}
-
-function atomicWriteFile(
-  targetPath: string,
-  content: Buffer | string,
-  platform: NodeJS.Platform,
-  mode?: number,
-): void {
-  const dir = dirname(targetPath);
-  mkdirSync(dir, { recursive: true });
-  const tmpPath = `${targetPath}.${process.pid}.${randomBytes(6).toString("hex")}.tmp`;
-  try {
-    const buffer = typeof content === "string" ? Buffer.from(content, "utf8") : content;
-    writeFileSync(tmpPath, buffer, mode !== undefined ? { mode } : undefined);
-    if (platform !== "win32" && mode !== undefined) {
-      chmodSync(tmpPath, mode);
-    }
-    renameSync(tmpPath, targetPath);
-  } catch (error) {
-    try {
-      unlinkSync(tmpPath);
-    } catch {
-      // Ignore cleanup failure if temp file was never created.
-    }
-    throw error;
   }
 }
 
@@ -679,19 +639,6 @@ function main(argv: string[]): void {
   mergeManaged({ diff });
 }
 
-function isDirectExecution(): boolean {
-  if (!process.argv[1]) return false;
-  try {
-    const selfPath = realpathSync(fileURLToPath(import.meta.url));
-    const entryPath = realpathSync(process.argv[1]);
-    return process.platform === "win32"
-      ? selfPath.toLowerCase() === entryPath.toLowerCase()
-      : selfPath === entryPath;
-  } catch {
-    return false;
-  }
-}
-
-if (isDirectExecution()) {
+if (isDirectExecution(import.meta.url)) {
   main(process.argv.slice(2));
 }

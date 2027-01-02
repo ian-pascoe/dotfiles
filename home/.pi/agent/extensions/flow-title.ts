@@ -24,7 +24,7 @@ function projectName() {
   return path.basename(process.cwd()) || "session";
 }
 
-function renderHeader(theme: Theme, width: number, _phase: number, subtitleText: string) {
+function renderHeader(theme: Theme, width: number, subtitleText: string) {
   const lines = TITLE_LINES.map((line) => theme.fg(TITLE_COLOR, center(line, width)));
   const subtitle = center(subtitleText, width);
 
@@ -40,7 +40,7 @@ export default function (pi: ExtensionAPI) {
       requestRender = () => tui.requestRender();
       return {
         render(width: number) {
-          return renderHeader(theme, width, 0, `${currentModelId} · ${projectName()}`);
+          return renderHeader(theme, width, `${currentModelId} · ${projectName()}`);
         },
         invalidate() {
           tui.requestRender();

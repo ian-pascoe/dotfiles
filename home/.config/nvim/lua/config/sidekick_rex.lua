@@ -1,4 +1,5 @@
 local Config = require('sidekick.config')
+local Common = require('config.sidekick_common')
 local Mux = require('config.sidekick_mux')
 local Procs = require('sidekick.cli.procs')
 local Util = require('sidekick.util')
@@ -59,28 +60,25 @@ function M.sessions()
   local pids = Mux.programs(cmds)
   local procs = Procs.new()
   local tools = Config.tools()
-
-  local sessions = {} ---@type sidekick.cli.session.State[]
-  for _, block in ipairs(list) do
-    local program = pids[block.block_id]
-    if program then
-      for _, tool in pairs(tools) do
-        if Mux.find_tool(tool, program.pid, procs) then
-          sessions[#sessions + 1] = {
-            id = 'rex:' .. block.block_id,
-            cwd = program.cwd or vim.fn.getcwd(),
-            tool = tool,
-            rex_session_id = block.session_id,
-            rex_block_id = block.block_id,
-            mux_session = block.session,
-            pids = Procs.pids(program.pid),
-          }
-          break
-        end
-      end
+  return Common.find_sessions(
+    list,
+    function(_, block)
+      return pids[block.block_id]
+    end,
+    tools,
+    procs,
+    function(_, block, tool, program)
+      return {
+        id = 'rex:' .. block.block_id,
+        cwd = program.cwd or vim.fn.getcwd(),
+        tool = tool,
+        rex_session_id = block.session_id,
+        rex_block_id = block.block_id,
+        mux_session = block.session,
+        pids = Procs.pids(program.pid),
+      }
     end
-  end
-  return sessions
+  )
 end
 
 ---@return boolean

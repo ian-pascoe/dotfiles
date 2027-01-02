@@ -1,4 +1,5 @@
 local Config = require('sidekick.config')
+local Common = require('config.sidekick_common')
 local Mux = require('config.sidekick_mux')
 local Procs = require('sidekick.cli.procs')
 local Util = require('sidekick.util')
@@ -51,27 +52,24 @@ function M.sessions()
   local pids = Mux.programs(cmds)
   local procs = Procs.new()
   local tools = Config.tools()
-
-  local sessions = {} ---@type sidekick.cli.session.State[]
-  for _, pane in ipairs(list) do
-    local shell = pids[pane.id]
-    if shell then
-      for _, tool in pairs(tools) do
-        if Mux.find_tool(tool, shell.pid, procs) then
-          sessions[#sessions + 1] = {
-            id = 'tern:' .. pane.id,
-            cwd = shell.cwd or pane.cwd,
-            tool = tool,
-            tern_pane_id = pane.id,
-            mux_session = pane.session,
-            pids = Procs.pids(shell.pid),
-          }
-          break
-        end
-      end
+  return Common.find_sessions(
+    list,
+    function(_, pane)
+      return pids[pane.id]
+    end,
+    tools,
+    procs,
+    function(_, pane, tool, shell)
+      return {
+        id = 'tern:' .. pane.id,
+        cwd = shell.cwd or pane.cwd,
+        tool = tool,
+        tern_pane_id = pane.id,
+        mux_session = pane.session,
+        pids = Procs.pids(shell.pid),
+      }
     end
-  end
-  return sessions
+  )
 end
 
 -- Bracketed paste, so multi-line text doesn't submit early.

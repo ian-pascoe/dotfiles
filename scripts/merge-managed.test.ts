@@ -1,16 +1,6 @@
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
-import { afterEach, describe, expect, test } from "vite-plus/test";
+import { describe, expect, test } from "vite-plus/test";
 import {
   mergeManaged,
   mergePiSettings,
@@ -18,14 +8,9 @@ import {
   mergeT3Settings,
   ternSettingsPath,
 } from "./merge-managed.js";
+import { useTempDirs } from "./test-helpers.js";
 
-const tempDirs: string[] = [];
-
-function makeTempDir(prefix: string): string {
-  const dir = mkdtempSync(join(tmpdir(), prefix));
-  tempDirs.push(dir);
-  return dir;
-}
+const makeTempDir = useTempDirs();
 
 function writeText(filePath: string, content: string): void {
   mkdirSync(dirname(filePath), { recursive: true });
@@ -34,6 +19,22 @@ function writeText(filePath: string, content: string): void {
 
 function writeJson(filePath: string, data: unknown): void {
   writeText(filePath, `${JSON.stringify(data, null, 2)}\n`);
+}
+
+function captureStdout(): {
+  stream: Pick<NodeJS.WritableStream, "write">;
+  output: () => string;
+} {
+  let out = "";
+  return {
+    stream: {
+      write(chunk: string | Uint8Array): boolean {
+        out += typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8");
+        return true;
+      },
+    },
+    output: () => out,
+  };
 }
 
 function setupRepo(repoRoot: string): void {
@@ -94,12 +95,6 @@ function setupRepo(repoRoot: string): void {
     packages: ["npm:@ff-labs/pi-fff"],
   });
 }
-
-afterEach(() => {
-  while (tempDirs.length > 0) {
-    rmSync(tempDirs.pop()!, { recursive: true, force: true });
-  }
-});
 
 describe("merge-managed unit helpers", () => {
   test("resolves Tern settings path per platform", () => {
@@ -390,21 +385,16 @@ describe("mergeManaged end-to-end", () => {
     expect(piSettings.shellPath).toBe("/opt/homebrew/bin/bash");
 
     // Second run is a clean idempotent no-op
-    let secondDiffOut = "";
+    const secondOut = captureStdout();
     const second = mergeManaged({
       homeDir,
       repoRoot,
       platform: "darwin",
       diff: true,
-      stdout: {
-        write(chunk: string | Uint8Array): boolean {
-          secondDiffOut += typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8");
-          return true;
-        },
-      },
+      stdout: secondOut.stream,
     });
     expect(second.changed).toBe(false);
-    expect(secondDiffOut).toBe("");
+    expect(secondOut.output()).toBe("");
   });
 
   test("--diff is strictly read-only and never leaks secret values", () => {
@@ -418,23 +408,18 @@ describe("mergeManaged end-to-end", () => {
       "super_secret_ops_token",
     );
 
-    let output = "";
+    const capture = captureStdout();
     const result = mergeManaged({
       homeDir,
       repoRoot,
       platform: "linux",
       diff: true,
-      stdout: {
-        write(chunk: string | Uint8Array): boolean {
-          output += typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8");
-          return true;
-        },
-      },
+      stdout: capture.stream,
     });
 
     expect(result.changed).toBe(true);
-    expect(output).toContain("value redacted");
-    expect(output).not.toContain("super_secret_ops_token");
+    expect(capture.output()).toContain("value redacted");
+    expect(capture.output()).not.toContain("super_secret_ops_token");
     expect(existsSync(join(homeDir, ".t3", "userdata", "secrets"))).toBe(false);
     expect(existsSync(join(homeDir, ".t3", "userdata", "settings.json"))).toBe(false);
     expect(existsSync(join(homeDir, ".config", "tern", "settings.json"))).toBe(false);
@@ -470,23 +455,18 @@ describe("mergeManaged end-to-end", () => {
     expect(statSync(t3SettingsPath).mode & 0o777).toBe(0o644);
 
     // --diff reports the permission drift without mutating mode
-    let diffOut = "";
+    const capture = captureStdout();
     const diffRes = mergeManaged({
       homeDir,
       repoRoot,
       platform: "darwin",
       diff: true,
-      stdout: {
-        write(chunk: string | Uint8Array): boolean {
-          diffOut += typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8");
-          return true;
-        },
-      },
+      stdout: capture.stream,
     });
     expect(diffRes.changed).toBe(true);
     expect(diffRes.targets.find((t) => t.name === "t3-settings")?.action).toBe("updated");
-    expect(diffOut).toContain("mode 0644");
-    expect(diffOut).toContain("mode 0600");
+    expect(capture.output()).toContain("mode 0644");
+    expect(capture.output()).toContain("mode 0600");
     expect(statSync(t3SettingsPath).mode & 0o777).toBe(0o644);
 
     // Apply fixes permissions back to 0600

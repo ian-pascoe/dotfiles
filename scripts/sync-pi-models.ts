@@ -1,19 +1,8 @@
 import { spawnSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  realpathSync,
-  renameSync,
-  statSync,
-  unlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { atomicWriteFile, isDirectExecution } from "./lib.ts";
 
 export interface OpCommandResult {
   status: number | null;
@@ -97,25 +86,6 @@ export function buildPiModelsJson(commissaryKey: string): string {
   return `${JSON.stringify(models, null, 2)}\n`;
 }
 
-function atomicWritePrivate(targetPath: string, content: string, platform: NodeJS.Platform): void {
-  mkdirSync(dirname(targetPath), { recursive: true });
-  const tmpPath = `${targetPath}.${process.pid}.${randomBytes(6).toString("hex")}.tmp`;
-  try {
-    writeFileSync(tmpPath, Buffer.from(content, "utf8"), { mode: 0o600 });
-    if (platform !== "win32") {
-      chmodSync(tmpPath, 0o600);
-    }
-    renameSync(tmpPath, targetPath);
-  } catch (error) {
-    try {
-      unlinkSync(tmpPath);
-    } catch {
-      // Ignore cleanup failure.
-    }
-    throw error;
-  }
-}
-
 export function syncPiModels(options: SyncPiModelsOptions = {}): SyncPiModelsResult {
   const homeDir = options.homeDir ?? homedir();
   const platform = options.platform ?? process.platform;
@@ -156,7 +126,7 @@ export function syncPiModels(options: SyncPiModelsOptions = {}): SyncPiModelsRes
   }
 
   const content = buildPiModelsJson(commissaryKey);
-  atomicWritePrivate(targetPath, content, platform);
+  atomicWriteFile(targetPath, content, platform, 0o600);
 
   return { status: "written", targetPath };
 }
@@ -166,19 +136,6 @@ function main(argv: string[]): void {
   syncPiModels({ force });
 }
 
-function isDirectExecution(): boolean {
-  if (!process.argv[1]) return false;
-  try {
-    const selfPath = realpathSync(fileURLToPath(import.meta.url));
-    const entryPath = realpathSync(process.argv[1]);
-    return process.platform === "win32"
-      ? selfPath.toLowerCase() === entryPath.toLowerCase()
-      : selfPath === entryPath;
-  } catch {
-    return false;
-  }
-}
-
-if (isDirectExecution()) {
+if (isDirectExecution(import.meta.url)) {
   main(process.argv.slice(2));
 }

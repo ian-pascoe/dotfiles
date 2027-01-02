@@ -1,16 +1,8 @@
-import { createHash, randomBytes } from "node:crypto";
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  realpathSync,
-  renameSync,
-  unlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, resolve } from "node:path";
+import { atomicWriteFile, isDirectExecution, stripTomlComment } from "./lib.ts";
 
 export interface WallpaperEntry {
   variant: string;
@@ -37,30 +29,6 @@ export interface SyncWallpapersResult {
 }
 
 const DEFAULT_REPO_ROOT = resolve(import.meta.dirname, "..");
-
-function stripTomlComment(line: string): string {
-  let quote: '"' | "'" | null = null;
-  let escaped = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i]!;
-    if (quote === '"') {
-      if (escaped) {
-        escaped = false;
-      } else if (ch === "\\") {
-        escaped = true;
-      } else if (ch === '"') {
-        quote = null;
-      }
-    } else if (quote === "'") {
-      if (ch === "'") quote = null;
-    } else if (ch === '"' || ch === "'") {
-      quote = ch;
-    } else if (ch === "#") {
-      return line.slice(0, i);
-    }
-  }
-  return line;
-}
 
 function parseTomlString(input: string, start: number): { value: string; next: number } {
   const quote = input[start];
@@ -233,22 +201,6 @@ function shouldSkip(
   return null;
 }
 
-function atomicWriteBuffer(dst: string, data: Buffer): void {
-  mkdirSync(dirname(dst), { recursive: true });
-  const tmp = `${dst}.${process.pid}.${randomBytes(6).toString("hex")}.tmp`;
-  try {
-    writeFileSync(tmp, data);
-    renameSync(tmp, dst);
-  } catch (error) {
-    try {
-      unlinkSync(tmp);
-    } catch {
-      // Ignore cleanup errors.
-    }
-    throw error;
-  }
-}
-
 export async function syncWallpapers(
   options: SyncWallpapersOptions = {},
 ): Promise<SyncWallpapersResult> {
@@ -302,7 +254,7 @@ export async function syncWallpapers(
             );
           }
         }
-        atomicWriteBuffer(item.dst, buf);
+        atomicWriteFile(item.dst, buf);
         downloaded.push(item.dst);
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
@@ -321,25 +273,8 @@ export async function syncWallpapers(
   return { skipped: false, downloaded, existing };
 }
 
-async function main(): Promise<void> {
-  await syncWallpapers();
-}
-
-function isDirectExecution(): boolean {
-  if (!process.argv[1]) return false;
-  try {
-    const selfPath = realpathSync(fileURLToPath(import.meta.url));
-    const entryPath = realpathSync(process.argv[1]);
-    return process.platform === "win32"
-      ? selfPath.toLowerCase() === entryPath.toLowerCase()
-      : selfPath === entryPath;
-  } catch {
-    return false;
-  }
-}
-
-if (isDirectExecution()) {
-  main().catch((error: unknown) => {
+if (isDirectExecution(import.meta.url)) {
+  syncWallpapers().catch((error: unknown) => {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;
   });

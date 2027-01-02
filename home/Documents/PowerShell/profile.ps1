@@ -12,20 +12,12 @@ if (Test-Command -Name "Fix-ScreenReader") {
 }
 
 # Import Modules and External Profiles
-if (-not (Get-Module -ListAvailable -Name PSReadLine)) {
-  Install-Module -Name PSReadLine -Scope CurrentUser -Force -AllowClobber -ErrorAction SilentlyContinue
+foreach ($moduleName in @("PSReadLine", "Terminal-Icons", "PowerShell-Yaml")) {
+  if (-not (Get-Module -ListAvailable -Name $moduleName)) {
+    Install-Module -Name $moduleName -Scope CurrentUser -Force -AllowClobber -ErrorAction SilentlyContinue
+  }
+  Import-Module $moduleName -ErrorAction SilentlyContinue
 }
-Import-Module PSReadLine -ErrorAction SilentlyContinue
-
-if (-not (Get-Module -ListAvailable -Name Terminal-Icons)) {
-  Install-Module -Name Terminal-Icons -Scope CurrentUser -Force -AllowClobber -ErrorAction SilentlyContinue
-}
-Import-Module Terminal-Icons -ErrorAction SilentlyContinue
-
-if (-not (Get-Module -ListAvailable -Name PowerShell-Yaml)) {
-  Install-Module -Name PowerShell-Yaml -Scope CurrentUser -Force -AllowClobber -ErrorAction SilentlyContinue
-}
-Import-Module PowerShell-Yaml -ErrorAction SilentlyContinue
 
 Import-Module gsudoModule -ErrorAction SilentlyContinue
 
@@ -45,43 +37,15 @@ function Write-Log {
     return
   }
 
-  $color = switch ($Level) {
-    "Info" {
-      "Cyan" 
-    }
-    "Success" {
-      "Green" 
-    }
-    "Warning" {
-      "Yellow" 
-    }
-    "Error" {
-      "Red" 
-    }
-    "Debug" {
-      "Blue" 
-    }
+  $styles = @{
+    Info = @{ Color = "Cyan"; Prefix = "[INFO]" }
+    Success = @{ Color = "Green"; Prefix = "[SUCCESS]" }
+    Warning = @{ Color = "Yellow"; Prefix = "[WARNING]" }
+    Error = @{ Color = "Red"; Prefix = "[ERROR]" }
+    Debug = @{ Color = "Blue"; Prefix = "[DEBUG]" }
   }
-  
-  $prefix = switch ($Level) {
-    "Info" {
-      "[INFO]" 
-    }
-    "Success" {
-      "[SUCCESS]" 
-    }
-    "Warning" {
-      "[WARNING]" 
-    }
-    "Error" {
-      "[ERROR]" 
-    }
-    "Debug" {
-      "[DEBUG]" 
-    }
-  }
-  
-  Write-Host "$prefix $Message" -ForegroundColor $color
+  $style = $styles[$Level]
+  Write-Host "$($style.Prefix) $Message" -ForegroundColor $style.Color
 }
 
 function Invoke-WithErrorHandling {
@@ -291,20 +255,6 @@ if (Test-Command -Name "yazi") {
 
 # File System Utilities
 function touch {
-  <#
-  .SYNOPSIS
-    Creates an empty file or updates the timestamp of an existing file.
-  
-  .DESCRIPTION
-    Similar to Unix touch command. Creates a new empty file if it doesn't exist,
-    or updates the last write time if it does exist.
-  
-  .PARAMETER file
-    Path to the file to create or touch.
-  
-  .EXAMPLE
-    touch myfile.txt
-  #>
   param(
     [Parameter(Mandatory=$true)]
     [string]$file
@@ -313,31 +263,6 @@ function touch {
 }
 
 function New-Link {
-  <#
-  .SYNOPSIS
-    Creates a hard link or symbolic link.
-  
-  .DESCRIPTION
-    Creates a file system link (hard link or symbolic link) from a target to a link location.
-  
-  .PARAMETER Target
-    The target file or directory path.
-  
-  .PARAMETER Link
-    The link path to create.
-  
-  .PARAMETER Force
-    If specified, removes existing link before creating new one.
-  
-  .PARAMETER LinkType
-    Type of link to create: HardLink or SymbolicLink.
-  
-  .EXAMPLE
-    New-Link -Target "C:\source.txt" -Link "C:\link.txt"
-  
-  .EXAMPLE
-    New-Link -Target "C:\source" -Link "C:\link" -LinkType SymbolicLink -Force
-  #>
   param(
     [string]$Target,
     [string]$Link,
@@ -350,59 +275,8 @@ function New-Link {
   }
   New-Item -Path $Link -ItemType $LinkType -Value $Target
 }
-function New-Symlink {
-  <#
-  .SYNOPSIS
-    Creates a symbolic link.
-  
-  .DESCRIPTION
-    Wrapper around New-Link specifically for creating symbolic links.
-  
-  .PARAMETER Target
-    The target file or directory path.
-  
-  .PARAMETER Link
-    The symbolic link path to create.
-  
-  .PARAMETER Force
-    If specified, removes existing link before creating new one.
-  
-  .EXAMPLE
-    New-Symlink -Target "C:\source" -Link "C:\link"
-  #>
-  param(
-    [string]$Target,
-    [string]$Link,
-    [switch]$Force = $false
-  )
-  New-Link -Target $Target -Link $Link -LinkType SymbolicLink -Force:$Force
-}
+
 function ln {
-  <#
-  .SYNOPSIS
-    Unix-style ln command for creating links.
-  
-  .DESCRIPTION
-    Creates hard links or symbolic links using Unix-style syntax.
-  
-  .PARAMETER target
-    The target file or directory path.
-  
-  .PARAMETER link
-    The link path to create.
-  
-  .PARAMETER f
-    Force - removes existing link before creating new one.
-  
-  .PARAMETER s
-    Symbolic - creates a symbolic link instead of a hard link.
-  
-  .EXAMPLE
-    ln source.txt link.txt
-  
-  .EXAMPLE
-    ln -s source link -f
-  #>
   param(
     [Parameter(Mandatory=$true)]
     [string]$target,
@@ -419,34 +293,6 @@ function ln {
 }
 
 function rm {
-  <#
-  .SYNOPSIS
-    Unix-style rm command for removing files and directories.
-  
-  .DESCRIPTION
-    Removes files and directories with Unix-style flags.
-  
-  .PARAMETER Path
-    Path(s) to remove.
-  
-  .PARAMETER r
-    Recursive - removes directories and their contents.
-  
-  .PARAMETER f
-    Force - suppresses confirmation prompts and errors.
-  
-  .PARAMETER rf
-    Combined recursive and force flags.
-  
-  .PARAMETER fr
-    Combined force and recursive flags (same as -rf).
-  
-  .EXAMPLE
-    rm file.txt
-  
-  .EXAMPLE
-    rm -rf directory/
-  #>
   param(
     [Parameter(Mandatory=$true, Position=0)]
     [string[]]$Path,
@@ -465,33 +311,10 @@ function rm {
 }
 
 function df {
-  <#
-  .SYNOPSIS
-    Displays disk space usage information.
-  
-  .DESCRIPTION
-    Shows information about all mounted volumes, similar to Unix df command.
-  
-  .EXAMPLE
-    df
-  #>
   Get-Volume
 }
 
 function unzip {
-  <#
-  .SYNOPSIS
-    Extracts a zip archive to the current directory.
-  
-  .DESCRIPTION
-    Extracts the contents of a zip file to the current working directory.
-  
-  .PARAMETER file
-    Name of the zip file to extract.
-  
-  .EXAMPLE
-    unzip archive.zip
-  #>
   param(
     [Parameter(Mandatory=$true)]
     [string]$file
@@ -502,95 +325,44 @@ function unzip {
 }
 
 function trash {
-  <#
-  .SYNOPSIS
-    Moves a file or directory to the Recycle Bin.
-  
-  .DESCRIPTION
-    Safely deletes items by moving them to the Recycle Bin instead of permanently removing them.
-  
-  .PARAMETER path
-    Path to the file or directory to move to Recycle Bin.
-  
-  .EXAMPLE
-    trash oldfile.txt
-  
-  .EXAMPLE
-    trash C:\temp\olddir
-  #>
   param(
     [Parameter(Mandatory=$true)]
     [string]$path
   )
   $fullPath = (Resolve-Path -Path $path).Path
+  $item = Get-Item $fullPath
+  $parentPath = if ($item.PSIsContainer) { $item.Parent.FullName } else { $item.DirectoryName }
 
-  if (Test-Path $fullPath) {
-    $item = Get-Item $fullPath
+  $shell = New-Object -ComObject 'Shell.Application'
+  $shellItem = $shell.NameSpace($parentPath).ParseName($item.Name)
 
-    if ($item.PSIsContainer) {
-      # Handle directory
-      $parentPath = $item.Parent.FullName
-    } else {
-      # Handle file
-      $parentPath = $item.DirectoryName
-    }
-
-    $shell = New-Object -ComObject 'Shell.Application'
-    $shellItem = $shell.NameSpace($parentPath).ParseName($item.Name)
-
-    if ($shellItem) {
-      $shellItem.InvokeVerb('delete')
-      Write-Log -Message "Item '$fullPath' has been moved to the Recycle Bin." -Level Success
-    } else {
-      Write-Log -Message "Error: Could not find the item '$fullPath' to trash." -Level Error
-    }
+  if ($shellItem) {
+    $shellItem.InvokeVerb('delete')
+    Write-Log -Message "Item '$fullPath' has been moved to the Recycle Bin." -Level Success
   } else {
-    Write-Log -Message "Error: Item '$fullPath' does not exist." -Level Error
+    Write-Log -Message "Error: Could not find the item '$fullPath' to trash." -Level Error
   }
 }
 
+function Get-WslDistro {
+  if ($env:WSL_DISTRO) {
+    return $env:WSL_DISTRO
+  }
+  return "Debian"
+}
+
 function Get-WSLPath {
-  <#
-  .SYNOPSIS
-    Converts a Windows path to a WSL path.
-  
-  .DESCRIPTION
-    Translates Windows-style paths to WSL/Unix-style paths using the specified
-    WSL distribution (Debian, or the WSL_DISTRO environment variable).
-  
-  .PARAMETER windowsPath
-    The Windows path to convert.
-  
-  .EXAMPLE
-    Get-WSLPath "C:\Users\username\Documents"
-  #>
   param(
     [Parameter(Mandatory=$true)]
     [string]$windowsPath
   )
-  $distro = if ($env:WSL_DISTRO) {
-    $env:WSL_DISTRO 
-  } else {
-    "Debian" 
-  }
   $escapedPath = $windowsPath.Replace('\', '\\')
-  $wslPath = wsl -d $distro -- wslpath -a "$escapedPath"
+  $wslPath = wsl -d (Get-WslDistro) -- wslpath -a "$escapedPath"
   return $wslPath
 }
 
 # Network Utilities
 function Get-PubIP {
-  <#
-  .SYNOPSIS
-    Gets the public IP address of the current machine.
-  
-  .DESCRIPTION
-    Queries an external service to determine the public IP address.
-    Includes timeout and error handling for network issues.
-  
-  .EXAMPLE
-    Get-PubIP
-  #>
   try {
     (Invoke-WebRequest -Uri http://ifconfig.me/ip -TimeoutSec 10 -ErrorAction Stop).Content
   } catch {
@@ -600,18 +372,18 @@ function Get-PubIP {
 }
 
 function flushdns {
-  <#
-  .SYNOPSIS
-    Clears the DNS client cache.
-  
-  .DESCRIPTION
-    Flushes the DNS resolver cache, useful when DNS changes aren't being picked up.
-  
-  .EXAMPLE
-    flushdns
-  #>
   Clear-DnsClientCache
   Write-Log -Message "DNS has been flushed" -Level Success
+}
+
+function Assert-Administrator {
+  param(
+    [string]$Action = "perform this operation"
+  )
+  $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+  if (-not $isAdmin) {
+    throw "Administrator privileges required to $Action"
+  }
 }
 
 # Environment Utilities
@@ -635,12 +407,6 @@ function Get-EffectiveEnvironmentValue {
   
   .PARAMETER ForceMerge
     Forces merge mode even if variable doesn't appear to be a list.
-  
-  .EXAMPLE
-    Get-EffectiveEnvironmentValue -Name 'PATH'
-  
-  .EXAMPLE
-    Get-EffectiveEnvironmentValue -Name 'JAVA_HOME'
   #>
   [CmdletBinding()]
   param(
@@ -658,15 +424,11 @@ function Get-EffectiveEnvironmentValue {
 
   try {
     $nameUpper = $Name.ToUpperInvariant()
-
-    # Read 3 scopes
     $proc  = [Environment]::GetEnvironmentVariable($Name, 'Process')
     $user  = [Environment]::GetEnvironmentVariable($Name, 'User')
     $mach  = [Environment]::GetEnvironmentVariable($Name, 'Machine')
 
-    # Decide merge vs scalar
     $explicitMergeUpper = $ExplicitMergeNames | ForEach-Object { $_.ToUpperInvariant() }
-    
     if ($nameUpper -in $explicitMergeUpper) {
       $shouldMerge = $true
     } elseif ($ForceMerge) {
@@ -682,14 +444,10 @@ function Get-EffectiveEnvironmentValue {
           $containsList = $true
           break
         }
-        if ($containsList) {
-          break 
-        }
       }
       $shouldMerge = $containsList
     }
 
-    # SCALAR MODE
     if (-not $shouldMerge) {
       if ($proc) {
         return $proc 
@@ -755,12 +513,6 @@ function Set-EnvironmentVariable {
   
   .PARAMETER Level
     The scope to persist to (User or Machine). Only used when -Persist is specified.
-  
-  .EXAMPLE
-    Set-EnvironmentVariable -Name 'MY_VAR' -Value 'test'
-  
-  .EXAMPLE
-    Set-EnvironmentVariable -Name 'MY_VAR' -Value 'test' -Persist -Level User
   #>
   [CmdletBinding(SupportsShouldProcess)]
   param(
@@ -783,29 +535,20 @@ function Set-EnvironmentVariable {
     }
 
     if ($Persist) {
-      # Check for admin rights if setting Machine level
       if ($Level -eq 'Machine') {
-        $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-        if (-not $isAdmin) {
-          throw "Administrator privileges required to set Machine-level environment variables"
-        }
+        Assert-Administrator -Action "set Machine-level environment variables"
       }
 
       if ($PSCmdlet.ShouldProcess("$Level level", "Set environment variable '$Name' = '$Value'")) {
-        # Persist to the chosen scope
         [Environment]::SetEnvironmentVariable($Name, $Value, $Level)
         Write-Log -Message "Set $Level-level '$Name' = '$Value'" -Level Info
 
-        # Recompute the effective value
         $effective = Get-EffectiveEnvironmentValue -Name $Name
-
-        # Update process-level immediately
         Set-Item -Force -Path "env:$Name" -Value $effective
         Write-Log -Message "Updated Process-level '$Name' with effective value" -Level Info
       }
     } else {
       if ($PSCmdlet.ShouldProcess("Process level", "Set environment variable '$Name' = '$Value'")) {
-        # Only update the process-level variable
         Set-Item -Force -Path "env:$Name" -Value $Value
         Write-Log -Message "Set Process-level '$Name' = '$Value'" -Level Info
       }
@@ -833,9 +576,6 @@ function Test-ValueInEnvironmentVariable {
   
   .PARAMETER Separator
     The separator used in the environment variable.
-  
-  .EXAMPLE
-    Test-ValueInEnvironmentVariable -Value 'C:\Tools' -Name 'PATH'
   #>
   [CmdletBinding()]
   param(
@@ -854,10 +594,7 @@ function Test-ValueInEnvironmentVariable {
       return $false 
     }
 
-    # Normalize the search value
     $normalized = $Value.TrimEnd('\','/').Replace('/', '\')
-
-    # Create HashSet for O(1) lookup
     $valueSet = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
     
     $effective -split [Regex]::Escape($Separator) |
@@ -899,12 +636,6 @@ function Add-ToEnvironmentVariable {
   
   .PARAMETER Separator
     The separator to use between values.
-  
-  .EXAMPLE
-    Add-ToEnvironmentVariable -Value 'C:\Tools' -Name 'PATH' -Level User
-  
-  .EXAMPLE
-    Add-ToEnvironmentVariable -Value 'C:\Priority' -Name 'PATH' -Prepend -Level User
   #>
   [CmdletBinding(SupportsShouldProcess)]
   param(
@@ -923,25 +654,18 @@ function Add-ToEnvironmentVariable {
   )
 
   try {
-    # Check for admin rights if setting Machine level
     if ($Level -eq 'Machine') {
-      $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-      if (-not $isAdmin) {
-        throw "Administrator privileges required to set Machine-level environment variables"
-      }
+      Assert-Administrator -Action "add a value to a Machine-level environment variable"
     }
 
-    # Check if value already exists
     if (Test-ValueInEnvironmentVariable -Value $Value -Name $Name -Separator $Separator) {
       Write-Log -Message "'$Value' already exists in $Name" -Level Info
       return $false
     }
 
     if ($PSCmdlet.ShouldProcess("$Level level '$Name'", "Add value '$Value'")) {
-      # Read persisted scope directly
       $currentPersisted = [Environment]::GetEnvironmentVariable($Name, $Level)
       
-      # Build new value
       $newPersisted = if ($Prepend) {
         if ($currentPersisted) {
           "$Value$Separator$currentPersisted"
@@ -956,14 +680,10 @@ function Add-ToEnvironmentVariable {
         }
       }
 
-      # Persist new value
       [Environment]::SetEnvironmentVariable($Name, $newPersisted, $Level)
       Write-Log -Message "Added '$Value' to $Level-level '$Name'" -Level Info
 
-      # Recompute effective value
       $effective = Get-EffectiveEnvironmentValue -Name $Name -Separator $Separator
-
-      # Update process env var immediately
       Set-Item -Force -Path "env:$Name" -Value $effective
       Write-Log -Message "Updated Process-level '$Name' with effective value" -Level Info
 
@@ -978,29 +698,6 @@ function Add-ToEnvironmentVariable {
 }
 
 function export {
-  <#
-  .SYNOPSIS
-    Sets an environment variable with optional persistence.
-  
-  .DESCRIPTION
-    Unix-style environment variable export. Sets a variable in the current session
-    and optionally persists it to the user registry.
-  
-  .PARAMETER name
-    Name of the environment variable.
-  
-  .PARAMETER value
-    Value to set.
-  
-  .PARAMETER p
-    Persist - saves the variable to user registry for future sessions.
-  
-  .EXAMPLE
-    export MY_VAR "some value"
-  
-  .EXAMPLE
-    export PATH "C:\Tools" -p
-  #>
   param(
     [Parameter(Mandatory=$true)]
     [string]$name,
@@ -1012,19 +709,6 @@ function export {
 }
 
 function which {
-  <#
-  .SYNOPSIS
-    Locates a command and displays its path.
-  
-  .DESCRIPTION
-    Similar to Unix which command. Shows the full path of an executable command.
-  
-  .PARAMETER name
-    Name of the command to locate.
-  
-  .EXAMPLE
-    which python
-  #>
   param(
     [Parameter(Mandatory=$true)]
     [string]$name
@@ -1033,19 +717,6 @@ function which {
 }
 
 function pkill {
-  <#
-  .SYNOPSIS
-    Terminates processes by name.
-  
-  .DESCRIPTION
-    Similar to Unix pkill command. Stops all processes matching the given name.
-  
-  .PARAMETER name
-    Name of the process(es) to terminate.
-  
-  .EXAMPLE
-    pkill notepad
-  #>
   param(
     [Parameter(Mandatory=$true)]
     [string]$name
@@ -1054,19 +725,6 @@ function pkill {
 }
 
 function pgrep {
-  <#
-  .SYNOPSIS
-    Lists processes by name.
-  
-  .DESCRIPTION
-    Similar to Unix pgrep command. Displays all processes matching the given name.
-  
-  .PARAMETER name
-    Name of the process(es) to find.
-  
-  .EXAMPLE
-    pgrep chrome
-  #>
   param(
     [Parameter(Mandatory=$true)]
     [string]$name
@@ -1085,47 +743,21 @@ function tail {
 }
 
 function sysinfo {
-  <#
-  .SYNOPSIS
-    Displays detailed system information.
-  
-  .DESCRIPTION
-    Shows comprehensive information about the computer system including hardware,
-    operating system, and configuration details.
-  
-  .EXAMPLE
-    sysinfo
-  #>
   Get-ComputerInfo
 }
 
 function Clear-Cache {
-  <#
-  .SYNOPSIS
-    Clears various Windows cache directories.
-  
-  .DESCRIPTION
-    Removes temporary files from Windows Prefetch, Windows Temp, User Temp,
-    and Internet Explorer cache locations to free up disk space.
-  
-  .EXAMPLE
-    Clear-Cache
-  #>
   Write-Log -Message "Clearing cache..." -Level Info
 
-  # Clear Windows Prefetch
   Write-Log -Message "Clearing Windows Prefetch..." -Level Info
   Remove-Item -Path "$env:SystemRoot\Prefetch\*" -Force -ErrorAction SilentlyContinue
 
-  # Clear Windows Temp
   Write-Log -Message "Clearing Windows Temp..." -Level Info
   Remove-Item -Path "$env:SystemRoot\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
 
-  # Clear User Temp
   Write-Log -Message "Clearing User Temp..." -Level Info
   Remove-Item -Path "$env:TEMP\*" -Recurse -Force -ErrorAction SilentlyContinue
 
-  # Clear Internet Explorer Cache
   Write-Log -Message "Clearing Internet Explorer Cache..." -Level Info
   Remove-Item -Path "$env:LOCALAPPDATA\Microsoft\Windows\INetCache\*" -Recurse -Force -ErrorAction SilentlyContinue
 
@@ -1139,70 +771,21 @@ function Edit-Profile {
 Set-Alias -Name ep -Value Edit-Profile
 
 function Update-Scoop {
-  <#
-  .SYNOPSIS
-    Updates and cleans up all Scoop packages.
-  
-  .DESCRIPTION
-    Updates all installed Scoop packages to their latest versions and removes
-    old versions to free up disk space.
-  
-  .EXAMPLE
-    Update-Scoop
-  #>
   scoop update -a
   scoop cleanup -a
 }
 
 function Update-AllPackages {
-  <#
-  .SYNOPSIS
-    Updates all packages from winget and Scoop.
-  
-  .DESCRIPTION
-    Performs a full system update by upgrading all packages from both
-    winget and Scoop package managers.
-  
-  .EXAMPLE
-    Update-AllPackages
-  #>
   winget upgrade --all
   Update-Scoop
 }
 
 function winutil {
-  <#
-  .SYNOPSIS
-    Opens Chris Titus Tech's Windows Utility tool.
-  
-  .DESCRIPTION
-    Downloads and executes the Windows Utility script from christitus.com.
-    This tool provides various Windows optimization and customization options.
-  
-  .EXAMPLE
-    winutil
-  #>
   Invoke-RestMethod https://christitus.com/win | Invoke-Expression
 }
 
 function debian {
-  <#
-  .SYNOPSIS
-    Opens the Debian WSL distribution.
-  
-  .DESCRIPTION
-    Launches the Debian WSL distribution in its home directory.
-    The distribution name can be customized via the WSL_DISTRO environment variable.
-  
-  .EXAMPLE
-    debian
-  #>
-  $distro = if ($env:WSL_DISTRO) {
-    $env:WSL_DISTRO 
-  } else {
-    "Debian" 
-  }
-  wsl -d $distro --cd ~
+  wsl -d (Get-WslDistro) --cd ~
 }
 
 # Enhanced PowerShell Experience

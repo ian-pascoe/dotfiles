@@ -10,6 +10,7 @@ import {
   deriveColors,
   generate,
   main,
+  mix,
   parseGhosttyTheme,
   parseRoles,
   seed,
@@ -341,6 +342,30 @@ describe("seed", () => {
     expect(theme.cursor).toBe("#eeeeee");
     expect(theme.cursorText).toBe("#101010");
     expect(theme.selectionForeground).toBe("#eeeeee");
+  });
+
+  test("treats Ghostty cell keywords as defaults and rejects invalid optional colors", () => {
+    const palette = Array.from(
+      { length: 16 },
+      (_, i) => `palette = ${i}=${String(i).padStart(2, "0")}aabb`,
+    );
+    const base = [...palette, "background = 101010", "foreground = eeeeee"];
+    const theme = parseGhosttyTheme(
+      [
+        ...base,
+        "cursor-color = cell-foreground",
+        "cursor-text = CELL-BACKGROUND",
+        "selection-background = Cell-Foreground",
+        "selection-foreground =",
+      ].join("\n"),
+    );
+    expect(theme.cursor).toBe("#eeeeee");
+    expect(theme.cursorText).toBe("#101010");
+    expect(theme.selectionBackground).toBe(mix("#101010", "#eeeeee", 0.2));
+    expect(theme.selectionForeground).toBe("#eeeeee");
+    expect(() => parseGhosttyTheme([...base, "cursor-color = notacolor"].join("\n"))).toThrow(
+      /cannot read color/,
+    );
   });
 });
 

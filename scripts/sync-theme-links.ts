@@ -4,14 +4,13 @@ import {
   mkdirSync,
   readdirSync,
   readlinkSync,
-  realpathSync,
   statSync,
   symlinkSync,
   unlinkSync,
 } from "node:fs";
 import { homedir } from "node:os";
 import { join, dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { isDirectExecution } from "./lib.ts";
 
 export interface SyncThemeLinksOptions {
   homeDir?: string;
@@ -185,23 +184,6 @@ export function syncThemeLinks(options: SyncThemeLinksOptions = {}): SyncThemeLi
   };
 }
 
-function main(): void {
+if (isDirectExecution(import.meta.url)) {
   syncThemeLinks();
-}
-
-function isDirectExecution(): boolean {
-  if (!process.argv[1]) return false;
-  try {
-    const selfPath = realpathSync(fileURLToPath(import.meta.url));
-    const entryPath = realpathSync(process.argv[1]);
-    return process.platform === "win32"
-      ? selfPath.toLowerCase() === entryPath.toLowerCase()
-      : selfPath === entryPath;
-  } catch {
-    return false;
-  }
-}
-
-if (isDirectExecution()) {
-  main();
 }
