@@ -1,12 +1,12 @@
 # Adding a theme variant
 
 A variant is a folder `themes/<variant>/` (deployed to `~/.themes/`) plus
-entries in four shared files. `themes.test.ts` checks every piece below; the
+entries in three shared files. `themes/themes.test.ts` checks every piece below; the
 variant is done when `pnpm test` is green and `pnpm check-nvim <variant>`
 applies its colorscheme with no error.
 
 Name variants in kebab case. A family's dark variant usually takes the family
-name (`horizon`, light `horizon-bright`); see `GLOSSARY.md` for families and
+name (`horizon`, light `horizon-bright`); see `themes/GLOSSARY.md` for families and
 modes.
 
 ## 1. Per-app files: the generator
@@ -21,7 +21,7 @@ modes.
    blends and guesses. In light variants, darken `muted`, `dim` and `comment`
    until they read on the background.
 3. When an upstream port exists (bat `.tmTheme`, yazi flavor), drop it in and
-   pin it to a commit with a source comment, as `dawnfox/bat.tmTheme` does.
+   pin it to a commit with a source comment, as `themes/dawnfox/bat.tmTheme` does.
 4. `pnpm new-variant generate <variant>` writes every missing per-app file.
    It skips files that exist, so upstream files from step 3 survive; `--force`
    regenerates. Yazi flavor symlinks are synced by `mise run sync-theme-links`.
@@ -41,7 +41,9 @@ modes.
   hunk with `pnpm hunk-themes`.
 - **Wallpaper**, `themes/wallpapers.toml`: an entry `[<variant>]` with
   `files = [{ name = "background-1.jpg", url = "..." }]` and its credit line in
-  the header list. Pick a Pexels or free (not Unsplash+) Unsplash photo matching
+  the header list. If an image has no public source, place it under
+  `themes/<variant>/backgrounds/` instead; `themes/themes.test.ts` accepts
+  either. Pick a Pexels or free (not Unsplash+) Unsplash photo matching
   the variant's mode and palette, unused elsewhere in the file. Photo quality
   and palette fit come first; among strong candidates prefer Christian
   imagery, then nature, cityscape, technology, and keep church and chapel
