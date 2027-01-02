@@ -354,25 +354,6 @@ export function mergeT3Keybindings(existing: unknown[], managed: unknown[]): unk
   return result;
 }
 
-export function mergePiSettings(
-  current: Record<string, unknown>,
-  defaults: Record<string, unknown>,
-  managed: Record<string, unknown>,
-  platform: NodeJS.Platform,
-): Record<string, unknown> {
-  const next: Record<string, unknown> = {
-    ...structuredClone(defaults),
-    ...current,
-  };
-  for (const [key, value] of Object.entries(managed)) {
-    next[key] = structuredClone(value);
-  }
-  if (platform === "darwin") {
-    next.shellPath = "/opt/homebrew/bin/bash";
-  }
-  return next;
-}
-
 function syncT3OpSecrets(
   homeDir: string,
   t3Managed: Record<string, unknown>,
@@ -597,34 +578,6 @@ export function mergeManaged(options: MergeManagedOptions = {}): MergeManagedRes
         nextRaw: `${JSON.stringify(next, null, 2)}\n`,
       });
     }
-  }
-
-  // Target 5: Pi settings.json (no trailing newline, matching `jq -j` / Pi)
-  {
-    const targetPath = join(homeDir, ".pi", "agent", "settings.json");
-    const defaultsRaw = readJsonFile(
-      join(repoRoot, "home", ".pi", "agent", "settings.defaults.json"),
-    );
-    const managedRaw = readJsonFile(
-      join(repoRoot, "home", ".pi", "agent", "settings.managed.json"),
-    );
-    const defaults = isPlainObject(defaultsRaw) ? defaultsRaw : {};
-    const managed = isPlainObject(managedRaw) ? managedRaw : {};
-    const beforeRaw = readOptionalFile(targetPath);
-    const current = parseJsonObject(beforeRaw, targetPath);
-    const next = mergePiSettings(current, defaults, managed, platform);
-    const nextRaw = JSON.stringify(next, null, 2);
-    const unchanged =
-      beforeRaw !== null &&
-      !beforeRaw.endsWith("\n") &&
-      canonicalJson(current) === canonicalJson(next);
-    applyJsonTarget({
-      name: "pi-settings",
-      targetPath,
-      beforeRaw,
-      unchanged,
-      nextRaw,
-    });
   }
 
   const changed =

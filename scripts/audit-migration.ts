@@ -96,8 +96,6 @@ const MISE_MERGE_PRIVATE_TARGETS: Record<string, string> = {
 };
 
 const EXPLICIT_UNDEPLOYED_HOME_FILES = new Set([
-  "home/.pi/agent/settings.defaults.json",
-  "home/.pi/agent/settings.managed.json",
   "home/.pi/agent/tsconfig.json",
   "home/.pi/agent/vite.config.ts",
   "home/.pi/agent/vitest.config.ts",
@@ -192,7 +190,7 @@ export function classifyDeletedSurface(originPath: string): string | null {
   }
 
   if (originPath === "dot_pi/agent/private_models.json.tmpl") {
-    return "Pi models template (replaced by scripts/sync-pi-models.ts)";
+    return "Pi models template (secret; not tracked in repo)";
   }
 
   return null;

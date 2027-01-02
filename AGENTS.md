@@ -31,16 +31,16 @@
 - Tern config lives in `tern/` (`tern/plugins/` deployed via a single
   `symlink-each` entry with macOS/Linux/Windows variants; `tern/settings.managed.json`
   merged by `scripts/merge-managed.ts`).
-- Native recursive merges live in `merges/` (`claude-settings.json`,
-  `codex-config.toml`, `gemini-settings.json`, `antigravity-cli-settings.json`,
-  `hex/settings.managed*.json`).
+- Native recursive merges live in `merges/` (`gemini-settings.json`,
+  `antigravity-cli-settings.json`, `hex/settings.managed*.json`).
 - Non-recursive / custom JSON merges are applied by `scripts/merge-managed.ts`:
   - T3 Code settings: edit `merges/t3/settings.managed.json` (server),
     `merges/t3/client-settings.managed.json` (desktop), and
     `merges/t3/keybindings.managed.json` (merged by `(command, when)`).
-  - Pi settings: edit `home/.pi/agent/settings.defaults.json` and
-    `home/.pi/agent/settings.managed.json`.
   - Tern settings: edit `tern/settings.managed.json`.
+- Third-party setup scripts: inspect `get-started.md`/setup scripts before
+  running so they cannot silently inject vendor skills into `~/.agents/skills`
+  or unmanaged global CLIs outside `.config/mise/config.toml`.
 - Theme variants live in `themes/` (with wallpapers listed in
   `themes/wallpapers.toml`): adding one or changing what a variant touches →
   `themes/docs/adding-a-variant.md`.
