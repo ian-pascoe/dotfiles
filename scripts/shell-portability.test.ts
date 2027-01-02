@@ -17,6 +17,10 @@ import { afterEach, describe, expect, test } from "vite-plus/test";
 const repoRoot = resolve(import.meta.dirname, "..");
 const pathZsh = join(repoRoot, "home/.config/shell/path.zsh");
 const pathBash = join(repoRoot, "home/.config/shell/path.bash");
+const loginSh = join(repoRoot, "home/.config/shell/login.sh");
+const zshAgentDir = join(repoRoot, "home/.config/zsh-agent");
+const userZshenv = join(repoRoot, "home/.zshenv");
+const userZprofile = join(repoRoot, "home/.zprofile");
 const setThemeAll = join(repoRoot, "home/.local/bin/set-theme-all");
 const rollTheme = join(repoRoot, "home/.local/bin/roll-theme");
 
@@ -151,6 +155,63 @@ describe("shell PATH order", () => {
         mkdirSync(bloodShims, { recursive: true });
         const withBlood = runPathOrder(shell!, script, fn, home, "linux-gnu");
         expect(withBlood.slice(0, 3)).toEqual([bloodShims, localBin, miseShims]);
+      },
+    );
+  }
+
+  for (const withUserZprofile of [true, false]) {
+    test.skipIf(isWindows || !zshBin)(
+      `zsh-agent login shell preserves shim PATH order and NO_NOMATCH (${
+        withUserZprofile ? "with ~/.zprofile" : "without ~/.zprofile fallback"
+      })`,
+      () => {
+        const home = makeTempDir("dotfiles-zsh-agent-");
+        const shellDir = join(home, ".config/shell");
+        const bloodShims = join(home, ".blood/shims");
+        const localBin = join(home, ".local/bin");
+        const miseShims = join(home, ".local/share/mise/shims");
+        const offrigShims = join(home, ".local/share/offrig/shims");
+
+        mkdirSync(shellDir, { recursive: true });
+        mkdirSync(bloodShims, { recursive: true });
+        mkdirSync(miseShims, { recursive: true });
+        mkdirSync(offrigShims, { recursive: true });
+        makeFakeExec(localBin, "offrig");
+        symlinkSync(userZshenv, join(home, ".zshenv"));
+        symlinkSync(pathZsh, join(shellDir, "path.zsh"));
+
+        if (withUserZprofile) {
+          symlinkSync(userZprofile, join(home, ".zprofile"));
+          writeFileSync(
+            join(shellDir, "login.sh"),
+            "if command -v _zsh_apply_base_path_order >/dev/null 2>&1; then\n  _zsh_apply_base_path_order\nfi\n",
+            "utf8",
+          );
+          expect(readFileSync(loginSh, "utf8")).toContain("_zsh_apply_base_path_order");
+        }
+
+        const out = execFileSync(
+          zshBin!,
+          ["-lc", 'printf \'%s\\n%s\\n\' "$PATH" "${options[nomatch]}"'],
+          {
+            encoding: "utf8",
+            env: {
+              HOME: home,
+              USER: process.env.USER ?? "testuser",
+              ZDOTDIR: zshAgentDir,
+              XDG_DATA_HOME: join(home, ".local/share"),
+              XDG_CACHE_HOME: join(home, ".cache"),
+              PATH: "/usr/bin:/bin",
+            },
+          },
+        );
+        const [pathOut, nomatchOut] = out.trimEnd().split("\n");
+        const parts = pathOut.split(":");
+        const usrBinIdx = parts.indexOf("/usr/bin");
+
+        expect(parts.slice(0, 4)).toEqual([offrigShims, bloodShims, localBin, miseShims]);
+        expect(usrBinIdx).toBeGreaterThan(parts.indexOf(miseShims));
+        expect(nomatchOut).toBe("off");
       },
     );
   }
