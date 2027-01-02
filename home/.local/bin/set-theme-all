@@ -77,7 +77,8 @@ run_with_timeout() {
   python3 -c '
 import subprocess, sys
 try:
-    sys.exit(subprocess.run(sys.argv[2:], timeout=float(sys.argv[1])).returncode)
+    rc = subprocess.run(sys.argv[2:], timeout=float(sys.argv[1])).returncode
+    sys.exit(128 - rc if rc < 0 else rc)
 except subprocess.TimeoutExpired:
     sys.exit(124)
 ' "$secs" "$@"
