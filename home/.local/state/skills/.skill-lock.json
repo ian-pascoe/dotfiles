@@ -511,14 +511,14 @@
       "updatedAt": "2026-12-21T12:12:39.426Z"
     },
     "tiered-testing": {
-      "commit": "9da50f84ac68c419688f415be6d974fd4305d352",
+      "commit": "e672e5f51317956eb9e1826942f00945b6b2bebc",
       "installedAt": "2027-01-02T15:49:24.947Z",
-      "skillFolderHash": "7c30e5b06c3e7449d33580a724482667c736991c",
+      "skillFolderHash": "48a870d0c07830084e0a3abfd0027917608211b7",
       "skillPath": "skills/tiered-testing/SKILL.md",
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "updatedAt": "2027-01-02T15:49:24.947Z"
+      "updatedAt": "2027-01-02T16:14:48.222Z"
     },
     "to-spec": {
       "installedAt": "2026-07-09T16:48:12.426Z",
