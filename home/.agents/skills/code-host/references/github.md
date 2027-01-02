@@ -6,6 +6,20 @@
 - **Sources:** https://cli.github.com/manual, https://docs.github.com/en/graphql/reference/pulls, https://docs.github.com/en/rest/repos/rules, https://docs.github.com/en/rest/branches/branch-protection, https://docs.github.com/en/rest/issues/comments, https://docs.github.com/en/rest/pulls/comments, https://docs.github.com/en/rest/pulls/pulls, https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue, https://github.com/cli/cli, https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli, https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files
 - **Placeholders:** `<n>` PR number, `<b>` PR branch, `<t>` target branch, `<sha>` reviewed head, `<ticket>` ticket number, `<owner>/<repo>` repo, `<file>` image file, `<e>` evidence commit, `<path>` file path in the evidence commit
 
+### Harness-native PR tools (T3 Code)
+
+When T3 Code's native tools are available, prefer them over the `gh` CLI below, keeping the same guards: pin merges to the reviewed head SHA, never bypass merge rules, and never enable auto-merge. The `gh` recipes below remain the fallback and cover operations the native tools lack.
+
+| Operation                                 | Native tool                                                                                        |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Read PR, checks, review threads, comments | `pull_request_read({ repository, number, include?: [...] })`                                       |
+| Open PR                                   | `pull_request_create(...)` — takes no `repository` argument                                        |
+| Merge PR                                  | `pull_request_merge({ repository, number, expectedHeadSha, method? })`                             |
+| CI logs / rerun                           | `ci_logs({ repository, number, check?, tailLines? })` / `ci_rerun({ repository, number, check? })` |
+| Link or watch PR                          | `link_pull_request({ url })`, `watch_pull_request({ url })`, `unwatch_pull_request({ url })`       |
+
+For delegated child agents, return the PR URL, head SHA, and check/review state instead of watching.
+
 ## Detect & auth
 
 - Remote host: `git remote get-url origin`. Token env var: `GH_TOKEN` (github.com, `*.ghe.com`), `GH_ENTERPRISE_TOKEN` (Enterprise Server).

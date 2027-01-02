@@ -52,6 +52,6 @@ Done when every remaining affected suite, typecheck, and lint are green.
 
 **Cut (noise — when in doubt, throw it out):**
 
-- Tautological tests checking language or framework defaults, static types, trivial getters/setters, or mocks asserting their own return values.
+- Tautological tests, per `tdd`'s anti-patterns: checking language or framework defaults, static types, trivial getters/setters, or mocks asserting their own return values.
 - Implementation-detail tests coupled to private internals, exact call counts, or brittle snapshots that break on safe refactors.
 - Redundant tests whose behaviour is already covered by a stronger integration or contract test.

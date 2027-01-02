@@ -32,8 +32,8 @@ offrig --json -- cargo test
 offrig --report-file .offrig-report.json -- pnpm test
 ```
 
-- CLI listing/status subcommands use `ls` (`offrig rig ls`, `offrig sandbox ls [--all]`, `offrig snap ls`, `offrig status`, `offrig rig status`), never `list`.
-- If `offrig status` warns `.git/objects` exceeds `sync.git_max_bytes`, raise `[sync] git_max_bytes` in `offrig.toml`.
+- Prefer `ls` for CLI listing/status subcommands (`offrig rig ls`, `offrig sandbox ls [--all]`, `offrig snap ls`, `offrig status`, `offrig rig status`; `list` is also accepted as an alias for `ls`).
+- If `offrig` (or `offrig status`) warns `.git/objects` exceeds `sync.git_max_bytes`, raise `[sync] git_max_bytes` in `offrig.toml` (or `offrig.local.toml`).
 
 ## Worktree Isolation, Write-Back, and Flags
 

@@ -10,7 +10,7 @@ Every call below is `curl -sS -H "Authorization: token $FORGEJO_TOKEN" -H "Conte
 
 ## Detect & auth
 
-- Forgejo, not Gitea: `curl -sS -o /dev/null -w '%{http_code}' https://<host>/api/forgejo/v1/version` returns `200`. A `404` means Gitea; use the `gitea` reference. Both endpoints return `{"version":"X.Y.Z+gitea-A.B.C"}` on Forgejo.
+- Forgejo, not Gitea: `curl -sS -o /dev/null -w '%{http_code}' https://<host>/api/forgejo/v1/version` returns `200`. A `404` means Gitea; use the `gitea` reference. Both endpoints return `{"version":"X.Y.Z[-n]+gitea-A.B.C"}` (or `X.Y.Z-dev-…+gitea-A.B.C` on dev builds) on Forgejo.
 - Token: `FORGEJO_TOKEN`. If unset, stop and ask.
 - Auth check: `API user` returns 200 with the login; 401 means a bad token.
 - Push access: `API repos/<owner>/<repo>` and read `.permissions.push`. **Unverified**: check the API page before first use. Otherwise learned from the first push.
@@ -124,4 +124,4 @@ Done by the merge call (`delete_branch_after_merge: true`). Afterwards: `API rep
 
 ## Quirks
 
-- Codeberg's swagger reports `16.0.0-dev+gitea-1.22.0`: the `+gitea-` suffix is Forgejo's compatible Gitea version, not a Gitea release.
+- Codeberg's swagger reports `16.0.0-dev-798-568c49e1+gitea-1.22.0`: the `+gitea-` suffix is Forgejo's compatible Gitea version, not a Gitea release.

@@ -1,7 +1,7 @@
 # Gitea
 
 - **Hosts:** Gitea instances (gitea.com or self-hosted). `gitea.com` is known; other hostnames need the API probe (see Detect & auth). Forgejo and Codeberg are a different host: use `forgejo.md`.
-- **Tool:** `gt` 0.2.0 on Gitea 28+; REST via curl with `GITEA_TOKEN` below 28, checked 2026-10-30
+- **Tool:** `gt` 0.2.0 on Gitea 28+; REST via curl with `GITEA_TOKEN` for attachments on any version and for every operation below 28, checked 2026-10-30
 - **Exercised:** not yet
 - **Sources:** https://gitea.com/gitea/cli, https://gitea.com/gitea/cli/src/branch/main/internal/app/, https://gitea.com/swagger.v1.json, https://docs.gitea.com/usage/access-control/protected-branches, https://docs.gitea.com/usage/automatically-linked-references, https://docs.gitea.com/api/operations/issue-create-issue-attachment/
 - **Placeholders:** `<n>` PR number, `<b>` PR branch, `<t>` target branch, `<sha>` reviewed head, `<ticket>` ticket number, `<owner>/<repo>` repo, `<host>` instance hostname, `<file>` image file, `<e>` evidence commit, `<path>` file path in the evidence commit

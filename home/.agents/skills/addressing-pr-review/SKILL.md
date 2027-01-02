@@ -1,6 +1,6 @@
 ---
 name: addressing-pr-review
-description: Fix or answer every unresolved finding on the current branch's PR and push. Use when addressing PR review threads or feedback.
+description: Address every unresolved PR review finding and push. Use for PR review threads or feedback.
 ---
 
 Address every unresolved **finding** on the current branch's PR: every unresolved review thread and every change a reviewer asked for outside any thread (such as a blocking verdict or review body notes on lines outside the diff).
