@@ -5,7 +5,7 @@ description: Land or fast-land a change — build, review, PR, and merge once ch
 
 Land the approved **change** (named ticket or just-settled plan). **Landed** means its PR is merged to the default branch and its tickets are closed.
 
-Run `code-host`, `tdd`, `code-review`, `validating-ui`, `pr`, `closing-the-loop` where named; decide under `escalating-to-user`; each holds except where overridden here.
+Run `code-host`, `tdd`, `tiered-testing`, `code-review`, `validating-ui`, `pr`, `closing-the-loop` where named; decide under `escalating-to-user`; each holds except where overridden here.
 
 - **3-cycle cap**: each round of fixes for review or checks is a cycle; after three, stop fixing, hold, escalate. Rebases aren't cycles.
 - **Friction log**: record friction from the start as `closing-the-loop` defines.
@@ -24,7 +24,7 @@ Use only when explicitly asked (`fast-land` or "fast land") on a **small and low
 
 ## Build
 
-1. Build with `tdd`; named seams are agreed, else choose and list them in the PR body.
+1. Build with `tdd`; named seams are agreed, else choose and list them in the PR body. When `docs/agents/testing.md` exists, run `tiered-testing` so verification proofs land in the verify bucket and any promotion to the production suite is explicit before **Review**.
 2. Targeted checks first (touched test files, single-package typecheck, changed-file lint/format); full suite at end only where environment rules don't leave repo-wide checks to CI.
 3. Commit only touched paths; leave unrelated dirty files unstaged and ledger them.
 
@@ -44,7 +44,7 @@ Done when zero blockers remain on the current head.
 ## Open the PR
 
 1. Push the reviewed head: `git push <remote> <reviewed-sha>:refs/heads/<branch>` (`--force-with-lease` after rebase).
-2. Open PR if none (**Open PR**) targeting its target branch: body via `pr`; host closing keyword per ticket when the tracker is the host (**Closing tickets**); settled plan under `## Plan` without a ticket.
+2. Open PR if none (**Open PR**) targeting its target branch: body via `pr`; host closing keyword per ticket when the tracker is the host (**Closing tickets**); settled plan under `## Plan` without a ticket; include `### Production Suite` when production tests were promoted or changed.
 3. Post the review report.
 
 ## Pass checks
