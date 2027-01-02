@@ -216,7 +216,14 @@ if has_cmd pip; then
   echo "Updating Pip packages..."
   step_failed=0
   pip install --upgrade pip || step_failed=1
-  pip list --outdated --format=json | jq -r '.[].name' | xargs -r -n1 pip install -U || step_failed=1
+  if pip_outdated=$(pip list --outdated --format=json) &&
+    outdated_packages=$(printf '%s' "$pip_outdated" | jq -r '.[].name'); then
+    if [ -n "$outdated_packages" ]; then
+      printf '%s\n' "$outdated_packages" | xargs -r -n1 pip install -U || step_failed=1
+    fi
+  else
+    step_failed=1
+  fi
   if [ "$step_failed" -eq 0 ]; then
     echo "Pip packages updated successfully!"
   else
@@ -367,7 +374,11 @@ if has_cmd docker; then
 fi
 if has_cmd git; then
   echo "Running git garbage collection..."
-  if find "$HOME" -type d -name ".git" -prune -exec sh -c 'cd "$(dirname "{}")" && git gc --auto' \; >/dev/null 2>&1; then
+  step_failed=0
+  while IFS= read -r -d '' gitdir; do
+    git -C "${gitdir%/.git}" gc --auto >/dev/null 2>&1 || step_failed=1
+  done < <(find "$HOME" -type d -name ".git" -prune -print0 2>/dev/null)
+  if [ "$step_failed" -eq 0 ]; then
     echo "Git garbage collection completed successfully!"
   else
     mark_failed "Git garbage collection"
