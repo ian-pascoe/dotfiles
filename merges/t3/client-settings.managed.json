@@ -87,5 +87,6 @@
   "snapShotFlash": true,
   "snapShotAnimations": true,
   "wordWrap": true,
-  "mathRenderingEnabled": true
+  "mathRenderingEnabled": true,
+  "telemetryTier": "off"
 }

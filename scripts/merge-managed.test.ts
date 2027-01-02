@@ -49,10 +49,12 @@ function setupRepo(repoRoot: string): void {
   writeJson(join(repoRoot, "merges", "t3", "client-settings.managed.json"), {
     browserDefaultViewport: { _tag: "fill" },
     wordWrap: true,
+    telemetryTier: "off",
   });
 
   writeJson(join(repoRoot, "merges", "t3", "settings.managed.json"), {
     defaultAutoPull: true,
+    telemetryTier: "off",
     storageCleanup: { logsAfterDays: 3 },
     providerInstances: {
       antigravity: {
@@ -112,6 +114,7 @@ describe("merge-managed unit helpers", () => {
   test("mergeT3Settings does shallow top-level replace, 1-level mcpServers merge, and OP stub injection", () => {
     const current = {
       onboardingComplete: true,
+      telemetryTier: "full",
       storageCleanup: { logsAfterDays: 99, staleKey: true },
       mcpServers: {
         "executor-cloud": { enabled: false, stale: true },
@@ -125,6 +128,7 @@ describe("merge-managed unit helpers", () => {
       },
     };
     const managed = {
+      telemetryTier: "off",
       storageCleanup: { logsAfterDays: 3 },
       mcpServers: {
         "executor-cloud": { enabled: true },
@@ -140,6 +144,7 @@ describe("merge-managed unit helpers", () => {
 
     const merged = mergeT3Settings(current, managed, true);
     expect(merged.onboardingComplete).toBe(true);
+    expect(merged.telemetryTier).toBe("off");
     // Shallow replace drops staleKey
     expect(merged.storageCleanup).toEqual({ logsAfterDays: 3 });
     // 1-level merge keeps ui-added while replacing executor-cloud wholesale
@@ -305,6 +310,7 @@ describe("mergeManaged end-to-end", () => {
     });
     writeJson(join(homeDir, ".t3", "userdata", "client-settings.json"), {
       defaultTheme: "kanagawa",
+      telemetryTier: "minimal",
       browserDefaultViewport: { _tag: "fixed", width: 1280, height: 720 },
     });
     writeText(join(homeDir, ".t3", "userdata", "settings.json"), "   \n");
@@ -351,14 +357,17 @@ describe("mergeManaged end-to-end", () => {
       readFileSync(join(homeDir, ".t3", "userdata", "client-settings.json"), "utf8"),
     ) as Record<string, unknown>;
     expect(clientSettings.defaultTheme).toBe("kanagawa");
+    expect(clientSettings.telemetryTier).toBe("off");
     expect(clientSettings.browserDefaultViewport).toEqual({ _tag: "fill" });
 
     // Check T3 settings has redacted stub and NO plaintext token
     const t3SettingsRaw = readFileSync(join(homeDir, ".t3", "userdata", "settings.json"), "utf8");
     expect(t3SettingsRaw).not.toContain("ops_secret_token_123");
     const t3Settings = JSON.parse(t3SettingsRaw) as {
+      telemetryTier: string;
       providerInstances: Record<string, { environment: unknown[] }>;
     };
+    expect(t3Settings.telemetryTier).toBe("off");
     expect(t3Settings.providerInstances.antigravity!.environment).toEqual([
       { name: "AGY_CLI_FORCE_FILE_TOKEN_STORAGE", value: "1", sensitive: false },
       {
