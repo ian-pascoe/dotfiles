@@ -1,6 +1,6 @@
 ---
 name: internal-grilling
-description: Grill a plan internally down its design tree, escalating only what needs the user. Use to stress-test a plan without an interview.
+description: Grill a plan down its design tree internally, escalating only user decisions; no interview.
 ---
 
 Run the `grilling` skill as an internal dialogue: walk the whole design tree yourself, and put to the user only what `escalating-to-user` escalates. Both skills hold except where this skill overrides them.

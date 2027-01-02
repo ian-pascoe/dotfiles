@@ -8,13 +8,7 @@ Configure this repo for the skills from `ian-pascoe/skills`: check their prerequ
 
 ## 1. Check prerequisites
 
-1. **Core prerequisites**: these skills run mattpocock's `grilling`, `research`, `domain-modeling`, `tdd`, `codebase-design`, `code-review`, `pr`, and `writing-for-agents` by name. List any missing from your available skills and show the install command for this skill's scope (add `-g` if installed at user level rather than repo level):
-
-```bash
-npx skills@latest add mattpocock/skills --skill <missing skills> [-g] -y
-```
-
-Run it once the user agrees; otherwise leave the command with them and carry on.
+1. **Core prerequisites**: these skills run mattpocock's `grilling`, `research`, `domain-modeling`, `tdd`, `codebase-design`, `code-review`, `pr`, and `writing-for-agents` by name. List any missing from your available skills and point to the `ian-pascoe/skills` README's install commands for this skill's scope (user-level or repo-level). Run them once the user agrees; otherwise leave the commands with them and carry on.
 
 2. **UI prerequisites (only if the repo has a UI)**: the repo **has a UI** when it builds something a user sees (web pages, or a desktop, terminal, or mobile app; ask the user if unclear). Only then do these skills need an available driver for each surface the repo ships (a browser driver for web/Electron, a desktop driver for desktop apps, a terminal PTY driver or desktop driver for terminal apps), `ffmpeg` for demos (if a driver lacks built-in recording or for GIF conversion), and — for web, Electron, webview, or mobile UIs — pbakaus's `impeccable` (for `validating-ui` and step 4). Handle missing ones the same way, pointing to the `ian-pascoe/skills` README's UI validation section for example drivers and install commands.
 
@@ -62,7 +56,7 @@ Done when both are written as the user confirmed or edited them.
 ## 4. Capture product context
 
 - **No UI, or non-web desktop / terminal UI only**: skip this step.
-- **Web, Electron, webview desktop, or mobile UI, `impeccable` missing**: leave this step with the user, naming the install command from step 1.
+- **Web, Electron, webview desktop, or mobile UI, `impeccable` missing**: leave this step with the user, pointing to the README's install commands from step 1.
 - **Web, Electron, webview desktop, or mobile UI, `impeccable` installed**: run `impeccable`'s `init` to interview the user about users, purpose, and constraints and write `PRODUCT.md` (read by `audit` and `critique` during `validating-ui`; on a rerun it asks only what has gone stale).
 
 Done when this step is skipped, `PRODUCT.md` holds the confirmed product record, or the step is left with the user.

@@ -1,6 +1,6 @@
 ---
 name: split-grilling
-description: Grill the user on architecture and yourself or a subagent on implementation detail. Use for "grill us" or splitting architecture from detail.
+description: Grill the user on architecture, and yourself or a subagent on detail. Use for "grill us".
 ---
 
 Split the `grilling` skill's design tree in two:
