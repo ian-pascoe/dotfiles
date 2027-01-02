@@ -1,10 +1,10 @@
 ---
 name: setup-ian-pascoe-skills
-description: Configure this repo for Ian Pascoe's skills, checking their prerequisites, recording its code host, and, where impeccable applies, capturing its product context. Run once per repo, after setup-matt-pocock-skills.
+description: Configure this repo for Ian Pascoe's skills, checking their prerequisites, recording its code host, optionally setting up tiered testing, and, where impeccable applies, capturing its product context. Run once per repo, after setup-matt-pocock-skills.
 disable-model-invocation: true
 ---
 
-Configure this repo for the skills from `ian-pascoe/skills`: check their prerequisites, write the repo's **code host config**, `docs/agents/code-host.md`, which `code-host` reads before detecting the host itself, then, where `impeccable` applies (web, Electron, webview desktop, or mobile UI), capture its product context with `impeccable`'s `init`.
+Configure this repo for the skills from `ian-pascoe/skills`: check their prerequisites, write the repo's **code host config**, `docs/agents/code-host.md`, which `code-host` reads before detecting the host itself, capture product context with `impeccable`'s `init` where it applies (web, Electron, webview desktop, or mobile UI), and optionally set up tiered testing with `tiered-testing`.
 
 ## 1. Check prerequisites
 
@@ -61,11 +61,20 @@ Done when both are written as the user confirmed or edited them.
 
 Done when this step is skipped, `PRODUCT.md` holds the confirmed product record, or the step is left with the user.
 
-## 5. Report
+## 5. Tiered testing
+
+Ask whether to configure tiered testing (or update an existing `docs/agents/testing.md`).
+
+- **No**: skip this step.
+- **Yes**: run `tiered-testing`'s Setup workflow to configure the verify bucket, exclusions, workflows (where applicable), `docs/agents/testing.md`, and the `### Testing` pointer under `## Agent skills`.
+
+Done when this step is skipped or `tiered-testing`'s Setup workflow finishes.
+
+## 6. Report
 
 Summarize for the user:
 
-- files written (including any files `init` says to commit);
-- any auth or push access still missing on this machine;
+- files written (including any files `init` or `tiered-testing` says to commit);
+- any auth, push access, or repo settings still missing (such as GitHub Actions PR-creation permission for `prune-verify.yml`);
 - any prerequisites or steps left with the user;
-- that `code-host` reads `docs/agents/code-host.md` from now on (and the landing skills read its merge method), and the user can edit it directly or rerun this skill to detect afresh.
+- that `code-host` reads `docs/agents/code-host.md` from now on (and the landing skills read its merge method), and `tiered-testing`, `landing`, and `code-review` read `docs/agents/testing.md` when configured. The user can edit either file directly or rerun this skill to detect afresh.

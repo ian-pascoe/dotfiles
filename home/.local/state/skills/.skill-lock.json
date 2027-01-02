@@ -53,14 +53,14 @@
       "updatedAt": "2026-11-22T11:59:21.530Z"
     },
     "approaching": {
-      "commit": "15b3619f3c1ef6a8c2e803f7626d836f4d432fb1",
+      "commit": "9da50f84ac68c419688f415be6d974fd4305d352",
       "installedAt": "2026-11-22T11:59:21.531Z",
-      "skillFolderHash": "9968ce2fbcf822c1a35595297b35fddb93b1c045",
+      "skillFolderHash": "ad5ed566d8cc210dc15e1f9b5dfef9b42fd1b253",
       "skillPath": "skills/approaching/SKILL.md",
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "updatedAt": "2027-01-02T11:34:11.579Z"
+      "updatedAt": "2027-01-02T15:49:24.947Z"
     },
     "bro": {
       "installedAt": "2026-08-21T17:54:16.645Z",
@@ -340,14 +340,14 @@
       "updatedAt": "2026-11-22T11:59:21.545Z"
     },
     "landing": {
-      "commit": "15b3619f3c1ef6a8c2e803f7626d836f4d432fb1",
+      "commit": "9da50f84ac68c419688f415be6d974fd4305d352",
       "installedAt": "2026-10-30T12:27:08.346Z",
-      "skillFolderHash": "3bfb24faed12371ffa95333bfdc03350922d98b1",
+      "skillFolderHash": "7727edd59d4bc2a587b427c53a4dcc40063bec32",
       "skillPath": "skills/landing/SKILL.md",
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "updatedAt": "2027-01-02T11:34:11.612Z"
+      "updatedAt": "2027-01-02T15:49:24.947Z"
     },
     "lane-landing": {
       "commit": "15b3619f3c1ef6a8c2e803f7626d836f4d432fb1",
@@ -410,14 +410,14 @@
       "updatedAt": "2026-12-30T10:29:53.092Z"
     },
     "setup-ian-pascoe-skills": {
-      "commit": "15b3619f3c1ef6a8c2e803f7626d836f4d432fb1",
+      "commit": "9da50f84ac68c419688f415be6d974fd4305d352",
       "installedAt": "2026-11-04T19:02:29.043Z",
-      "skillFolderHash": "b9688e519dcb6268e1d7180e876e6b9afa9b295f",
+      "skillFolderHash": "59b334d62bb4584145fa64c133971d339dac7376",
       "skillPath": "skills/setup-ian-pascoe-skills/SKILL.md",
       "source": "ian-pascoe/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ian-pascoe/skills.git",
-      "updatedAt": "2027-01-02T11:34:11.625Z"
+      "updatedAt": "2027-01-02T15:49:24.947Z"
     },
     "setup-matt-pocock-skills": {
       "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
@@ -509,6 +509,16 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/anomalyco/terminal-control.git",
       "updatedAt": "2026-12-21T12:12:39.426Z"
+    },
+    "tiered-testing": {
+      "commit": "9da50f84ac68c419688f415be6d974fd4305d352",
+      "installedAt": "2027-01-02T15:49:24.947Z",
+      "skillFolderHash": "7c30e5b06c3e7449d33580a724482667c736991c",
+      "skillPath": "skills/tiered-testing/SKILL.md",
+      "source": "ian-pascoe/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/ian-pascoe/skills.git",
+      "updatedAt": "2027-01-02T15:49:24.947Z"
     },
     "to-spec": {
       "installedAt": "2026-07-09T16:48:12.426Z",
