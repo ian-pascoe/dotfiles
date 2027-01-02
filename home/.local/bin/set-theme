@@ -64,7 +64,7 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
 fi
 
 # bat reads themes from its cache
-bat cache --build >/dev/null
+BLOOD_SHIM_OFF=1 bat cache --build >/dev/null
 
 # Ghostty and btop reload their config on SIGUSR2 (herdr follows Ghostty's colors)
 pkill -USR2 -x ghostty 2>/dev/null

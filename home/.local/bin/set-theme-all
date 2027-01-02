@@ -66,6 +66,23 @@ failed_hosts=()
 
 indent() { sed 's/^/  /'; }
 
+# Uses GNU timeout when available; falls back to python3 subprocess timeout on macOS BSD.
+run_with_timeout() {
+  local secs=$1
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "$secs" "$@"
+    return
+  fi
+  python3 -c '
+import subprocess, sys
+try:
+    sys.exit(subprocess.run(sys.argv[2:], timeout=float(sys.argv[1])).returncode)
+except subprocess.TimeoutExpired:
+    sys.exit(124)
+' "$secs" "$@"
+}
+
 # Prints its arguments comma-separated, or "none".
 list() {
   if [[ $# -eq 0 ]]; then
@@ -115,7 +132,7 @@ while IFS=$'\t' read -r host state os <&3; do
   fi
 
   echo "== $name"
-  timeout 120 ssh "${ssh_opts[@]}" "$host" bash -l -s -- "$theme" "$mode" <<<"$remote_script" 2>&1 | indent
+  run_with_timeout 120 ssh "${ssh_opts[@]}" "$host" bash -l -s -- "$theme" "$mode" <<<"$remote_script" 2>&1 | indent
   case $? in
   0) done_hosts+=("$name") ;;
   255) skipped_hosts+=("$name (no SSH access)") ;;

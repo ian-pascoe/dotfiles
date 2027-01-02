@@ -58,10 +58,26 @@ if [[ ! -d $XDG_DATA_HOME/nvim/lazy ]]; then
   (cd /tmp && nvim --headless "+Lazy! sync" +qa >/dev/null 2>&1) || true
 fi
 
+run_with_timeout() {
+  local secs=$1
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "$secs" "$@"
+    return
+  fi
+  python3 -c '
+import subprocess, sys
+try:
+    sys.exit(subprocess.run(sys.argv[2:], timeout=float(sys.argv[1])).returncode)
+except subprocess.TimeoutExpired:
+    sys.exit(124)
+' "$secs" "$@"
+}
+
 failed=0
 for variant in "$@"; do
   link_theme "$variant"
-  result=$(cd /tmp && timeout 120 nvim --headless -c "$report" 2>&1 | grep '^RESULT ' || true)
+  result=$(cd /tmp && run_with_timeout 120 nvim --headless -c "$report" 2>&1 | grep '^RESULT ' || true)
   printf '%-22s %s\n' "$variant" "${result#RESULT }"
   if [[ -z $result || $result == *"colors=NONE"* || $result != *"error=none" ]]; then
     failed=1

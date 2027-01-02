@@ -15,6 +15,7 @@ depends = [
   "sync-t3-antigravity-mcp",
   "pi-deps",
   "bat-cache",
+  "blood-shims",
   "telemetry",
   "default-browser",
   "systemd-reload",
@@ -92,7 +93,7 @@ outputs = ["{{ xdg_state_home }}/mise/dot-stamps/bat-cache.ok"]
 run = """
 set -eu
 if [ -e "${XDG_CONFIG_HOME:-$HOME/.config}/theme/bat.tmTheme" ] && command -v bat >/dev/null 2>&1; then
-  bat cache --build
+  BLOOD_SHIM_OFF=1 bat cache --build
 fi
 mkdir -p "{{ xdg_state_home }}/mise/dot-stamps"
 date -u +%Y-%m-%dT%H:%M:%SZ > "{{ xdg_state_home }}/mise/dot-stamps/bat-cache.ok"
@@ -100,6 +101,16 @@ date -u +%Y-%m-%dT%H:%M:%SZ > "{{ xdg_state_home }}/mise/dot-stamps/bat-cache.ok
 run_windows = """
 powershell -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $cfg = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $HOME '.config' }; $theme = Join-Path $cfg 'theme/bat.tmTheme'; if ((Test-Path -LiteralPath $theme) -and (Get-Command bat -ErrorAction SilentlyContinue)) { $batDir = if ($env:BAT_CONFIG_DIR) { $env:BAT_CONFIG_DIR } else { Join-Path $cfg 'bat' }; $themesDir = Join-Path $batDir 'themes'; New-Item -ItemType Directory -Path $themesDir -Force | Out-Null; $currentTheme = Join-Path $themesDir 'current.tmTheme'; if (Test-Path -LiteralPath $currentTheme) { $item = Get-Item -LiteralPath $currentTheme -Force; if ($item.PSIsContainer) { throw 'Refusing to replace directory' }; if ($item.LinkType) { Remove-Item -LiteralPath $currentTheme -Force } }; Copy-Item -LiteralPath $theme -Destination $currentTheme -Force; $env:BAT_CONFIG_DIR = $batDir; bat cache --build; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }; New-Item -ItemType Directory -Path '{{ xdg_state_home }}/mise/dot-stamps' -Force | Out-Null; Set-Content -Path '{{ xdg_state_home }}/mise/dot-stamps/bat-cache.ok' -Value (Get-Date -Format o)"
 """
+
+[tasks.blood-shims]
+description = "Create Blood CLI PATH shims via blood-tools (macOS)"
+run = """
+set -eu
+if [ "$(uname -s)" = "Darwin" ] && command -v blood-tools >/dev/null 2>&1; then
+  blood-tools shim --all
+fi
+"""
+run_windows = "rem macOS-only"
 
 [tasks.telemetry]
 description = "Apply tool-managed telemetry opt-outs (Go, Dart, Syncthing, Windows env)"
