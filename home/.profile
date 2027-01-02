@@ -39,6 +39,13 @@ export OPENCODE_EXPERIMENTAL_OXFMT=true
 ## Pi
 export PI_CACHE_RETENTION=long
 
+## Blood
+export BLOOD_DAEMON=1
+export BLOOD_CACHE_MAX_GB=2
+if [ "$(uname -s)" = "Darwin" ] && [ "$(uname -m)" = "arm64" ]; then
+  export BLOOD_DEV_BACKEND=arm64
+fi
+
 ## Editor
 if [ -n "${REX_SESSION:-}" ] && command -v neopane &>/dev/null; then
   export EDITOR='neopane'
