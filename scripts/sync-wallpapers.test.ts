@@ -33,6 +33,37 @@ files = [
       { variant: "catppuccin", name: "background-3.png", url: "https://example.com/cat-3.png" },
     ]);
   });
+
+  test("handles TOML 1.0 unicode escapes, multiline strings, and array-of-tables", () => {
+    const toml = `
+[cafe]
+files = [
+  { name = "caf\\u00e9.jpg", url = """https://example.com/cafe.jpg#v=1""" },
+]
+
+[[nord.files]]
+name = "aurora.png"
+url = "https://example.com/aurora.png"
+`;
+    expect(parseWallpapersToml(toml)).toEqual([
+      { variant: "cafe", name: "café.jpg", url: "https://example.com/cafe.jpg#v=1" },
+      { variant: "nord", name: "aurora.png", url: "https://example.com/aurora.png" },
+    ]);
+  });
+
+  test("rejects unexpected keys, missing required fields, and invalid sha256", () => {
+    expect(() => parseWallpapersToml(`[nord]\nextra = "nope"\nfiles = []\n`)).toThrow(
+      /Unexpected key 'extra'/,
+    );
+    expect(() => parseWallpapersToml(`[nord]\nfiles = [{ name = "a.jpg" }]\n`)).toThrow(
+      /missing required 'name' or 'url'/,
+    );
+    expect(() =>
+      parseWallpapersToml(
+        `[nord]\nfiles = [{ name = "a.jpg", url = "https://x", sha256 = 123 }]\n`,
+      ),
+    ).toThrow(/invalid 'sha256'/);
+  });
 });
 
 describe("syncWallpapers", () => {

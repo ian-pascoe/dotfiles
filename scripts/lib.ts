@@ -16,30 +16,6 @@ export function isDirectExecution(moduleUrl: string): boolean {
   }
 }
 
-export function stripTomlComment(line: string): string {
-  let quote: '"' | "'" | null = null;
-  let escaped = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i]!;
-    if (quote === '"') {
-      if (escaped) {
-        escaped = false;
-      } else if (ch === "\\") {
-        escaped = true;
-      } else if (ch === '"') {
-        quote = null;
-      }
-    } else if (quote === "'") {
-      if (ch === "'") quote = null;
-    } else if (ch === '"' || ch === "'") {
-      quote = ch;
-    } else if (ch === "#") {
-      return line.slice(0, i);
-    }
-  }
-  return line;
-}
-
 export function atomicWriteFile(
   targetPath: string,
   content: Buffer | string,

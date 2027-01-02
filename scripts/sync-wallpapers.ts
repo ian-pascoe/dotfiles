@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { atomicWriteFile, isDirectExecution, stripTomlComment } from "./lib.ts";
+import { atomicWriteFile, isDirectExecution } from "./lib.ts";
 
 export interface WallpaperEntry {
   variant: string;
@@ -30,154 +30,66 @@ export interface SyncWallpapersResult {
 
 const DEFAULT_REPO_ROOT = resolve(import.meta.dirname, "..");
 
-function parseTomlString(input: string, start: number): { value: string; next: number } {
-  const quote = input[start];
-  if (quote === "'") {
-    const end = input.indexOf("'", start + 1);
-    if (end === -1) throw new Error(`Unterminated single-quoted TOML string at offset ${start}`);
-    return { value: input.slice(start + 1, end), next: end + 1 };
-  }
-  if (quote !== '"') {
-    throw new Error(`Expected quoted TOML string at offset ${start}`);
-  }
-  let out = "";
-  let i = start + 1;
-  while (i < input.length) {
-    const ch = input[i]!;
-    if (ch === '"') {
-      return { value: out, next: i + 1 };
-    }
-    if (ch === "\\") {
-      const esc = input[i + 1];
-      if (esc === undefined) throw new Error("Unterminated escape in TOML string");
-      switch (esc) {
-        case '"':
-          out += '"';
-          break;
-        case "\\":
-          out += "\\";
-          break;
-        case "n":
-          out += "\n";
-          break;
-        case "r":
-          out += "\r";
-          break;
-        case "t":
-          out += "\t";
-          break;
-        default:
-          out += esc;
-      }
-      i += 2;
-      continue;
-    }
-    out += ch;
-    i++;
-  }
-  throw new Error(`Unterminated double-quoted TOML string at offset ${start}`);
+interface BunTomlRuntime {
+  TOML?: {
+    parse(input: string): unknown;
+  };
 }
 
-function skipWsAndCommas(input: string, start: number): number {
-  let i = start;
-  while (i < input.length && /[\s,]/.test(input[i]!)) i++;
-  return i;
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function skipWs(input: string, start: number): number {
-  let i = start;
-  while (i < input.length && /\s/.test(input[i]!)) i++;
-  return i;
-}
-
-function parseInlineTable(
-  input: string,
-  start: number,
-): {
-  record: Record<string, string>;
-  next: number;
-} {
-  if (input[start] !== "{") {
-    throw new Error(`Expected '{' at offset ${start}`);
+function parseTomlDocument(content: string): unknown {
+  const bunRuntime = (globalThis as { Bun?: BunTomlRuntime }).Bun;
+  if (!bunRuntime?.TOML?.parse) {
+    throw new Error("scripts/sync-wallpapers.ts requires the Bun runtime (Bun.TOML.parse)");
   }
-  const record: Record<string, string> = {};
-  let i = skipWs(input, start + 1);
-  while (i < input.length && input[i] !== "}") {
-    const keyStart = i;
-    while (i < input.length && /[A-Za-z0-9_-]/.test(input[i]!)) i++;
-    const key = input.slice(keyStart, i);
-    if (!key) throw new Error(`Expected key in inline table at offset ${keyStart}`);
-    i = skipWs(input, i);
-    if (input[i] !== "=") throw new Error(`Expected '=' after '${key}' at offset ${i}`);
-    i = skipWs(input, i + 1);
-    const { value, next } = parseTomlString(input, i);
-    record[key] = value;
-    i = skipWsAndCommas(input, next);
-  }
-  if (input[i] !== "}") throw new Error(`Unterminated inline table starting at offset ${start}`);
-  return { record, next: i + 1 };
+  return bunRuntime.TOML.parse(content);
 }
 
 export function parseWallpapersToml(content: string): WallpaperEntry[] {
-  const cleaned = content.split(/\r?\n/).map(stripTomlComment).join("\n");
+  const doc = parseTomlDocument(content);
+  if (!isPlainObject(doc)) {
+    throw new Error("Expected TOML document root to be a table");
+  }
 
   const entries: WallpaperEntry[] = [];
-  let i = 0;
-  let currentVariant: string | null = null;
-
-  while (i < cleaned.length) {
-    i = skipWs(cleaned, i);
-    if (i >= cleaned.length) break;
-
-    if (cleaned[i] === "[") {
-      const close = cleaned.indexOf("]", i + 1);
-      if (close === -1) throw new Error(`Unterminated section header at offset ${i}`);
-      const rawHeader = cleaned.slice(i + 1, close).trim();
+  for (const [variant, section] of Object.entries(doc)) {
+    if (!isPlainObject(section)) {
+      throw new Error(`Expected table for [${variant}]`);
+    }
+    for (const key of Object.keys(section)) {
+      if (key !== "files") {
+        throw new Error(`Unexpected key '${key}' in [${variant}]`);
+      }
+    }
+    if (!Array.isArray(section.files)) {
+      throw new Error(`Expected 'files' array in [${variant}]`);
+    }
+    for (const item of section.files) {
+      if (!isPlainObject(item)) {
+        throw new Error(`Expected table entry in [${variant}].files`);
+      }
       if (
-        (rawHeader.startsWith('"') && rawHeader.endsWith('"')) ||
-        (rawHeader.startsWith("'") && rawHeader.endsWith("'"))
+        typeof item.name !== "string" ||
+        item.name.length === 0 ||
+        typeof item.url !== "string" ||
+        item.url.length === 0
       ) {
-        currentVariant = rawHeader.slice(1, -1);
-      } else {
-        currentVariant = rawHeader;
-      }
-      if (!currentVariant) throw new Error(`Empty section header at offset ${i}`);
-      i = close + 1;
-      continue;
-    }
-
-    const keyStart = i;
-    while (i < cleaned.length && /[A-Za-z0-9_-]/.test(cleaned[i]!)) i++;
-    const key = cleaned.slice(keyStart, i);
-    if (key !== "files") {
-      throw new Error(`Unexpected key '${key || cleaned[i]}' at offset ${keyStart}`);
-    }
-    if (!currentVariant) {
-      throw new Error(`'files' declared before any [variant] header at offset ${keyStart}`);
-    }
-    i = skipWs(cleaned, i);
-    if (cleaned[i] !== "=") throw new Error(`Expected '=' after 'files' at offset ${i}`);
-    i = skipWs(cleaned, i + 1);
-    if (cleaned[i] !== "[") throw new Error(`Expected '[' for 'files' array at offset ${i}`);
-    i++;
-
-    while (i < cleaned.length) {
-      i = skipWsAndCommas(cleaned, i);
-      if (cleaned[i] === "]") {
-        i++;
-        break;
-      }
-      const { record, next } = parseInlineTable(cleaned, i);
-      i = next;
-      if (!record.name || !record.url) {
-        throw new Error(`Wallpaper entry in [${currentVariant}] missing required 'name' or 'url'`);
+        throw new Error(`Wallpaper entry in [${variant}] missing required 'name' or 'url'`);
       }
       const entry: WallpaperEntry = {
-        variant: currentVariant,
-        name: record.name,
-        url: record.url,
+        variant,
+        name: item.name,
+        url: item.url,
       };
-      if (record.sha256) entry.sha256 = record.sha256;
+      if (item.sha256 !== undefined) {
+        if (typeof item.sha256 !== "string" || item.sha256.length === 0) {
+          throw new Error(`Wallpaper entry in [${variant}] has invalid 'sha256'`);
+        }
+        entry.sha256 = item.sha256;
+      }
       entries.push(entry);
     }
   }

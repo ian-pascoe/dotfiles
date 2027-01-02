@@ -41,7 +41,7 @@ run = 'node "{{ (xdg_config_home ~ "/mise") | canonicalize | dirname | dirname }
 
 [tasks.sync-wallpapers]
 description = "Download missing theme wallpapers from themes/wallpapers.toml"
-run = 'node "{{ (xdg_config_home ~ "/mise") | canonicalize | dirname | dirname }}/scripts/sync-wallpapers.ts"'
+run = 'bun "{{ (xdg_config_home ~ "/mise") | canonicalize | dirname | dirname }}/scripts/sync-wallpapers.ts"'
 
 [tasks.sync-antigravity-skills]
 description = "Copy ~/.agents/skills into ~/.gemini/config/skills as real files (Unix)"

@@ -12,7 +12,7 @@
     "lint": "vp lint",
     "lint:fix": "vp lint --fix",
     "new-variant": "node themes/tools/new-variant.ts",
-    "test": "vp test run",
+    "test": "vp test run && bun test scripts",
     "typecheck": "tsc --noEmit && vp run --filter '!@ian-pascoe/dotfiles' typecheck"
   },
   "devDependencies": {
