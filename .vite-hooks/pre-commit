@@ -105,6 +105,7 @@ fi
 
 if [ "$run_all_tests" -eq 1 ]; then
   run_check "vp test run" vp test run --passWithNoTests
+  run_check "bun test scripts/sync-wallpapers.test.ts" bun test scripts/sync-wallpapers.test.ts
 else
   set --
   if [ "$test_pi" -eq 1 ]; then
@@ -121,5 +122,8 @@ else
   fi
   if [ "$#" -gt 0 ]; then
     run_check "vp test run $*" vp test run --passWithNoTests "$@"
+  fi
+  if [ "$test_scripts" -eq 1 ]; then
+    run_check "bun test scripts/sync-wallpapers.test.ts" bun test scripts/sync-wallpapers.test.ts
   fi
 fi

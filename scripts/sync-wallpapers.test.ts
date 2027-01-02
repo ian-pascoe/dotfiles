@@ -51,10 +51,17 @@ url = "https://example.com/aurora.png"
     ]);
   });
 
-  test("rejects unexpected keys, missing required fields, and invalid sha256", () => {
+  test("rejects empty variant headers, unknown keys, missing required fields, non-tables, and invalid sha256", () => {
+    expect(() =>
+      parseWallpapersToml(`[""]\nfiles = [{ name = "a.jpg", url = "https://x" }]\n`),
+    ).toThrow(/Empty variant section header/);
+    expect(() => parseWallpapersToml(`nord = 2027-01-02\n`)).toThrow(/Expected table for \[nord\]/);
     expect(() => parseWallpapersToml(`[nord]\nextra = "nope"\nfiles = []\n`)).toThrow(
       /Unexpected key 'extra'/,
     );
+    expect(() =>
+      parseWallpapersToml(`[nord]\nfiles = [{ name = "a.jpg", url = "https://x", sha = "abc" }]\n`),
+    ).toThrow(/Unexpected key 'sha'/);
     expect(() => parseWallpapersToml(`[nord]\nfiles = [{ name = "a.jpg" }]\n`)).toThrow(
       /missing required 'name' or 'url'/,
     );

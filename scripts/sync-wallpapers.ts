@@ -36,8 +36,12 @@ interface BunTomlRuntime {
   };
 }
 
+const ALLOWED_FILE_KEYS = new Set(["name", "url", "sha256"]);
+
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
 }
 
 function parseTomlDocument(content: string): unknown {
@@ -56,6 +60,9 @@ export function parseWallpapersToml(content: string): WallpaperEntry[] {
 
   const entries: WallpaperEntry[] = [];
   for (const [variant, section] of Object.entries(doc)) {
+    if (variant.trim().length === 0) {
+      throw new Error("Empty variant section header");
+    }
     if (!isPlainObject(section)) {
       throw new Error(`Expected table for [${variant}]`);
     }
@@ -70,6 +77,11 @@ export function parseWallpapersToml(content: string): WallpaperEntry[] {
     for (const item of section.files) {
       if (!isPlainObject(item)) {
         throw new Error(`Expected table entry in [${variant}].files`);
+      }
+      for (const key of Object.keys(item)) {
+        if (!ALLOWED_FILE_KEYS.has(key)) {
+          throw new Error(`Unexpected key '${key}' in [${variant}].files entry`);
+        }
       }
       if (
         typeof item.name !== "string" ||
