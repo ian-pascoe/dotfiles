@@ -1,5 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "share": "disabled",
 {% if os() == "macos" %}  "shell": "/opt/homebrew/bin/bash",
 {% endif %}  "mcp": {
     "servers": {

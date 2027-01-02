@@ -4,6 +4,7 @@
   "fastWorktreeCheckout": true,
   "usageHistoryRetentionDays": 185,
   "deleteOldToolCalls": true,
+  "telemetryTier": "off",
   "storageCleanup": {
     "worktreeAfterDays": 4,
     "worktreeSettledAfterDays": 0,
