@@ -3,7 +3,6 @@ import { dirname, join, posix } from "node:path";
 import { describe, expect, test } from "vite-plus/test";
 import {
   mergeManaged,
-  mergePiSettings,
   mergeT3Keybindings,
   mergeT3Settings,
   ternSettingsPath,
@@ -85,17 +84,6 @@ function setupRepo(repoRoot: string): void {
     { key: "ctrl++", command: "preview.zoomIn", when: "previewFocus" },
     { key: "ctrl+`", command: "terminal.toggle" },
   ]);
-
-  writeJson(join(repoRoot, "home", ".pi", "agent", "settings.defaults.json"), {
-    defaultProvider: "anthropic",
-    defaultModel: "claude-opus-5-5",
-    defaultThinkingLevel: "high",
-  });
-
-  writeJson(join(repoRoot, "home", ".pi", "agent", "settings.managed.json"), {
-    tuiMode: "fullscreen",
-    packages: ["npm:@ff-labs/pi-fff"],
-  });
 }
 
 describe("merge-managed unit helpers", () => {
@@ -262,38 +250,10 @@ describe("merge-managed unit helpers", () => {
       { key: "ctrl+`", command: "terminal.toggle" },
     ]);
   });
-
-  test("mergePiSettings seeds defaults, keeps Pi state, overrides managed, and sets darwin shellPath only on darwin", () => {
-    const defaults = { defaultModel: "claude-opus-5-5", defaultThinkingLevel: "high" };
-    const managed = { tuiMode: "fullscreen" };
-    const current = {
-      defaultModel: "custom-model",
-      lastChangelogVersion: "1.2.3",
-      tuiMode: "inline",
-    };
-
-    const macResult = mergePiSettings(current, defaults, managed, "darwin");
-    expect(macResult).toEqual({
-      defaultModel: "custom-model",
-      defaultThinkingLevel: "high",
-      lastChangelogVersion: "1.2.3",
-      tuiMode: "fullscreen",
-      shellPath: "/opt/homebrew/bin/bash",
-    });
-
-    const linuxResult = mergePiSettings(current, defaults, managed, "linux");
-    expect(linuxResult).toEqual({
-      defaultModel: "custom-model",
-      defaultThinkingLevel: "high",
-      lastChangelogVersion: "1.2.3",
-      tuiMode: "fullscreen",
-    });
-    expect("shellPath" in linuxResult).toBe(false);
-  });
 });
 
 describe("mergeManaged end-to-end", () => {
-  test("syncs T3 OP secret bins with 0600 mode and merges all 5 targets", () => {
+  test("syncs T3 OP secret bins with 0600 mode and merges all 4 targets", () => {
     const repoRoot = makeTempDir("merge-repo-");
     const homeDir = makeTempDir("merge-home-");
     setupRepo(repoRoot);
@@ -317,7 +277,6 @@ describe("mergeManaged end-to-end", () => {
     writeJson(join(homeDir, ".t3", "userdata", "keybindings.json"), [
       { key: "cmd+x", command: "custom.action" },
     ]);
-    writeText(join(homeDir, ".pi", "agent", "settings.json"), "");
 
     const result = mergeManaged({ homeDir, repoRoot, platform: "darwin" });
     expect(result.changed).toBe(true);
@@ -386,13 +345,6 @@ describe("mergeManaged end-to-end", () => {
       { name: "OP_SERVICE_ACCOUNT_TOKEN", value: "", sensitive: true, valueRedacted: true },
     ]);
 
-    // Check Pi settings has NO trailing newline and has darwin shellPath
-    const piRaw = readFileSync(join(homeDir, ".pi", "agent", "settings.json"), "utf8");
-    expect(piRaw.endsWith("\n")).toBe(false);
-    const piSettings = JSON.parse(piRaw) as Record<string, unknown>;
-    expect(piSettings.defaultModel).toBe("claude-opus-5-5");
-    expect(piSettings.shellPath).toBe("/opt/homebrew/bin/bash");
-
     // Second run is a clean idempotent no-op
     const secondOut = captureStdout();
     const second = mergeManaged({
@@ -432,7 +384,6 @@ describe("mergeManaged end-to-end", () => {
     expect(existsSync(join(homeDir, ".t3", "userdata", "secrets"))).toBe(false);
     expect(existsSync(join(homeDir, ".t3", "userdata", "settings.json"))).toBe(false);
     expect(existsSync(join(homeDir, ".config", "tern", "settings.json"))).toBe(false);
-    expect(existsSync(join(homeDir, ".pi", "agent", "settings.json"))).toBe(false);
   });
 
   test("skips T3 targets when ~/.t3/userdata does not exist", () => {
@@ -447,7 +398,6 @@ describe("mergeManaged end-to-end", () => {
     ).toBe(true);
     expect(existsSync(join(homeDir, ".t3"))).toBe(false);
     expect(existsSync(join(homeDir, ".config", "tern", "settings.json"))).toBe(true);
-    expect(existsSync(join(homeDir, ".pi", "agent", "settings.json"))).toBe(true);
   });
 
   test("enforces 0600 on t3-settings even when JSON content is already unchanged", () => {

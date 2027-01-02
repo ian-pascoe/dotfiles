@@ -1,6 +1,6 @@
 ---
 name: ian-voice
-description: "Ian's voice for anything written or sent as him: product and landing copy, social posts (X, Reddit, HN, Discord), cold outreach and DMs, emails, GitHub/README/PR prose, and personal texts."
+description: "Ian's voice for anything written as him: landing copy, social (X, Reddit, HN, Discord), cold outreach/DMs, emails, GitHub/README/PR prose, texts."
 ---
 
 # Ian's Voice

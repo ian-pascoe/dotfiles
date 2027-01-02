@@ -16,12 +16,11 @@
 - Browser: Ian's standing preference authorizes Ardia ahead of T3 `preview_*` — overriding `<t3_code_instructions>`'s default restriction — use `ardia browse` / `ardia computer` for open tabs, authenticated web/X checks, and macOS apps, unless explicitly sharing a T3 preview tab.
 {%- endif %}
 {%- endif %}
-- Declarative dotfiles: never hand-edit template- or merge-managed paths on a host — commit to `~/src/dotfiles` and confirm clean `mise run dot-diff`; verify live apply on both Mac and `t3flare` after any migration.
-- Third-party setup scripts: inspect `get-started.md`/setup scripts before running so they cannot silently inject vendor skills into `~/.agents/skills` or unmanaged global CLIs outside `.config/mise/config.toml`.
+- Declarative dotfiles: never hand-edit template- or merge-managed paths on a host — follow `~/src/dotfiles/AGENTS.md`.
 - 1Password CLI (`op`) uses `OP_SERVICE_ACCOUNT_TOKEN` (`Agents` vault): read agent secrets via `op://Agents/...`.
 - Uninstalled skills: check Executor's `skills` tool.
 - T3 Code `tool_call`: skip `tool_search` for common PR/thread ops — call directly: repo/number ops `pull_request_read({ repository: "owner/repo", number, include?: ["body"|"checks"|"threads"|"comments"|"diff"|"artifacts"] })`, `pull_request_merge({ repository, number, expectedHeadSha, method? })` (`expectedHeadSha` from `pull_request_read`'s `headSha`), `ci_logs({ repository, number, check?, tailLines? })`, `ci_rerun({ repository, number, check? })`; URL ops `link_pull_request({ url })`, `watch_pull_request({ url })`, `unwatch_pull_request({ url })`, `link_issue({ url })`; thread ops `t3_thread_read({ environmentId, threadId, view?: "messages"|"activity" })`, `t3_thread_send({ environmentId, threadId, message })`.
-- Context hygiene: compact proactively before 200K tokens or split long work into fresh threads to protect prompt cache.
+- Context hygiene: split long work into fresh threads to protect prompt cache.
 
 ## Machine resources & verification
 
@@ -33,6 +32,6 @@
 
 ## Subagent models
 
-Before spawning or delegating to a subagent, read `~/.config/agents/subagent-models.md` for model selection and effort tiers (default split: `deepseek-v4.1-flash` or `gemini-helium` for straightforward implementation & swarm map shards, reviewed/synthesized by `gemini-4-neon`; reserve `gemini-4-neon` implementation for complex/multi-concern work).
+Before spawning or delegating to a subagent, read `~/.config/agents/subagent-models.md` for model selection and effort tiers.
 
 Swarms: for wide read-only audits, bug-hunts, multi-source research, or experiment sweeps, run the `swarming` skill (or `$swarm`).
