@@ -1,4 +1,4 @@
-tap "anomalyco/tap"
+tap "anomalyco/tap", trusted: true
 tap "felixkratz/formulae", "https://github.com/FelixKratz/homebrew-formulae", trusted: true
 tap "homebrew/core"
 tap "nikitabobko/tap", trusted: true
@@ -21,14 +21,10 @@ brew "blueutil"
 brew "btop"
 # GNU multiple precision arithmetic library
 brew "gmp"
-# GNU File, Shell, and Text utilities
-brew "coreutils"
 # Get a file from an HTTP, HTTPS or FTP server
 brew "curl"
 # Command-line tool for getting & setting the default browser
 brew "defaultbrowser"
-# File comparison utilities
-brew "diffutils"
 # Pack, ship and run any application as a lightweight container
 brew "docker"
 # Docker CLI plugin for extended build capabilities with BuildKit
@@ -41,14 +37,10 @@ brew "docker-credential-helper"
 brew "fastfetch"
 # Play, record, convert, and stream select audio and video codecs
 brew "ffmpeg"
-# Collection of GNU find, xargs, and locate
-brew "findutils"
 # Lock file during command
 brew "flock"
 # Command-line fuzzy finder written in Go
 brew "fzf"
-# GNU awk utility
-brew "gawk"
 # GNU compiler collection
 brew "gcc"
 # TIFF library and utilities
@@ -57,16 +49,8 @@ brew "libtiff"
 brew "ghidra"
 # Distributed revision control system
 brew "git"
-# Command-line option parsing utility
-brew "gnu-getopt"
-# GNU implementation of the famous stream editor
-brew "gnu-sed"
-# GNU version of the tar archiving utility
-brew "gnu-tar"
 # Deliver Go binaries as fast and easily as possible
 brew "goreleaser"
-# GNU grep, egrep and fgrep
-brew "grep"
 # Improved top (interactive process viewer)
 brew "htop"
 # Get events and tasks from the macOS calendar database
@@ -77,8 +61,6 @@ brew "libffi"
 brew "libiconv"
 # YAML Parser
 brew "libyaml"
-# Utility for directing compilation
-brew "make"
 # Control and observe media playback from the command-line
 brew "media-control"
 # Polyglot runtime manager (asdf rust clone)
@@ -127,6 +109,8 @@ brew "zsh"
 brew "zsh-autosuggestions"
 # Fish shell like syntax highlighting for zsh
 brew "zsh-syntax-highlighting"
+# PATH shims that switch everyday Unix tools to Blood versions
+brew "anomalyco/tap/blood-tools", trusted: true
 # A window border system for macOS
 brew "felixkratz/formulae/borders", trusted: true
 brew "yakitrak/yakitrak/notesmd-cli", link: false
