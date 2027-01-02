@@ -100,6 +100,17 @@ ensure_lsof() {
 	fi
 }
 
+# Write the paths of files open under the prefix $1 from the lsof snapshot.
+write_open_paths() {
+	OPEN_PREFIX="$1" awk '
+		BEGIN { p = ENVIRON["OPEN_PREFIX"] }
+		/^n/ {
+			s = substr($0, 2)
+			if (index(s, p) == 1) print s
+		}
+	' "$work_dir/lsof" >"$2"
+}
+
 # Returns 0 if any process has a file open under $1 (or cargo/rustc under $2).
 path_in_use() {
 	target="$1"
@@ -569,7 +580,6 @@ prune_blood_cache() {
 				continue
 			fi
 
-			ws_key="$(basename "$ws_dir")"
 			reason=""
 
 			# Layer 1: checkout/worktree recorded in origin no longer exists.
@@ -586,26 +596,20 @@ prune_blood_cache() {
 			fi
 
 			if [ -n "$reason" ]; then
-				if [ -n "$dry_run" ]; then
+				rm_status=0
+				if [ -z "$dry_run" ]; then
+					rm -rf "$ws_dir" 2>&1
+					rm_status=$?
+				fi
+				if [ "$rm_status" -eq 0 ]; then
 					if [ "$reason" = "orphan" ]; then
 						removed_orphan=$((removed_orphan + 1))
 					else
 						removed_age=$((removed_age + 1))
 					fi
 				else
-					if rm -rf "$ws_dir" 2>&1; then
-						if [ "$reason" = "orphan" ]; then
-							removed_orphan=$((removed_orphan + 1))
-						else
-							removed_age=$((removed_age + 1))
-						fi
-						if [ -f "$locks_root/${ws_key}.lock" ] && ! path_in_use "$locks_root/${ws_key}.lock"; then
-							rm -f "$locks_root/${ws_key}.lock" 2>/dev/null || true
-						fi
-					else
-						log "failed ($?): rm -rf $ws_dir"
-						printf '%s\n' "$ws_dir" >>"$work_dir/blood_ws_remaining"
-					fi
+					log "failed ($rm_status): rm -rf $ws_dir"
+					printf '%s\n' "$ws_dir" >>"$work_dir/blood_ws_remaining"
 				fi
 			else
 				printf '%s\n' "$ws_dir" >>"$work_dir/blood_ws_remaining"
@@ -628,19 +632,17 @@ prune_blood_cache() {
 				[ -d "$ws_dir" ] || continue
 				entry_kib="$(du -sk "$ws_dir" 2>/dev/null | awk '{ print $1 }')"
 				entry_kib="${entry_kib:-0}"
-				ws_key="$(basename "$ws_dir")"
 				if [ -n "$dry_run" ]; then
 					removed_lru=$((removed_lru + 1))
 					current_kib=$((current_kib - entry_kib))
 				else
-					if rm -rf "$ws_dir" 2>&1; then
+					rm -rf "$ws_dir" 2>&1
+					rm_status=$?
+					if [ "$rm_status" -eq 0 ]; then
 						removed_lru=$((removed_lru + 1))
 						current_kib=$((current_kib - entry_kib))
-						if [ -f "$locks_root/${ws_key}.lock" ] && ! path_in_use "$locks_root/${ws_key}.lock"; then
-							rm -f "$locks_root/${ws_key}.lock" 2>/dev/null || true
-						fi
 					else
-						log "failed ($?): rm -rf $ws_dir"
+						log "failed ($rm_status): rm -rf $ws_dir"
 					fi
 				fi
 			done <"$work_dir/blood_ws_lru_sorted"
@@ -798,13 +800,7 @@ prune_antigravity_acp() {
 
 		: >"$work_dir/acp_open"
 		if [ -n "$lsof_ok" ]; then
-			ACP_PREFIX="$acp_dir/" awk '
-				BEGIN { p = ENVIRON["ACP_PREFIX"] }
-				/^n/ {
-					s = substr($0, 2)
-					if (index(s, p) == 1) print s
-				}
-			' "$work_dir/lsof" >"$work_dir/acp_open"
+			write_open_paths "$acp_dir/" "$work_dir/acp_open"
 		fi
 
 		if [ -d "$acp_dir/brain" ]; then
@@ -936,14 +932,7 @@ prune_pi_sessions() {
 		return 0
 	fi
 
-	: >"$work_dir/pi_open"
-	PI_PREFIX="$pi_sessions/" awk '
-		BEGIN { p = ENVIRON["PI_PREFIX"] }
-		/^n/ {
-			s = substr($0, 2)
-			if (index(s, p) == 1) print s
-		}
-	' "$work_dir/lsof" >"$work_dir/pi_open"
+	write_open_paths "$pi_sessions/" "$work_dir/pi_open"
 
 	checked="$(find "$pi_sessions" -type f -name '*.jsonl' 2>/dev/null | wc -l | tr -d ' ')"
 	removed=0

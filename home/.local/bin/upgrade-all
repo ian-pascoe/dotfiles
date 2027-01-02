@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 
-#########################################################################
 # Helpers
 has_cmd() {
   command -v "$1" >/dev/null 2>&1
@@ -27,11 +26,9 @@ if has_cmd systemctl; then
   fi
 fi
 
-#########################################################################
 # Start
 START_TIME=$(date +%s)
 echo "Starting upgrade process at $(date)..."
-#########################################################################
 # APT Debian/Ubuntu
 if has_cmd apt; then
   echo "Updating APT and its packages..."
@@ -53,7 +50,6 @@ if has_cmd apt; then
     mark_failed "APT cache cleanup"
   fi
 fi
-#########################################################################
 # Orca (standalone .deb from GitHub releases; no APT repository)
 if has_cmd dpkg-query && [ "$(dpkg-query -W -f='${Status}' orca-ide 2>/dev/null)" = "install ok installed" ]; then
   echo "Updating Orca..."
@@ -81,7 +77,6 @@ if has_cmd dpkg-query && [ "$(dpkg-query -W -f='${Status}' orca-ide 2>/dev/null)
     rm -rf "$ORCA_TMP"
   fi
 fi
-#########################################################################
 # Homebrew/Linuxbrew
 if has_cmd brew; then
   echo "Updating Homebrew and its packages..."
@@ -103,7 +98,6 @@ if has_cmd brew; then
     mark_failed "Homebrew cache cleanup"
   fi
 fi
-#########################################################################
 # Mise
 if has_cmd mise; then
   echo "Updating Mise packages..."
@@ -122,7 +116,6 @@ if has_cmd mise; then
     mark_failed "Mise cache cleanup"
   fi
 fi
-#########################################################################
 # Node
 if has_cmd npm; then
   echo "Updating global npm modules..."
@@ -143,7 +136,6 @@ if has_cmd npm; then
     mark_failed "npm cache cleanup"
   fi
 fi
-#########################################################################
 # PNPM
 if has_cmd pnpm; then
   echo "Updating global pnpm modules..."
@@ -162,7 +154,6 @@ if has_cmd pnpm; then
     mark_failed "pnpm cache cleanup"
   fi
 fi
-#########################################################################
 # Bun
 if has_cmd bun; then
   echo "Updating global bun modules..."
@@ -178,7 +169,6 @@ if has_cmd bun; then
     mark_failed "bun cache cleanup"
   fi
 fi
-#########################################################################
 # UV
 if has_cmd uv; then
   echo "Updating UV packages..."
@@ -194,7 +184,6 @@ if has_cmd uv; then
     mark_failed "UV cache cleanup"
   fi
 fi
-#########################################################################
 # Pipx
 if has_cmd pipx; then
   echo "Updating Pipx packages..."
@@ -210,7 +199,6 @@ if has_cmd pipx; then
     mark_failed "Pipx cache cleanup"
   fi
 fi
-#########################################################################
 # Pip
 if has_cmd pip; then
   echo "Updating Pip packages..."
@@ -236,7 +224,6 @@ if has_cmd pip; then
     mark_failed "Pip cache cleanup"
   fi
 fi
-#########################################################################
 # RustUp
 if has_cmd rustup; then
   echo "Updating RustUp and its components..."
@@ -246,7 +233,6 @@ if has_cmd rustup; then
     mark_failed "RustUp update"
   fi
 fi
-#########################################################################
 # Cargo
 if has_cmd cargo; then
   echo "Updating Cargo packages..."
@@ -262,7 +248,6 @@ if has_cmd cargo; then
     mark_failed "Cargo cache cleanup"
   fi
 fi
-#########################################################################
 # Pi
 if has_cmd pi; then
   echo "Updating Pi packages..."
@@ -282,7 +267,6 @@ if has_cmd pi; then
     mark_failed "Pi cache cleanup"
   fi
 fi
-#########################################################################
 # Hermes
 if has_cmd hermes; then
   echo "Updating Hermes agent..."
@@ -292,7 +276,6 @@ if has_cmd hermes; then
     mark_failed "Hermes update"
   fi
 fi
-#########################################################################
 # Skills
 SKILLS_CMD=()
 if has_cmd skills; then
@@ -312,7 +295,6 @@ if [ ${#SKILLS_CMD[@]} -ne 0 ]; then
     mark_failed "Global skills update"
   fi
 fi
-#########################################################################
 # Yazi
 if has_cmd ya; then
   echo "Updating Yazi packages..."
@@ -322,7 +304,6 @@ if has_cmd ya; then
     mark_failed "Yazi update"
   fi
 fi
-####################################################################
 # Camoufox browser
 if has_cmd camoufox; then
   echo "Updating Camoufox browser..."
@@ -332,7 +313,6 @@ if has_cmd camoufox; then
     mark_failed "Camoufox update"
   fi
 fi
-####################################################################
 # Package manifests
 if has_cmd sync-package-manifests; then
   echo "Exporting package inventory..."
@@ -342,7 +322,6 @@ if has_cmd sync-package-manifests; then
     mark_failed "Package inventory export"
   fi
 fi
-####################################################################
 # Dotfiles
 if [ -d "$HOME/src/dotfiles/.git" ]; then
   echo "Updating dotfiles..."
@@ -352,7 +331,6 @@ if [ -d "$HOME/src/dotfiles/.git" ]; then
     mark_failed "Dotfiles update"
   fi
 fi
-####################################################################
 # Local update script
 if [ -x "$HOME/.local/bin/local-upgrade-all" ]; then
   echo "Running local update script..."
@@ -362,7 +340,6 @@ if [ -x "$HOME/.local/bin/local-upgrade-all" ]; then
     mark_failed "Local update script"
   fi
 fi
-####################################################################
 # Misc Cleanup
 if has_cmd docker; then
   echo "Cleaning up Docker system..."
@@ -385,7 +362,6 @@ if has_cmd git; then
   fi
 fi
 
-####################################################################
 # Finished
 END_TIME=$(date +%s)
 ELAPSED_TIME=$((END_TIME - START_TIME))

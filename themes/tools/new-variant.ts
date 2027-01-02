@@ -182,6 +182,15 @@ const terminalKeys = [
 const isHex = (value: unknown): value is string =>
   typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
 
+function assertPresent<T extends object>(
+  value: Partial<T>,
+  keys: readonly (keyof T)[],
+): asserts value is T {
+  for (const key of keys) {
+    if (value[key] === undefined) throw new Error(`Missing ${String(key)}`);
+  }
+}
+
 /** Checks a parsed roles file and returns it with every color lowercased. */
 export function parseRoles(raw: unknown, source = "roles"): Roles {
   const errors: string[] = [];
@@ -223,40 +232,48 @@ export function parseRoles(raw: unknown, source = "roles"): Roles {
   if (family && /\s/.test(family)) errors.push("family: expected a single word");
 
   const terminalRaw = group(raw.terminal, "terminal", [...terminalKeys, "palette"], true);
-  const terminal = {} as Record<string, unknown>;
-  for (const key of terminalKeys) terminal[key] = hex(terminalRaw[key], `terminal.${key}`);
   const paletteRaw = terminalRaw.palette;
+  let palette: string[];
   if (Array.isArray(paletteRaw) && paletteRaw.length === 16) {
-    terminal.palette = paletteRaw.map((color, index) => hex(color, `terminal.palette[${index}]`));
+    palette = paletteRaw.map((color, index) => hex(color, `terminal.palette[${index}]`));
   } else {
     errors.push("terminal.palette: expected 16 colors");
-    terminal.palette = [];
+    palette = [];
   }
+  const terminal: TerminalColors = {
+    background: hex(terminalRaw.background, "terminal.background"),
+    foreground: hex(terminalRaw.foreground, "terminal.foreground"),
+    cursor: hex(terminalRaw.cursor, "terminal.cursor"),
+    cursorText: hex(terminalRaw.cursorText, "terminal.cursorText"),
+    selectionBackground: hex(terminalRaw.selectionBackground, "terminal.selectionBackground"),
+    selectionForeground: hex(terminalRaw.selectionForeground, "terminal.selectionForeground"),
+    palette,
+  };
 
   const colorsRaw = group(raw.colors, "colors", [...requiredColors, ...optionalColors], true);
-  const colors = {} as Record<string, string>;
+  const colors: Partial<SemanticColors> = {};
   for (const key of requiredColors) colors[key] = hex(colorsRaw[key], `colors.${key}`);
   for (const key of optionalColors) {
     if (colorsRaw[key] !== undefined) colors[key] = hex(colorsRaw[key], `colors.${key}`);
   }
 
   const batRaw = group(raw.bat, "bat", batKeys, false);
-  const bat = {} as Record<string, string>;
+  const bat: BatColors = {};
   for (const key of batKeys)
     if (batRaw[key] !== undefined) bat[key] = hex(batRaw[key], `bat.${key}`);
 
   if (errors.length > 0) throw new Error(`${source}:\n  ${errors.join("\n  ")}`);
-  const roles: Roles = {
+  assertPresent(colors, requiredColors);
+  return {
     mode: raw.mode as Mode,
     ...(family ? { family } : {}),
     name: name!,
     sources: sources!,
     ...(derivedFrom ? { derivedFrom } : {}),
-    terminal: terminal as unknown as TerminalColors,
-    colors: colors as unknown as SemanticColors,
-    ...(Object.keys(bat).length > 0 ? { bat: bat as BatColors } : {}),
+    terminal,
+    colors,
+    ...(Object.keys(bat).length > 0 ? { bat } : {}),
   };
-  return roles;
 }
 
 // ---------------------------------------------------------------- color math
@@ -1387,16 +1404,19 @@ export const bundledGhosttyThemes = "/Applications/Ghostty.app/Contents/Resource
 export function parseGhosttyTheme(text: string, source = "theme"): TerminalColors {
   const keyed = new Map<string, string>();
   const palette: string[] = [];
+  const withHash = (color: string): string => (/^[0-9a-f]{6}$/i.test(color) ? `#${color}` : color);
+  const normalize = (color: string): string => {
+    const normalized = withHash(color).toLowerCase();
+    if (!isHex(normalized)) {
+      throw new Error(`${source}: cannot read color ${JSON.stringify(color)}`);
+    }
+    return normalized;
+  };
   for (const line of text.split("\n")) {
     const match = /^\s*([a-z-]+)\s*=\s*(.*?)\s*$/.exec(line);
     if (!match) continue;
-    const [, key, value] = match as unknown as [string, string, string];
-    const normalize = (color: string) => {
-      const withHash = /^[0-9a-f]{6}$/i.test(color) ? `#${color}` : color;
-      if (!isHex(withHash))
-        throw new Error(`${source}: cannot read color ${JSON.stringify(color)}`);
-      return withHash.toLowerCase();
-    };
+    const key = match[1]!;
+    const value = match[2]!;
     if (key === "palette") {
       const entry = /^(\d+)\s*=\s*(\S+)$/.exec(value);
       if (entry) palette[Number(entry[1])] = normalize(entry[2]!);
@@ -1406,8 +1426,7 @@ export function parseGhosttyTheme(text: string, source = "theme"): TerminalColor
   }
   const color = (key: string): string | undefined => {
     const value = keyed.get(key);
-    if (value === undefined) return undefined;
-    return /^[0-9a-f]{6}$/i.test(value) ? `#${value.toLowerCase()}` : value.toLowerCase();
+    return value === undefined ? undefined : withHash(value).toLowerCase();
   };
   const background = color("background");
   const foreground = color("foreground");
@@ -1418,7 +1437,8 @@ export function parseGhosttyTheme(text: string, source = "theme"): TerminalColor
   }
   const pick = (key: string, fallback: string) => {
     const value = color(key);
-    return isHex(value) ? value : fallback;
+    if (value === undefined || value.trim() === "") return fallback;
+    return normalize(value);
   };
   return {
     background,
@@ -1461,6 +1481,7 @@ export function deriveColors(t: TerminalColors, mode: Mode): SemanticColors {
   const cyan = accent(palette[6]!);
   const green = accent(palette[2]!);
   const blue = accent(palette[4]!);
+  const orange = accent(mix(yellow, red, 0.5));
   // Selection must be a subtle tint of the page (it is a background); light themes whose
   // terminal selection is dark-on-light (GitHub Light) get an accent tint instead.
   const bgSelect =
@@ -1478,7 +1499,7 @@ export function deriveColors(t: TerminalColors, mode: Mode): SemanticColors {
     red,
     green,
     yellow,
-    orange: accent(mix(yellow, red, 0.5)),
+    orange,
     purple,
     cyan,
     textSoft: mix(fg, bg, 0.2),
@@ -1490,7 +1511,7 @@ export function deriveColors(t: TerminalColors, mode: Mode): SemanticColors {
     synKeyword: purple,
     synFunction: blue,
     synString: green,
-    synNumber: accent(mix(yellow, red, 0.5)),
+    synNumber: orange,
     synType: yellow,
     synOperator: cyan,
   };

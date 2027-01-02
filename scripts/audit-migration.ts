@@ -1,12 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-
-export interface GitFileEntry {
-  path: string;
-  mode: string;
-}
+import { isDirectExecution, stripTomlComment } from "./lib.ts";
 
 export interface MiseDotfileDecl {
   target: string;
@@ -225,30 +220,6 @@ export function candidateMigratedPaths(originPath: string): string[] {
 
   const stripped = stripChezmoiPath(originPath);
   return [`home/${stripped}`];
-}
-
-function stripTomlComment(line: string): string {
-  let quote: '"' | "'" | null = null;
-  let escaped = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i]!;
-    if (quote === '"') {
-      if (escaped) {
-        escaped = false;
-      } else if (ch === "\\") {
-        escaped = true;
-      } else if (ch === '"') {
-        quote = null;
-      }
-    } else if (quote === "'") {
-      if (ch === "'") quote = null;
-    } else if (ch === '"' || ch === "'") {
-      quote = ch;
-    } else if (ch === "#") {
-      return line.slice(0, i);
-    }
-  }
-  return line;
 }
 
 export function parseMiseDotfileDecls(tomlContents: string[]): MiseDotfileDecl[] {
@@ -478,14 +449,17 @@ export function auditMigration(options: AuditMigrationOptions = {}): AuditResult
         content,
       }))
     : loadMiseTomls(repoRoot);
-  const miseDecls = parseMiseDotfileDecls(loadedMiseTomls.map((f) => f.content));
+  const parsedMiseTomls = loadedMiseTomls.map((tomlFile) => ({
+    ...tomlFile,
+    decls: parseMiseDotfileDecls([tomlFile.content]),
+  }));
+  const miseDecls = parsedMiseTomls.flatMap((tomlFile) => tomlFile.decls);
 
   const issues: AuditIssue[] = [];
   const declaredRepoSources = new Set<string>();
-  for (const tomlFile of loadedMiseTomls) {
-    const decls = parseMiseDotfileDecls([tomlFile.content]);
+  for (const tomlFile of parsedMiseTomls) {
     const baseDir = resolve(tomlFile.path, "..");
-    for (const decl of decls) {
+    for (const decl of tomlFile.decls) {
       if (!decl.source) continue;
       const resolvedSource = resolve(baseDir, decl.source);
       const repoRelSource = relative(repoRoot, resolvedSource).replace(/\\/g, "/");
@@ -626,19 +600,6 @@ function main(argv: string[]): void {
   }
 }
 
-function isDirectExecution(): boolean {
-  if (!process.argv[1]) return false;
-  try {
-    const selfPath = realpathSync(fileURLToPath(import.meta.url));
-    const entryPath = realpathSync(process.argv[1]);
-    return process.platform === "win32"
-      ? selfPath.toLowerCase() === entryPath.toLowerCase()
-      : selfPath === entryPath;
-  } catch {
-    return false;
-  }
-}
-
-if (isDirectExecution()) {
+if (isDirectExecution(import.meta.url)) {
   main(process.argv.slice(2));
 }

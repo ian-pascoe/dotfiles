@@ -44,7 +44,12 @@
 "~/.config/packages/npm-global.txt" = { source = "../../../home/.config/packages/npm-global.txt", mode = "copy", permissions = "0600" }
 "~/.config/packages/pnpm-global.txt" = { source = "../../../home/.config/packages/pnpm-global.txt", mode = "copy", permissions = "0600" }
 "~/.config/packages/uv-tools.txt" = { source = "../../../home/.config/packages/uv-tools.txt", mode = "copy", permissions = "0600" }
-"~/.config/pnpm" = { source = "../../../home/.config/pnpm", mode = "symlink-each", variants = [{ os = ["macos", "linux"] }] }
+"~/.config/pnpm" = { source = "../../../home/.config/pnpm", mode = "symlink-each", variants = [
+  { os = [
+    "macos",
+    "linux",
+  ] },
+] }
 "~/.config/rex" = { source = "../../../home/.config/rex", mode = "symlink-each" }
 "~/.config/shell" = { source = "../../../home/.config/shell", mode = "symlink-each" }
 "~/.config/spotify-player" = { source = "../../../home/.config/spotify-player", mode = "symlink-each" }
@@ -66,67 +71,171 @@
 "~/.gemini/config/skills/gemini-frontend-design" = { source = "../../../home/.gemini/config/skills/gemini-frontend-design", mode = "symlink-each" }
 
 # --- Pi agent ----------------------------------------------------------------
-"~/.pi/agent/extensions" = { source = "../../../home/.pi/agent/extensions", mode = "symlink-each", exclude = ["**/*.test.ts"] }
+"~/.pi/agent/extensions" = { source = "../../../home/.pi/agent/extensions", mode = "symlink-each", exclude = [
+  "**/*.test.ts",
+] }
 "~/.pi/agent/keybindings.json" = { source = "../../../home/.pi/agent/keybindings.json" }
 "~/.pi/agent/mcp.json" = { source = "../../../home/.pi/agent/mcp.json", mode = "copy", permissions = "0600" }
 "~/.pi/agent/package.json" = { source = "../../../home/.pi/agent/package.json" }
 
 # --- Themes ------------------------------------------------------------------
-"~/.themes" = { source = "../../../themes", mode = "symlink-each", exclude = ["docs/**", "tools/**", "wallpapers.toml", "GLOSSARY.md", "vitest.config.ts", "*.test.ts", "node_modules/**"] }
+"~/.themes" = { source = "../../../themes", mode = "symlink-each", exclude = [
+  "docs/**",
+  "tools/**",
+  "wallpapers.toml",
+  "GLOSSARY.md",
+  "vitest.config.ts",
+  "*.test.ts",
+  "node_modules/**",
+] }
 
 # --- ~/.local/bin & ~/.local/lib ---------------------------------------------
-"~/.local/bin" = { source = "../../../home/.local/bin", mode = "symlink-each", exclude = ["vitest.config.ts", "*.test.ts", "*.ps1", "*.cmd", "clean-code-sign-clones", "clean-tmp", "install-package-manifests", "sync-package-manifests"], variants = [{ os = ["macos", "linux"] }] }
+"~/.local/bin" = { source = "../../../home/.local/bin", mode = "symlink-each", exclude = [
+  "vitest.config.ts",
+  "*.test.ts",
+  "*.ps1",
+  "*.cmd",
+  "clean-code-sign-clones",
+  "clean-tmp",
+  "install-package-manifests",
+  "sync-package-manifests",
+], variants = [
+  { os = [
+    "macos",
+    "linux",
+  ] },
+] }
 "~/.local/bin/install-package-manifests" = { source = "../../../home/.local/bin/install-package-manifests" }
 "~/.local/bin/sync-package-manifests" = { source = "../../../home/.local/bin/sync-package-manifests" }
-"~/.local/bin/clean-code-sign-clones" = { source = "../../../home/.local/bin/clean-code-sign-clones", variants = [{ os = "macos" }] }
-"~/.local/bin/clean-tmp" = { source = "../../../home/.local/bin/clean-tmp", variants = [{ os = "macos" }] }
-"~/.local/bin/Theme-Menu.cmd" = { source = "../../../home/.local/bin/Theme-Menu.cmd", variants = [{ os = "windows" }] }
-"~/.local/bin/Fix-ScreenReader.ps1" = { source = "../../../home/.local/bin/Fix-ScreenReader.ps1", variants = [{ os = "windows" }] }
-"~/.local/bin/Get-AllCertificates.ps1" = { source = "../../../home/.local/bin/Get-AllCertificates.ps1", variants = [{ os = "windows" }] }
-"~/.local/bin/Get-Theme.ps1" = { source = "../../../home/.local/bin/Get-Theme.ps1", variants = [{ os = "windows" }] }
-"~/.local/bin/List-Themes.ps1" = { source = "../../../home/.local/bin/List-Themes.ps1", variants = [{ os = "windows" }] }
-"~/.local/bin/Random-Theme-All.ps1" = { source = "../../../home/.local/bin/Random-Theme-All.ps1", variants = [{ os = "windows" }] }
-"~/.local/bin/Random-Theme.ps1" = { source = "../../../home/.local/bin/Random-Theme.ps1", variants = [{ os = "windows" }] }
-"~/.local/bin/Set-BG.ps1" = { source = "../../../home/.local/bin/Set-BG.ps1", variants = [{ os = "windows" }] }
-"~/.local/bin/Set-Mode.ps1" = { source = "../../../home/.local/bin/Set-Mode.ps1", variants = [{ os = "windows" }] }
-"~/.local/bin/Set-Theme-All.ps1" = { source = "../../../home/.local/bin/Set-Theme-All.ps1", variants = [{ os = "windows" }] }
-"~/.local/bin/Set-Theme.ps1" = { source = "../../../home/.local/bin/Set-Theme.ps1", variants = [{ os = "windows" }] }
-"~/.local/bin/Theme-Menu.ps1" = { source = "../../../home/.local/bin/Theme-Menu.ps1", variants = [{ os = "windows" }] }
-"~/.local/bin/Theme-Palette.ps1" = { source = "../../../home/.local/bin/Theme-Palette.ps1", variants = [{ os = "windows" }] }
-"~/.local/bin/Update-JavaCacerts.ps1" = { source = "../../../home/.local/bin/Update-JavaCacerts.ps1", variants = [{ os = "windows" }] }
-"~/.local/bin/install-package-manifests.ps1" = { source = "../../../home/.local/bin/install-package-manifests.ps1", variants = [{ os = "windows" }] }
-"~/.local/bin/sync-package-manifests.ps1" = { source = "../../../home/.local/bin/sync-package-manifests.ps1", variants = [{ os = "windows" }] }
+"~/.local/bin/clean-code-sign-clones" = { source = "../../../home/.local/bin/clean-code-sign-clones", variants = [
+  { os = "macos" },
+] }
+"~/.local/bin/clean-tmp" = { source = "../../../home/.local/bin/clean-tmp", variants = [
+  { os = "macos" },
+] }
+"~/.local/bin/Theme-Menu.cmd" = { source = "../../../home/.local/bin/Theme-Menu.cmd", variants = [
+  { os = "windows" },
+] }
+"~/.local/bin/Fix-ScreenReader.ps1" = { source = "../../../home/.local/bin/Fix-ScreenReader.ps1", variants = [
+  { os = "windows" },
+] }
+"~/.local/bin/Get-AllCertificates.ps1" = { source = "../../../home/.local/bin/Get-AllCertificates.ps1", variants = [
+  { os = "windows" },
+] }
+"~/.local/bin/Get-Theme.ps1" = { source = "../../../home/.local/bin/Get-Theme.ps1", variants = [
+  { os = "windows" },
+] }
+"~/.local/bin/List-Themes.ps1" = { source = "../../../home/.local/bin/List-Themes.ps1", variants = [
+  { os = "windows" },
+] }
+"~/.local/bin/Random-Theme-All.ps1" = { source = "../../../home/.local/bin/Random-Theme-All.ps1", variants = [
+  { os = "windows" },
+] }
+"~/.local/bin/Random-Theme.ps1" = { source = "../../../home/.local/bin/Random-Theme.ps1", variants = [
+  { os = "windows" },
+] }
+"~/.local/bin/Set-BG.ps1" = { source = "../../../home/.local/bin/Set-BG.ps1", variants = [
+  { os = "windows" },
+] }
+"~/.local/bin/Set-Mode.ps1" = { source = "../../../home/.local/bin/Set-Mode.ps1", variants = [
+  { os = "windows" },
+] }
+"~/.local/bin/Set-Theme-All.ps1" = { source = "../../../home/.local/bin/Set-Theme-All.ps1", variants = [
+  { os = "windows" },
+] }
+"~/.local/bin/Set-Theme.ps1" = { source = "../../../home/.local/bin/Set-Theme.ps1", variants = [
+  { os = "windows" },
+] }
+"~/.local/bin/Theme-Menu.ps1" = { source = "../../../home/.local/bin/Theme-Menu.ps1", variants = [
+  { os = "windows" },
+] }
+"~/.local/bin/Theme-Palette.ps1" = { source = "../../../home/.local/bin/Theme-Palette.ps1", variants = [
+  { os = "windows" },
+] }
+"~/.local/bin/Update-JavaCacerts.ps1" = { source = "../../../home/.local/bin/Update-JavaCacerts.ps1", variants = [
+  { os = "windows" },
+] }
+"~/.local/bin/install-package-manifests.ps1" = { source = "../../../home/.local/bin/install-package-manifests.ps1", variants = [
+  { os = "windows" },
+] }
+"~/.local/bin/sync-package-manifests.ps1" = { source = "../../../home/.local/bin/sync-package-manifests.ps1", variants = [
+  { os = "windows" },
+] }
 "~/.local/lib/package_manifests.py" = { source = "../../../home/.local/lib/package_manifests.py" }
+"~/.local/lib/Invoke-PythonManifestTool.ps1" = { source = "../../../home/.local/lib/Invoke-PythonManifestTool.ps1", variants = [
+  { os = "windows" },
+] }
 
 # --- macOS-only configs ------------------------------------------------------
-"~/.config/aerospace" = { source = "../../../home/.config/aerospace", mode = "symlink", variants = [{ os = "macos" }] }
-"~/.config/borders" = { source = "../../../home/.config/borders", mode = "symlink", variants = [{ os = "macos" }] }
-"~/.config/zsh-agent" = { source = "../../../home/.config/zsh-agent", mode = "symlink-each", variants = [{ os = "macos" }] }
+"~/.config/aerospace" = { source = "../../../home/.config/aerospace", mode = "symlink", variants = [
+  { os = "macos" },
+] }
+"~/.config/borders" = { source = "../../../home/.config/borders", mode = "symlink", variants = [
+  { os = "macos" },
+] }
+"~/.config/zsh-agent" = { source = "../../../home/.config/zsh-agent", mode = "symlink-each", variants = [
+  { os = "macos" },
+] }
 "~/.config/karabiner" = { permissions = "0700", variants = [{ os = "macos" }] }
 "~/.config/karabiner/assets" = { permissions = "0700", variants = [{ os = "macos" }] }
-"~/.config/karabiner/assets/complex_modifications" = { permissions = "0700", variants = [{ os = "macos" }] }
-"~/.config/karabiner/karabiner.json" = { source = "../../../home/.config/karabiner/karabiner.json", variants = [{ os = "macos" }] }
-"~/.config/karabiner/assets/complex_modifications/.keep" = { source = "../../../home/.config/karabiner/assets/complex_modifications/.keep", variants = [{ os = "macos" }] }
-"~/.hammerspoon" = { source = "../../../home/.hammerspoon", mode = "symlink", variants = [{ os = "macos" }] }
-"~/Library/KeyBindings" = { source = "../../../home/Library/KeyBindings", mode = "symlink-each", variants = [{ os = "macos" }] }
+"~/.config/karabiner/assets/complex_modifications" = { permissions = "0700", variants = [
+  { os = "macos" },
+] }
+"~/.config/karabiner/karabiner.json" = { source = "../../../home/.config/karabiner/karabiner.json", variants = [
+  { os = "macos" },
+] }
+"~/.config/karabiner/assets/complex_modifications/.keep" = { source = "../../../home/.config/karabiner/assets/complex_modifications/.keep", variants = [
+  { os = "macos" },
+] }
+"~/.hammerspoon" = { source = "../../../home/.hammerspoon", mode = "symlink", variants = [
+  { os = "macos" },
+] }
+"~/Library/KeyBindings" = { source = "../../../home/Library/KeyBindings", mode = "symlink-each", variants = [
+  { os = "macos" },
+] }
 "~/Library/Preferences" = { permissions = "0700", variants = [{ os = "macos" }] }
-"~/Library/Preferences/pnpm" = { source = "../../../home/Library/Preferences/pnpm", mode = "symlink-each", variants = [{ os = "macos" }] }
+"~/Library/Preferences/pnpm" = { source = "../../../home/Library/Preferences/pnpm", mode = "symlink-each", variants = [
+  { os = "macos" },
+] }
 
 # --- macOS & Windows ---------------------------------------------------------
-"~/.glzr" = { source = "../../../home/.glzr", mode = "symlink-each", variants = [{ os = ["macos", "windows"] }] }
+"~/.glzr" = { source = "../../../home/.glzr", mode = "symlink-each", variants = [
+  { os = [
+    "macos",
+    "windows",
+  ] },
+] }
 
 # --- Linux-only configs ------------------------------------------------------
-"~/.config/environment.d" = { source = "../../../home/.config/environment.d", mode = "symlink-each", variants = [{ os = "linux" }] }
-"~/.config/systemd/user" = { source = "../../../home/.config/systemd/user", mode = "symlink-each", variants = [{ os = "linux" }] }
-"~/.config/tigervnc" = { source = "../../../home/.config/tigervnc", mode = "symlink-each", variants = [{ os = "linux" }] }
+"~/.config/environment.d" = { source = "../../../home/.config/environment.d", mode = "symlink-each", variants = [
+  { os = "linux" },
+] }
+"~/.config/systemd/user" = { source = "../../../home/.config/systemd/user", mode = "symlink-each", variants = [
+  { os = "linux" },
+] }
+"~/.config/tigervnc" = { source = "../../../home/.config/tigervnc", mode = "symlink-each", variants = [
+  { os = "linux" },
+] }
 
 # --- Windows-only configs ----------------------------------------------------
-"~/.config/autohotkey" = { source = "../../../home/.config/autohotkey", mode = "symlink-each", variants = [{ os = "windows" }] }
-"~/.config/scoop" = { source = "../../../home/.config/scoop", mode = "symlink-each", variants = [{ os = "windows" }] }
-"~/.config/vcxsrv" = { source = "../../../home/.config/vcxsrv", mode = "symlink-each", variants = [{ os = "windows" }] }
-"~/.config/wezterm" = { source = "../../../home/.config/wezterm", mode = "symlink-each", variants = [{ os = "windows" }] }
-"~/.config/yasb" = { source = "../../../home/.config/yasb", mode = "symlink-each", variants = [{ os = "windows" }] }
-"~/Documents/PowerShell" = { source = "../../../home/Documents/PowerShell", mode = "symlink-each", variants = [{ os = "windows" }] }
+"~/.config/autohotkey" = { source = "../../../home/.config/autohotkey", mode = "symlink-each", variants = [
+  { os = "windows" },
+] }
+"~/.config/scoop" = { source = "../../../home/.config/scoop", mode = "symlink-each", variants = [
+  { os = "windows" },
+] }
+"~/.config/vcxsrv" = { source = "../../../home/.config/vcxsrv", mode = "symlink-each", variants = [
+  { os = "windows" },
+] }
+"~/.config/wezterm" = { source = "../../../home/.config/wezterm", mode = "symlink-each", variants = [
+  { os = "windows" },
+] }
+"~/.config/yasb" = { source = "../../../home/.config/yasb", mode = "symlink-each", variants = [
+  { os = "windows" },
+] }
+"~/Documents/PowerShell" = { source = "../../../home/Documents/PowerShell", mode = "symlink-each", variants = [
+  { os = "windows" },
+] }
 
 # --- Tera v2 templates (7 rendered targets, 8 template sources) --------------
 "~/.ssh" = { permissions = "0700" }
@@ -144,4 +253,6 @@
 # directories and rejects wildcards), so only exact removed files live here.
 "~/.themes/rose-pine-dawn/backgrounds/background-1.jpg" = { mode = "absent" }
 "~/.config/autohotkey/flow_launcher.ahk" = { mode = "absent", variants = [{ os = "windows" }] }
-"~/Documents/PowerShell/Scripts/Setup-FlowLauncher.ps1" = { mode = "absent", variants = [{ os = "windows" }] }
+"~/Documents/PowerShell/Scripts/Setup-FlowLauncher.ps1" = { mode = "absent", variants = [
+  { os = "windows" },
+] }

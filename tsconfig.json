@@ -5,6 +5,7 @@
     "lib": ["esnext"],
     "types": ["@types/node"],
     "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
     "noEmit": true,
     "strict": true,
     "jsx": "preserve",

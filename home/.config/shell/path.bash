@@ -1,8 +1,7 @@
-##=========================================
-## ~/.config/shell/path.bash
-##=========================================
+_bash_prepend_path() {
+  local existing_only="$1"
+  shift
 
-_bash_prepend_path_existing() {
   local dir existing found
   local new_path=()
   local path_parts=()
@@ -10,7 +9,9 @@ _bash_prepend_path_existing() {
   IFS=':' read -r -a path_parts <<<"${PATH:-}"
 
   for dir in "$@"; do
-    [ -d "$dir" ] || continue
+    if [ "$existing_only" -eq 1 ] && [ ! -d "$dir" ]; then
+      continue
+    fi
     found=0
     for existing in ${new_path[@]+"${new_path[@]}"}; do
       if [ "$existing" = "$dir" ]; then
@@ -44,6 +45,10 @@ _bash_prepend_path_existing() {
     fi
   )
   export PATH
+}
+
+_bash_prepend_path_existing() {
+  _bash_prepend_path 1 "$@"
 }
 
 _bash_apply_base_path_order() {
@@ -84,20 +89,6 @@ _bash_apply_base_path_order() {
   # Offrig shims take precedence over mise/Homebrew/tool bins when offrig is
   # installed, even before the shim dir exists (`offrig shim ls` checks PATH).
   if command -v offrig &>/dev/null; then
-    local offrig_shim_dir="${XDG_DATA_HOME:-$HOME/.local/share}/offrig/shims"
-    local new_path=("$offrig_shim_dir")
-    local path_parts=()
-    local dir
-    IFS=':' read -r -a path_parts <<<"${PATH:-}"
-    for dir in ${path_parts[@]+"${path_parts[@]}"}; do
-      if [ -n "$dir" ] && [ "$dir" != "$offrig_shim_dir" ]; then
-        new_path+=("$dir")
-      fi
-    done
-    PATH=$(
-      IFS=:
-      printf '%s' "${new_path[*]}"
-    )
-    export PATH
+    _bash_prepend_path 0 "${XDG_DATA_HOME:-$HOME/.local/share}/offrig/shims"
   fi
 }

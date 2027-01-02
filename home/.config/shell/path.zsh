@@ -1,7 +1,3 @@
-##=========================================
-## ~/.config/shell/path.zsh
-##=========================================
-
 typeset -gU path PATH
 
 _zsh_prepend_path_existing() {

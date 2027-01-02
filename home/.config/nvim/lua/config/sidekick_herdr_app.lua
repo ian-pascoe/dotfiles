@@ -1,4 +1,5 @@
 local Config = require('sidekick.config')
+local Common = require('config.sidekick_common')
 local Mux = require('config.sidekick_mux')
 local Procs = require('sidekick.cli.procs')
 local Util = require('sidekick.util')
@@ -221,26 +222,32 @@ function M.sessions()
   local names = spaces()
   local procs = Procs.new()
   local tools = Config.tools()
-
-  local sessions = {} ---@type sidekick.cli.session.State[]
+  local entries = {}
   for address, found in pairs(programs) do
-    for _, tool in pairs(tools) do
-      if Mux.find_tool(tool, found.pid, procs) then
-        local labels = type(found.report.labels) == 'table' and found.report.labels or {}
-        local where = type(labels.where) == 'string' and labels.where:match('^(.-) / ') or nil
-        sessions[#sessions + 1] = {
-          id = 'hc:' .. address,
-          cwd = found.cwd or found.report.cwd or vim.fn.getcwd(),
-          tool = tool,
-          hc_terminal = address,
-          mux_session = names[labels['herdr.space']] or where or address,
-          pids = Procs.pids(found.pid),
-        }
-        break
-      end
-    end
+    entries[#entries + 1] = { address = address, program = found }
   end
-  return sessions
+
+  return Common.find_sessions(
+    entries,
+    function(entry)
+      return entry.program
+    end,
+    tools,
+    procs,
+    function(entry, tool, found)
+      local address = entry.address
+      local labels = type(found.report.labels) == 'table' and found.report.labels or {}
+      local where = type(labels.where) == 'string' and labels.where:match('^(.-) / ') or nil
+      return {
+        id = 'hc:' .. address,
+        cwd = found.cwd or found.report.cwd or vim.fn.getcwd(),
+        tool = tool,
+        hc_terminal = address,
+        mux_session = names[labels['herdr.space']] or where or address,
+        pids = Procs.pids(found.pid),
+      }
+    end
+  )
 end
 
 -- Bracketed paste when the program asks for it, so multi-line text doesn't

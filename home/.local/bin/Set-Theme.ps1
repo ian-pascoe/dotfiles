@@ -79,29 +79,39 @@ $UseLight = if ($Resolved.Mode -eq "light") { 1 } else { 0 }
 Set-ItemProperty -Path $PersonalizeKey -Name AppsUseLightTheme -Value $UseLight -Type DWord
 Set-ItemProperty -Path $PersonalizeKey -Name SystemUsesLightTheme -Value $UseLight -Type DWord
 
+function Ensure-Directory {
+  param(
+    [Parameter(Mandatory = $true)]
+    [string]$Path
+  )
+  if (-not (Test-Path $Path)) {
+    New-Item -ItemType Directory -Path $Path | Out-Null
+  }
+}
+
+function Set-ThemeDirectoryLink {
+  param(
+    [Parameter(Mandatory = $true)]
+    [string]$Directory,
+    [Parameter(Mandatory = $true)]
+    [string]$Name,
+    [Parameter(Mandatory = $true)]
+    [string]$Target
+  )
+  Ensure-Directory -Path $Directory
+  Set-ThemeLink -Target $Target -Link (Join-Path $Directory $Name)
+}
+
 # bat
 $BatConfigDir = if ($env:BAT_CONFIG_DIR) { $env:BAT_CONFIG_DIR } else { Join-Path (Get-ThemeConfigHome) "bat" }
-$BatThemesDir = Join-Path $BatConfigDir "themes"
-if (-not (Test-Path $BatThemesDir)) {
-  New-Item -ItemType Directory -Path $BatThemesDir | Out-Null
-}
-$BatTheme = Join-Path $CURRENT_THEME_DIR "bat.tmTheme"
-$BatLink = Join-Path $BatThemesDir "current.tmTheme"
-Set-ThemeLink -Target $BatTheme -Link $BatLink
+Set-ThemeDirectoryLink -Directory (Join-Path $BatConfigDir "themes") -Name "current.tmTheme" -Target (Join-Path $CURRENT_THEME_DIR "bat.tmTheme")
 bat cache --build
 
 # btop
-$BtopThemesDir = "$env:SCOOP\apps\btop\current\themes"
-if (-not (Test-Path $BtopThemesDir)) {
-  New-Item -ItemType Directory -Path $BtopThemesDir | Out-Null
-}
 $BtopTheme = Join-Path $CURRENT_THEME_DIR "btop.theme"
-$BtopLink = Join-Path $BtopThemesDir "current.theme"
-Set-ThemeLink -Target $BtopTheme -Link $BtopLink
-
+Set-ThemeDirectoryLink -Directory "$env:SCOOP\apps\btop\current\themes" -Name "current.theme" -Target $BtopTheme
 $BtopPersistedThemesDir = "$env:SCOOP\persist\btop\themes"
-$BtopPersistedLink = Join-Path $BtopPersistedThemesDir "current.theme"
-Set-ThemeLink -Target $BtopTheme -Link $BtopPersistedLink
+Set-ThemeLink -Target $BtopTheme -Link (Join-Path $BtopPersistedThemesDir "current.theme")
 
 # glazewm
 $glazewmSettingsFile = Join-Path $HOME ".glzr\glazewm\config.yaml"
@@ -115,13 +125,7 @@ $glazewmUpdatedSettingsContent -replace "`r`n", "`n" | Set-Content $glazewmSetti
 glazewm command wm-reload-config
 
 # k9s
-$K9sSkinsDir = "$env:LOCALAPPDATA\k9s\skins"
-if (-not (Test-Path $K9sSkinsDir)) {
-  New-Item -ItemType Directory -Path $K9sSkinsDir | Out-Null
-}
-$K9sTheme = Join-Path $CURRENT_THEME_DIR "k9s.yaml"
-$K9sLink = Join-Path $K9sSkinsDir "current.yaml"
-Set-ThemeLink -Target $K9sTheme -Link $K9sLink
+Set-ThemeDirectoryLink -Directory "$env:LOCALAPPDATA\k9s\skins" -Name "current.yaml" -Target (Join-Path $CURRENT_THEME_DIR "k9s.yaml")
 
 # lsd
 $LsdColors = Join-Path $CURRENT_THEME_DIR "lsd.yaml"
@@ -148,37 +152,22 @@ Set-ThemeLink -Target $YaziTheme -Link $YaziLink
 $YaziFlavorsDir = Join-Path $CURRENT_THEME_DIR "yazi\flavors"
 if (Test-Path $YaziFlavorsDir -PathType Container) {
   $YaziConfigFlavors = "$env:YAZI_CONFIG_HOME\flavors"
-  if (-not (Test-Path $YaziConfigFlavors)) {
-    New-Item -ItemType Directory -Path $YaziConfigFlavors | Out-Null
-  }
+  Ensure-Directory -Path $YaziConfigFlavors
   Get-ChildItem -Path $YaziFlavorsDir | ForEach-Object {
-    $FlavorLink = Join-Path $YaziConfigFlavors $_.Name
-    Set-ThemeLink -Target $_.FullName -Link $FlavorLink
+    Set-ThemeDirectoryLink -Directory $YaziConfigFlavors -Name $_.Name -Target $_.FullName
   }
 }
 
 # tern: Tern loads custom themes from %APPDATA%\Tern\themes\current.json.
 $TernDir = Join-Path $env:APPDATA "Tern"
 if (Test-Path $TernDir -PathType Container) {
-  $TernThemesDir = Join-Path $TernDir "themes"
-  if (-not (Test-Path $TernThemesDir)) {
-    New-Item -ItemType Directory -Path $TernThemesDir | Out-Null
-  }
-  $TernTheme = Join-Path $CURRENT_THEME_DIR "tern.json"
-  $TernLink = Join-Path $TernThemesDir "current.json"
-  Set-ThemeLink -Target $TernTheme -Link $TernLink
+  Set-ThemeDirectoryLink -Directory (Join-Path $TernDir "themes") -Name "current.json" -Target (Join-Path $CURRENT_THEME_DIR "tern.json")
 }
 
 # zed: Zed watches its themes folder, so a new link there makes it reload.
 $ZedDir = Join-Path $env:APPDATA "Zed"
 if (Test-Path $ZedDir -PathType Container) {
-  $ZedThemesDir = Join-Path $ZedDir "themes"
-  if (-not (Test-Path $ZedThemesDir)) {
-    New-Item -ItemType Directory -Path $ZedThemesDir | Out-Null
-  }
-  $ZedTheme = Join-Path $CURRENT_THEME_DIR "zed.json"
-  $ZedLink = Join-Path $ZedThemesDir "dotfiles.json"
-  Set-ThemeLink -Target $ZedTheme -Link $ZedLink
+  Set-ThemeDirectoryLink -Directory (Join-Path $ZedDir "themes") -Name "dotfiles.json" -Target (Join-Path $CURRENT_THEME_DIR "zed.json")
 }
 
 & "$PSScriptRoot\Set-BG.ps1" -BackgroundIndex 1

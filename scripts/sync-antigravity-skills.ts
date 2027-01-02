@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import {
   cpSync,
   existsSync,
@@ -7,16 +6,13 @@ import {
   readdirSync,
   readFileSync,
   readlinkSync,
-  realpathSync,
-  renameSync,
   rmSync,
   statSync,
   unlinkSync,
-  writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { atomicWriteFile, isDirectExecution } from "./lib.ts";
 
 export interface SyncAntigravitySkillsOptions {
   homeDir?: string;
@@ -173,21 +169,7 @@ export function syncAntigravitySkills(
   }
 
   const manifestContent = nextManifest.size > 0 ? `${[...nextManifest].sort().join("\n")}\n` : "";
-  const tmpManifest = join(
-    dst,
-    `${MANIFEST_NAME}.${process.pid}.${randomBytes(6).toString("hex")}`,
-  );
-  try {
-    writeFileSync(tmpManifest, manifestContent, "utf8");
-    renameSync(tmpManifest, manifestPath);
-  } catch (error) {
-    try {
-      unlinkSync(tmpManifest);
-    } catch {
-      // Ignore cleanup failure.
-    }
-    throw error;
-  }
+  atomicWriteFile(manifestPath, manifestContent, process.platform);
 
   return {
     skipped: false,
@@ -197,23 +179,6 @@ export function syncAntigravitySkills(
   };
 }
 
-function main(): void {
+if (isDirectExecution(import.meta.url)) {
   syncAntigravitySkills();
-}
-
-function isDirectExecution(): boolean {
-  if (!process.argv[1]) return false;
-  try {
-    const selfPath = realpathSync(fileURLToPath(import.meta.url));
-    const entryPath = realpathSync(process.argv[1]);
-    return process.platform === "win32"
-      ? selfPath.toLowerCase() === entryPath.toLowerCase()
-      : selfPath === entryPath;
-  } catch {
-    return false;
-  }
-}
-
-if (isDirectExecution()) {
-  main();
 }

@@ -53,6 +53,19 @@ local function picker_entry_is_directory(entry)
   return vim.fn.isdirectory(file) == 1
 end
 
+local function find_directories(cwd)
+  return function()
+    require('snacks').picker.files({
+      cwd = cwd(),
+      hidden = true,
+      follow = true,
+      cmd = 'fd',
+      args = { '--type', 'd' },
+      transform = picker_entry_is_directory,
+    })
+  end
+end
+
 return {
   { -- fff: file/grep backend for the Snacks picker (see config/fff_picker.lua)
     'dmtrKovalenko/fff',
@@ -148,30 +161,16 @@ return {
       },
       {
         '<leader>fd',
-        function()
-          require('snacks').picker.files({
-            cwd = LazyVim.root(),
-            hidden = true,
-            follow = true,
-            cmd = 'fd',
-            args = { '--type', 'd' },
-            transform = picker_entry_is_directory,
-          })
-        end,
+        find_directories(function()
+          return LazyVim.root()
+        end),
         desc = 'Find directories',
       },
       {
         '<leader>fD',
-        function()
-          require('snacks').picker.files({
-            cwd = vim.fn.getcwd(),
-            hidden = true,
-            follow = true,
-            cmd = 'fd',
-            args = { '--type', 'd' },
-            transform = picker_entry_is_directory,
-          })
-        end,
+        find_directories(function()
+          return vim.fn.getcwd()
+        end),
         desc = 'Find directories (cwd)',
       },
     },

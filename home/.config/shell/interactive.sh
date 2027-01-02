@@ -75,13 +75,14 @@ if command -v hunk &>/dev/null; then
   hunk() {
     if [[ "$1" == "diff" ]]; then
       shift
+      _hunk_theme="$(basename "$(readlink ~/.config/theme)")"
       command hunk diff \
         --watch \
         --transparent-bg \
         --mode stack \
         --wrap \
         --theme "$(
-          case "$(basename "$(readlink ~/.config/theme)")" in
+          case "$_hunk_theme" in
           catppuccin) echo catppuccin-mocha ;;
           gruvbox) echo gruvbox-dark-medium ;;
           kanagawa) echo kanagawa-wave ;;
@@ -162,7 +163,7 @@ if command -v hunk &>/dev/null; then
           bamboo) echo everforest-dark ;;
           bamboo-light) echo everforest-light ;;
           zenburn) echo gruvbox-dark-soft ;;
-          *) basename "$(readlink ~/.config/theme)" ;;
+          *) echo "$_hunk_theme" ;;
           esac
         )" \
         "$@"

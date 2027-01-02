@@ -19,53 +19,63 @@ local function in_herdr_app()
   return vim.env.HC_TERMINAL_ID ~= nil and not in_herdr() and not in_tmux() and not in_tern() and not in_rex()
 end
 
-local function herdr_navigate(wincmd, dir)
+local function navigate(wincmd, on_edge)
   return function()
     local prev = vim.api.nvim_get_current_win()
     vim.cmd('wincmd ' .. wincmd)
     if vim.api.nvim_get_current_win() ~= prev then
       return
     end
+    on_edge()
+  end
+end
 
+local directions = {
+  { key = '<c-h>', wincmd = 'h', dir = 'left', desc = 'Navigate left' },
+  { key = '<c-j>', wincmd = 'j', dir = 'down', desc = 'Navigate down' },
+  { key = '<c-k>', wincmd = 'k', dir = 'up', desc = 'Navigate up' },
+  { key = '<c-l>', wincmd = 'l', dir = 'right', desc = 'Navigate right' },
+}
+
+local function navigation_keys(navigate_fn)
+  local keys = {}
+  for _, direction in ipairs(directions) do
+    keys[#keys + 1] = {
+      direction.key,
+      navigate_fn(direction.wincmd, direction.dir),
+      desc = direction.desc,
+    }
+  end
+  return keys
+end
+
+local function herdr_navigate(wincmd, dir)
+  return navigate(wincmd, function()
     local herdr = vim.env.HERDR_BIN_PATH or 'herdr'
     if vim.fn.executable(herdr) ~= 1 then
       return
     end
 
     vim.fn.system({ herdr, 'pane', 'focus', '--direction', dir, '--current' })
-  end
+  end)
 end
-
-local herdr_navigation_keys = {
-  { '<c-h>', herdr_navigate('h', 'left'), desc = 'Navigate left' },
-  { '<c-j>', herdr_navigate('j', 'down'), desc = 'Navigate down' },
-  { '<c-k>', herdr_navigate('k', 'up'), desc = 'Navigate up' },
-  { '<c-l>', herdr_navigate('l', 'right'), desc = 'Navigate right' },
-}
 
 -- Rex hands ctrl+h/j/k/l to Vim (dot_config/rex/init.lua); at a split edge,
 -- `rex focus` moves to the Rex pane beside this terminal.
 local function rex_navigate(wincmd, dir)
-  return function()
-    local prev = vim.api.nvim_get_current_win()
-    vim.cmd('wincmd ' .. wincmd)
-    if vim.api.nvim_get_current_win() ~= prev or vim.fn.executable('rex') ~= 1 then
+  return navigate(wincmd, function()
+    if vim.fn.executable('rex') ~= 1 then
       return
     end
     vim.system({ 'rex', 'focus', dir })
-  end
+  end)
 end
 
 -- The Herdr app hands ctrl+h/j/k/l to Vim (dot_config/herdr-app/keys.json and
 -- its nav-* mods); at a split edge, `herdr-app do pane.go` moves to the pane
 -- beside this terminal.
 local function herdr_app_navigate(wincmd, dir)
-  return function()
-    local prev = vim.api.nvim_get_current_win()
-    vim.cmd('wincmd ' .. wincmd)
-    if vim.api.nvim_get_current_win() ~= prev then
-      return
-    end
+  return navigate(wincmd, function()
     local bin = vim.fn.exepath('herdr-app')
     if bin == '' then
       bin = vim.fs.joinpath(vim.uv.os_homedir(), '.local', 'bin', 'herdr-app')
@@ -73,22 +83,8 @@ local function herdr_app_navigate(wincmd, dir)
     if vim.fn.executable(bin) == 1 then
       vim.system({ bin, 'do', 'pane.go', '--direction', dir })
     end
-  end
+  end)
 end
-
-local herdr_app_navigation_keys = {
-  { '<c-h>', herdr_app_navigate('h', 'left'), desc = 'Navigate left' },
-  { '<c-j>', herdr_app_navigate('j', 'down'), desc = 'Navigate down' },
-  { '<c-k>', herdr_app_navigate('k', 'up'), desc = 'Navigate up' },
-  { '<c-l>', herdr_app_navigate('l', 'right'), desc = 'Navigate right' },
-}
-
-local rex_navigation_keys = {
-  { '<c-h>', rex_navigate('h', 'left'), desc = 'Navigate left' },
-  { '<c-j>', rex_navigate('j', 'down'), desc = 'Navigate down' },
-  { '<c-k>', rex_navigate('k', 'up'), desc = 'Navigate up' },
-  { '<c-l>', rex_navigate('l', 'right'), desc = 'Navigate right' },
-}
 
 -- Tern has no directional focus command, so find the pane beside ours in the
 -- tab's split tree (`tern ls --json`) and `tern focus` it. Rects are in tab
@@ -162,12 +158,7 @@ local function tern_bin()
 end
 
 local function tern_navigate(wincmd, dir)
-  return function()
-    local prev = vim.api.nvim_get_current_win()
-    vim.cmd('wincmd ' .. wincmd)
-    if vim.api.nvim_get_current_win() ~= prev then
-      return
-    end
+  return navigate(wincmd, function()
     local bin = tern_bin()
     if not bin then
       return
@@ -193,15 +184,13 @@ local function tern_navigate(wincmd, dir)
         end
       end
     end
-  end
+  end)
 end
 
-local tern_navigation_keys = {
-  { '<c-h>', tern_navigate('h', 'left'), desc = 'Navigate left' },
-  { '<c-j>', tern_navigate('j', 'down'), desc = 'Navigate down' },
-  { '<c-k>', tern_navigate('k', 'up'), desc = 'Navigate up' },
-  { '<c-l>', tern_navigate('l', 'right'), desc = 'Navigate right' },
-}
+local herdr_navigation_keys = navigation_keys(herdr_navigate)
+local herdr_app_navigation_keys = navigation_keys(herdr_app_navigate)
+local rex_navigation_keys = navigation_keys(rex_navigate)
+local tern_navigation_keys = navigation_keys(tern_navigate)
 
 local tmux_navigation_keys = {
   { '<c-h>', '<cmd><C-U>TmuxNavigateLeft<cr>' },

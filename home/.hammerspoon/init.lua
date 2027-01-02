@@ -180,7 +180,6 @@ local caffeineMode = hs.settings.get(caffeineModeKey)
 if not caffeineModeOrder[caffeineMode] then
   caffeineMode = "auto"
 end
-hs.settings.clear("caffeine.manualOverride") -- superseded by caffeine.mode
 
 local function caffeineWanted()
   if caffeineMode == "auto" then
@@ -194,30 +193,35 @@ local function caffeineLabel(enabled)
   return string.format("Caffeine: %s (%s)", enabled and "ON" or "OFF", mode)
 end
 
+local function canvasImage(width, height, elements)
+  local scale = 2 -- draw at 2x so images stay sharp on Retina displays
+  local canvas = hs.canvas.new({ x = 0, y = 0, w = width * scale, h = height * scale })
+  canvas:transformation(hs.canvas.matrix.scale(scale))
+  canvas:appendElements(elements)
+  local image = canvas:imageFromCanvas()
+  canvas:delete()
+  return image:size({ w = width, h = height }, true)
+end
+
 -- Menubar icon: a filled, steaming cup while caffeine is on and an empty cup
 -- while sleep is allowed; a small "A" marks auto mode. Template images follow
 -- the menubar's light/dark appearance. Clicking cycles the mode like Hyper+C.
 local function drawCaffeineIcon(enabled, auto)
-  local scale = 2 -- draw at 2x so the icon stays sharp on Retina displays
   local width = auto and 26 or 17
   local black = { red = 0, green = 0, blue = 0, alpha = 1 }
 
-  local function pt(x, y)
-    return { x = x * scale, y = y * scale }
-  end
-
   local function curve(x1, y1, c1x, c1y, c2x, c2y, x2, y2)
-    local finish = pt(x2, y2)
-    finish.c1x, finish.c1y = c1x * scale, c1y * scale
-    finish.c2x, finish.c2y = c2x * scale, c2y * scale
     return {
       type = "segments",
       action = "stroke",
       closed = false,
       strokeColor = black,
-      strokeWidth = 1.4 * scale,
+      strokeWidth = 1.4,
       strokeCapStyle = "round",
-      coordinates = { pt(x1, y1), finish },
+      coordinates = {
+        { x = x1, y = y1 },
+        { x = x2, y = y2, c1x = c1x, c1y = c1y, c2x = c2x, c2y = c2y },
+      },
     }
   end
 
@@ -226,11 +230,11 @@ local function drawCaffeineIcon(enabled, auto)
     {
       type = "rectangle",
       action = enabled and "fill" or "stroke",
-      frame = { x = 3 * scale, y = 7.5 * scale, w = 10 * scale, h = 8.5 * scale },
-      roundedRectRadii = { xRadius = 2.2 * scale, yRadius = 2.2 * scale },
+      frame = { x = 3, y = 7.5, w = 10, h = 8.5 },
+      roundedRectRadii = { xRadius = 2.2, yRadius = 2.2 },
       fillColor = black,
       strokeColor = black,
-      strokeWidth = 1.5 * scale,
+      strokeWidth = 1.5,
     },
   }
 
@@ -244,17 +248,13 @@ local function drawCaffeineIcon(enabled, auto)
       type = "text",
       text = "A",
       textFont = "Helvetica-Bold",
-      textSize = 8.5 * scale,
+      textSize = 8.5,
       textColor = black,
-      frame = { x = 18 * scale, y = 7.5 * scale, w = 8 * scale, h = 11 * scale },
+      frame = { x = 18, y = 7.5, w = 8, h = 11 },
     })
   end
 
-  local canvas = hs.canvas.new({ x = 0, y = 0, w = width * scale, h = 18 * scale })
-  canvas:appendElements(elements)
-  local image = canvas:imageFromCanvas()
-  canvas:delete()
-  return image:size({ w = width, h = 18 }, true)
+  return canvasImage(width, 18, elements)
 end
 
 local caffeineIcons = {}
@@ -392,16 +392,6 @@ local function readPalette(variant)
   end
   paletteCache[variant] = colors
   return colors or nil
-end
-
-local function canvasImage(width, height, elements)
-  local scale = 2 -- draw at 2x so images stay sharp on Retina displays
-  local canvas = hs.canvas.new({ x = 0, y = 0, w = width * scale, h = height * scale })
-  canvas:transformation(hs.canvas.matrix.scale(scale))
-  canvas:appendElements(elements)
-  local image = canvas:imageFromCanvas()
-  canvas:delete()
-  return image:size({ w = width, h = height }, true)
 end
 
 -- A palette strip as list-themes draws it: "Aa" in the foreground, then the six
@@ -586,10 +576,6 @@ local function setMode(mode)
   end)
 end
 
-local function toggleDarkMode()
-  setMode("toggle")
-end
-
 -- Sets a family, or a random one when family is nil, here or on every machine.
 -- set-theme-all prints a summary of which machines took it after a blank line.
 local function applyTheme(family)
@@ -730,7 +716,9 @@ bind(hyper, "A", "App launcher", showAppChooser)
 bind(hyper, "V", "Clipboard history", showClipboardChooser)
 bind(hyper, "C", "Cycle caffeine: auto / on / off", cycleCaffeine)
 bind(hyper, "M", "Toggle microphone mute", toggleMicMute)
-bind(hyper, "D", "Toggle light/dark mode and theme", toggleDarkMode)
+bind(hyper, "D", "Toggle light/dark mode and theme", function()
+  setMode("toggle")
+end)
 bind(hyper, "/", "Show shortcut cheatsheet", keepAlive.cheatsheet.toggle)
 bind(hyper, ".", "Toggle Hammerspoon console", hs.toggleConsole)
 bind(hyper, "O", "Open dotfiles folder", openDotfiles)
