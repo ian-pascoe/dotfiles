@@ -54,12 +54,12 @@ function M.sessions()
   local tools = Config.tools()
   return Common.find_sessions(
     list,
-    function(pane)
+    function(_, pane)
       return pids[pane.id]
     end,
     tools,
     procs,
-    function(pane, tool, shell)
+    function(_, pane, tool, shell)
       return {
         id = 'tern:' .. pane.id,
         cwd = shell.cwd or pane.cwd,

@@ -62,12 +62,12 @@ function M.sessions()
   local tools = Config.tools()
   return Common.find_sessions(
     list,
-    function(block)
+    function(_, block)
       return pids[block.block_id]
     end,
     tools,
     procs,
-    function(block, tool, program)
+    function(_, block, tool, program)
       return {
         id = 'rex:' .. block.block_id,
         cwd = program.cwd or vim.fn.getcwd(),

@@ -1436,9 +1436,11 @@ export function parseGhosttyTheme(text: string, source = "theme"): TerminalColor
     throw new Error(`${source}: expected palette entries 0-15`);
   }
   const pick = (key: string, fallback: string) => {
-    const value = color(key);
-    if (value === undefined || value.trim() === "") return fallback;
-    return normalize(value);
+    const raw = keyed.get(key)?.trim();
+    if (!raw) return fallback;
+    const lower = raw.toLowerCase();
+    if (lower === "cell-foreground" || lower === "cell-background") return fallback;
+    return normalize(raw);
   };
   return {
     background,

@@ -222,20 +222,15 @@ function M.sessions()
   local names = spaces()
   local procs = Procs.new()
   local tools = Config.tools()
-  local entries = {}
-  for address, found in pairs(programs) do
-    entries[#entries + 1] = { address = address, program = found }
-  end
 
   return Common.find_sessions(
-    entries,
-    function(entry)
-      return entry.program
+    programs,
+    function(_, found)
+      return found
     end,
     tools,
     procs,
-    function(entry, tool, found)
-      local address = entry.address
+    function(address, found, tool)
       local labels = type(found.report.labels) == 'table' and found.report.labels or {}
       local where = type(labels.where) == 'string' and labels.where:match('^(.-) / ') or nil
       return {

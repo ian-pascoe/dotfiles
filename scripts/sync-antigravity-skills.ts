@@ -169,7 +169,7 @@ export function syncAntigravitySkills(
   }
 
   const manifestContent = nextManifest.size > 0 ? `${[...nextManifest].sort().join("\n")}\n` : "";
-  atomicWriteFile(manifestPath, manifestContent, process.platform);
+  atomicWriteFile(manifestPath, manifestContent);
 
   return {
     skipped: false,

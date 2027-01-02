@@ -75,6 +75,7 @@ if command -v hunk &>/dev/null; then
   hunk() {
     if [[ "$1" == "diff" ]]; then
       shift
+      local _hunk_theme
       _hunk_theme="$(basename "$(readlink ~/.config/theme)")"
       command hunk diff \
         --watch \

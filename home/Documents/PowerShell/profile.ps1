@@ -377,9 +377,12 @@ function flushdns {
 }
 
 function Assert-Administrator {
+  param(
+    [string]$Action = "perform this operation"
+  )
   $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
   if (-not $isAdmin) {
-    throw "Administrator privileges required to set Machine-level environment variables"
+    throw "Administrator privileges required to $Action"
   }
 }
 
@@ -533,7 +536,7 @@ function Set-EnvironmentVariable {
 
     if ($Persist) {
       if ($Level -eq 'Machine') {
-        Assert-Administrator
+        Assert-Administrator -Action "set Machine-level environment variables"
       }
 
       if ($PSCmdlet.ShouldProcess("$Level level", "Set environment variable '$Name' = '$Value'")) {
@@ -652,7 +655,7 @@ function Add-ToEnvironmentVariable {
 
   try {
     if ($Level -eq 'Machine') {
-      Assert-Administrator
+      Assert-Administrator -Action "add a value to a Machine-level environment variable"
     }
 
     if (Test-ValueInEnvironmentVariable -Value $Value -Name $Name -Separator $Separator) {

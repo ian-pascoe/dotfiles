@@ -154,7 +154,7 @@ if (Test-Path $YaziFlavorsDir -PathType Container) {
   $YaziConfigFlavors = "$env:YAZI_CONFIG_HOME\flavors"
   Ensure-Directory -Path $YaziConfigFlavors
   Get-ChildItem -Path $YaziFlavorsDir | ForEach-Object {
-    Set-ThemeDirectoryLink -Directory $YaziConfigFlavors -Name $_.Name -Target $_.FullName
+    Set-ThemeLink -Target $_.FullName -Link (Join-Path $YaziConfigFlavors $_.Name)
   }
 }
 
