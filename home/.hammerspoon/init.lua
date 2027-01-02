@@ -1,5 +1,4 @@
 local hyper = { "ctrl", "alt", "cmd" }
-local hotkeyDocs = {}
 local log = hs.logger.new("init", "info")
 
 -- No crash reports to Hammerspoon's Sentry (persists in its defaults).
@@ -13,24 +12,8 @@ local function notify(message, seconds)
   hs.alert.show(message, seconds or 1.2)
 end
 
-local function bind(mods, key, description, fn)
-  table.insert(hotkeyDocs, {
-    combo = table.concat(mods, "+") .. "+" .. key,
-    description = description,
-  })
+local function bind(mods, key, _description, fn)
   hs.hotkey.bind(mods, key, fn)
-end
-
-local function showCheatsheet()
-  table.sort(hotkeyDocs, function(a, b)
-    return a.combo < b.combo
-  end)
-
-  local lines = { "Hammerspoon shortcuts" }
-  for _, item in ipairs(hotkeyDocs) do
-    table.insert(lines, string.format("%s  -  %s", item.combo, item.description))
-  end
-  hs.alert.show(table.concat(lines, "\n"), 4)
 end
 
 local function reloadConfig(files)
@@ -385,13 +368,19 @@ local function readPalette(variant)
   local file = io.open(themesDir .. "/" .. variant .. "/ghostty.conf")
   if file then
     for line in file:lines() do
-      local key, value = (line:gsub("[%s#]", "")):match("^([^=]+)=(.+)$")
-      if key == "background" or key == "foreground" then
-        colors[key] = { hex = "#" .. value }
-      elseif key == "palette" then
-        local index, hex = value:match("^(%d+)=(%x+)$")
-        if index then
-          colors.palette[tonumber(index)] = { hex = "#" .. hex }
+      local trimmed = line:match("^%s*(.-)%s*$")
+      if trimmed ~= "" and not trimmed:match("^#") then
+        local key, value = trimmed:match("^([%w%-]+)%s*=%s*(.-)$")
+        if key == "background" or key == "foreground" then
+          local hex = value and value:match("^#?(%x+)$")
+          if hex then
+            colors[key] = { hex = "#" .. hex }
+          end
+        elseif key == "palette" and value then
+          local index, hex = value:match("^(%d+)%s*=%s*#?(%x+)$")
+          if index then
+            colors.palette[tonumber(index)] = { hex = "#" .. hex }
+          end
         end
       end
     end
@@ -733,18 +722,18 @@ local function openDotfiles()
   hs.task.new("/usr/bin/open", nil, { dotfilesDir }):start()
 end
 
+-- Keybinding cheat sheet: Hyper+/ or hold cmd alone. cmd+k is AeroSpace's focus up.
+keepAlive.cheatsheet = require("cheatsheet").start()
+
 bind(hyper, "R", "Reload config", hs.reload)
 bind(hyper, "A", "App launcher", showAppChooser)
 bind(hyper, "V", "Clipboard history", showClipboardChooser)
 bind(hyper, "C", "Cycle caffeine: auto / on / off", cycleCaffeine)
 bind(hyper, "M", "Toggle microphone mute", toggleMicMute)
 bind(hyper, "D", "Toggle light/dark mode and theme", toggleDarkMode)
-bind(hyper, "/", "Show shortcut cheatsheet", showCheatsheet)
+bind(hyper, "/", "Show shortcut cheatsheet", keepAlive.cheatsheet.toggle)
 bind(hyper, ".", "Toggle Hammerspoon console", hs.toggleConsole)
 bind(hyper, "O", "Open dotfiles folder", openDotfiles)
-
--- Keybinding cheat sheet: Hyper+/ or hold cmd alone. cmd+k is AeroSpace's focus up.
-keepAlive.cheatsheet = require("cheatsheet").start()
 
 keepAlive.powerWatcher = hs.battery.watcher
   .new(function()

@@ -3,7 +3,7 @@
 ##=========================================
 
 _bash_prepend_path_existing() {
-  local dir
+  local dir seen_dir is_seen
   local new_path=()
   local path_parts=()
   local seen=()
@@ -12,17 +12,32 @@ _bash_prepend_path_existing() {
 
   for dir in "$@"; do
     [ -d "$dir" ] || continue
-    new_path+=("$dir")
-    seen+=("$dir")
+    is_seen=0
+    for seen_dir in "${seen[@]}"; do
+      if [ "$seen_dir" = "$dir" ]; then
+        is_seen=1
+        break
+      fi
+    done
+    if [ "$is_seen" -eq 0 ]; then
+      new_path+=("$dir")
+      seen+=("$dir")
+    fi
   done
 
   for dir in "${path_parts[@]}"; do
     [ -n "$dir" ] || continue
-    case " ${seen[*]} " in
-    *" $dir "*) continue ;;
-    esac
-    new_path+=("$dir")
-    seen+=("$dir")
+    is_seen=0
+    for seen_dir in "${seen[@]}"; do
+      if [ "$seen_dir" = "$dir" ]; then
+        is_seen=1
+        break
+      fi
+    done
+    if [ "$is_seen" -eq 0 ]; then
+      new_path+=("$dir")
+      seen+=("$dir")
+    fi
   done
 
   PATH=$(
