@@ -185,7 +185,7 @@ if (Test-Path $ZedDir -PathType Container) {
 
 # WSL follows; THEME_FROM_WINDOWS keeps its set-theme from starting this script again.
 if (-not $SkipWsl -and (Get-Command wsl -ErrorAction SilentlyContinue)) {
-  wsl -d (Get-ThemeWslDistro) -- env THEME_FROM_WINDOWS=1 zsh -c "set-theme '$THEME_NAME'"
+  wsl -d (Get-ThemeWslDistro) --exec env THEME_FROM_WINDOWS=1 zsh -lc 'export PATH="$HOME/.local/bin:$PATH"; set-theme "$@"' zsh $THEME_NAME
 }
 
 # Reload YASB last: it restarts its process.

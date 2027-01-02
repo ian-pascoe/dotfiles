@@ -148,12 +148,43 @@ function Update-PowerShell {
     
     try {
       $latestReleaseInfo = Invoke-RestMethod -Uri $gitHubApiUrl -TimeoutSec 10 -ErrorAction Stop
-      $latestVersion = $latestReleaseInfo.tag_name.Trim('v')
-      if ($currentVersion -lt $latestVersion) {
+    } catch {
+      Write-Log -Message "Failed to check for PowerShell updates (network timeout or API error)" -Level Warning
+      return
+    }
+
+    try {
+      $latestVersion = $latestReleaseInfo.tag_name.TrimStart('v', 'V')
+      $parseVersion = {
+        param([string]$Text)
+        $clean = $Text.Trim()
+        if ($clean -notmatch '^(?<core>\d+(?:\.\d+){0,3})(?:-(?<pre>[0-9A-Za-z.-]+))?(?:\+.*)?$') {
+          throw "Invalid version '$Text'"
+        }
+        $parts = @($Matches['core'] -split '\.')
+        while ($parts.Count -lt 4) {
+          $parts += '0'
+        }
+        [pscustomobject]@{
+          Version = [version]($parts -join '.')
+          Prerelease = $Matches['pre']
+        }
+      }
+      $currentParsed = & $parseVersion $currentVersion
+      $latestParsed = & $parseVersion $latestVersion
+      $isNewer = $currentParsed.Version -lt $latestParsed.Version
+      if ($currentParsed.Version -eq $latestParsed.Version) {
+        # A stable release is newer than a prerelease of the same core version.
+        $isNewer = [bool]$currentParsed.Prerelease -and -not $latestParsed.Prerelease
+        if ($currentParsed.Prerelease -and $latestParsed.Prerelease) {
+          $isNewer = [string]::Compare($currentParsed.Prerelease, $latestParsed.Prerelease, [StringComparison]::OrdinalIgnoreCase) -lt 0
+        }
+      }
+      if ($isNewer) {
         $updateNeeded = $true
       }
     } catch {
-      Write-Log -Message "Failed to check for PowerShell updates (network timeout or API error)" -Level Warning
+      Write-Log -Message "Failed to compare PowerShell versions '$currentVersion' and '$latestVersion': $_" -Level Warning
       return
     }
 
@@ -930,7 +961,7 @@ function Add-ToEnvironmentVariable {
       Write-Log -Message "Added '$Value' to $Level-level '$Name'" -Level Info
 
       # Recompute effective value
-      $effective = Get-EffectiveEnvironmentValue -Name $Name
+      $effective = Get-EffectiveEnvironmentValue -Name $Name -Separator $Separator
 
       # Update process env var immediately
       Set-Item -Force -Path "env:$Name" -Value $effective

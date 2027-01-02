@@ -68,6 +68,7 @@ Write-Log -Message "Found $($existing.Count) existing certs." -Level Info
 
 # Import new certs only if not already in cacerts
 $imported = 0
+$failed = 0
 foreach ($certFile in Get-ChildItem $RootsDir -Filter *.cer) {
   $alias = $certFile.BaseName
   if ($existing -contains $alias) {
@@ -75,14 +76,22 @@ foreach ($certFile in Get-ChildItem $RootsDir -Filter *.cer) {
     continue 
   }
 
-  & $Keytool -importcert -trustcacerts -noprompt `
+  $output = & $Keytool -importcert -trustcacerts -noprompt `
     -alias $alias `
     -file $certFile.FullName `
     -keystore $Cacerts `
-    -storepass $StorePass 2>$null
-
-  $imported++
+    -storepass $StorePass 2>&1
+  if ($LASTEXITCODE -eq 0) {
+    $imported++
+  } else {
+    $failed++
+    Write-Log -Message "Failed to import certificate $alias (exit $LASTEXITCODE): $($output -join ' ')" -Level Error
+  }
 }
 
 Remove-Item $TempDir -Recurse -Force
+if ($failed -gt 0) {
+  Write-Log -Message "Imported $imported new certificates into $Cacerts; $failed failed." -Level Error
+  exit 1
+}
 Write-Log -Message "Imported $imported new certificates into $Cacerts." -Level Success

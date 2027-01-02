@@ -41,6 +41,18 @@ end
 
 local vault_workspaces = get_vaults()
 
+-- Snacks picker entries carry file paths relative to entry.cwd, not Neovim's cwd.
+local function picker_entry_is_directory(entry)
+  local file = entry.file
+  if type(file) ~= 'string' or file == '' then
+    return false
+  end
+  if not (file:sub(1, 1) == '/' or file:match('^%a:[/\\]')) then
+    file = vim.fs.joinpath(entry.cwd or vim.fn.getcwd(), file)
+  end
+  return vim.fn.isdirectory(file) == 1
+end
+
 return {
   { -- fff: file/grep backend for the Snacks picker (see config/fff_picker.lua)
     'dmtrKovalenko/fff',
@@ -143,9 +155,7 @@ return {
             follow = true,
             cmd = 'fd',
             args = { '--type', 'd' },
-            transform = function(entry)
-              return vim.fn.isdirectory(entry.file) == 1
-            end,
+            transform = picker_entry_is_directory,
           })
         end,
         desc = 'Find directories',
@@ -159,9 +169,7 @@ return {
             follow = true,
             cmd = 'fd',
             args = { '--type', 'd' },
-            transform = function(entry)
-              return vim.fn.isdirectory(entry.file) == 1
-            end,
+            transform = picker_entry_is_directory,
           })
         end,
         desc = 'Find directories (cwd)',

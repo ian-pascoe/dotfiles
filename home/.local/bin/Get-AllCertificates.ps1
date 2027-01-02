@@ -36,7 +36,11 @@ if (Test-Path $caBundlePath) {
 
 # Get all certificates from LocalMachine store
 $certCount = 0
-$certs = Get-ChildItem -Recurse -Path Cert:\LocalMachine | Where-Object { $_ -is [System.Security.Cryptography.X509Certificates.X509Certificate2] }
+$now = Get-Date
+$certs = Get-ChildItem -Recurse -Path Cert:\LocalMachine | Where-Object {
+  $_ -is [System.Security.Cryptography.X509Certificates.X509Certificate2] -and
+  $_.NotBefore -le $now -and $_.NotAfter -gt $now
+}
 foreach ($cert in $certs) {
   $certCount++
 

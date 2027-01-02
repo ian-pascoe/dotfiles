@@ -3,31 +3,45 @@
 ##=========================================
 
 _bash_prepend_path_existing() {
-  local dir
+  local dir existing found
   local new_path=()
   local path_parts=()
-  local seen=()
 
   IFS=':' read -r -a path_parts <<<"${PATH:-}"
 
   for dir in "$@"; do
     [ -d "$dir" ] || continue
-    new_path+=("$dir")
-    seen+=("$dir")
+    found=0
+    for existing in ${new_path[@]+"${new_path[@]}"}; do
+      if [ "$existing" = "$dir" ]; then
+        found=1
+        break
+      fi
+    done
+    if [ "$found" -eq 0 ]; then
+      new_path+=("$dir")
+    fi
   done
 
-  for dir in "${path_parts[@]}"; do
+  for dir in ${path_parts[@]+"${path_parts[@]}"}; do
     [ -n "$dir" ] || continue
-    case " ${seen[*]} " in
-    *" $dir "*) continue ;;
-    esac
-    new_path+=("$dir")
-    seen+=("$dir")
+    found=0
+    for existing in ${new_path[@]+"${new_path[@]}"}; do
+      if [ "$existing" = "$dir" ]; then
+        found=1
+        break
+      fi
+    done
+    if [ "$found" -eq 0 ]; then
+      new_path+=("$dir")
+    fi
   done
 
   PATH=$(
     IFS=:
-    printf '%s' "${new_path[*]}"
+    if [ ${#new_path[@]} -gt 0 ]; then
+      printf '%s' "${new_path[*]}"
+    fi
   )
   export PATH
 }
@@ -75,7 +89,7 @@ _bash_apply_base_path_order() {
     local path_parts=()
     local dir
     IFS=':' read -r -a path_parts <<<"${PATH:-}"
-    for dir in "${path_parts[@]}"; do
+    for dir in ${path_parts[@]+"${path_parts[@]}"}; do
       if [ -n "$dir" ] && [ "$dir" != "$offrig_shim_dir" ]; then
         new_path+=("$dir")
       fi

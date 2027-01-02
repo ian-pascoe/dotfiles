@@ -10,6 +10,12 @@ has_service() {
   systemctl --user is-active --quiet "$1"
 }
 
+FAILED_STEPS=()
+mark_failed() {
+  FAILED_STEPS+=("$1")
+  echo "$1 failed!" >&2
+}
+
 # Necessary for systemd service restarts
 if has_cmd systemctl; then
   if [ -z "${XDG_RUNTIME_DIR:-}" ] && [ -d "/run/user/$(id -u)" ]; then
@@ -29,13 +35,23 @@ echo "Starting upgrade process at $(date)..."
 # APT Debian/Ubuntu
 if has_cmd apt; then
   echo "Updating APT and its packages..."
-  sudo apt update
-  sudo apt full-upgrade -y
-  echo "APT and its packages updated successfully!"
+  step_failed=0
+  sudo apt update || step_failed=1
+  sudo apt full-upgrade -y || step_failed=1
+  if [ "$step_failed" -eq 0 ]; then
+    echo "APT and its packages updated successfully!"
+  else
+    mark_failed "APT update"
+  fi
   echo "Cleaning up APT cache..."
-  sudo apt autoremove -y
-  sudo apt clean
-  echo "APT cache cleaned successfully!"
+  step_failed=0
+  sudo apt autoremove -y || step_failed=1
+  sudo apt clean || step_failed=1
+  if [ "$step_failed" -eq 0 ]; then
+    echo "APT cache cleaned successfully!"
+  else
+    mark_failed "APT cache cleanup"
+  fi
 fi
 #########################################################################
 # Orca (standalone .deb from GitHub releases; no APT repository)
@@ -45,6 +61,7 @@ if has_cmd dpkg-query && [ "$(dpkg-query -W -f='${Status}' orca-ide 2>/dev/null)
   ORCA_LATEST=$(curl -fsSL https://api.github.com/repos/stablyai/orca/releases/latest | jq -r '.tag_name // empty | ltrimstr("v")')
   if [ -z "$ORCA_LATEST" ]; then
     echo "Could not resolve the latest Orca release; skipping."
+    mark_failed "Orca release check"
   elif ! dpkg --compare-versions "$ORCA_LATEST" gt "$ORCA_CURRENT"; then
     echo "Orca $ORCA_CURRENT is already up to date."
   else
@@ -59,6 +76,7 @@ if has_cmd dpkg-query && [ "$(dpkg-query -W -f='${Status}' orca-ide 2>/dev/null)
       echo "Orca updated from $ORCA_CURRENT to $ORCA_LATEST!"
     else
       echo "Orca update to $ORCA_LATEST failed; keeping $ORCA_CURRENT."
+      mark_failed "Orca update"
     fi
     rm -rf "$ORCA_TMP"
   fi
@@ -67,127 +85,212 @@ fi
 # Homebrew/Linuxbrew
 if has_cmd brew; then
   echo "Updating Homebrew and its packages..."
-  brew update
-  brew upgrade --greedy --yes
-  echo "Homebrew and its packages updated successfully!"
+  step_failed=0
+  brew update || step_failed=1
+  brew upgrade --greedy --yes || step_failed=1
+  if [ "$step_failed" -eq 0 ]; then
+    echo "Homebrew and its packages updated successfully!"
+  else
+    mark_failed "Homebrew update"
+  fi
   echo "Cleaning up Homebrew cache..."
-  brew cleanup --prune=all -s
-  brew autoremove
-  echo "Homebrew cache cleaned successfully!"
+  step_failed=0
+  brew cleanup --prune=all -s || step_failed=1
+  brew autoremove || step_failed=1
+  if [ "$step_failed" -eq 0 ]; then
+    echo "Homebrew cache cleaned successfully!"
+  else
+    mark_failed "Homebrew cache cleanup"
+  fi
 fi
 #########################################################################
 # Mise
 if has_cmd mise; then
   echo "Updating Mise packages..."
-  mise upgrade --yes
-  echo "Mise packages updated successfully!"
+  if mise upgrade --yes; then
+    echo "Mise packages updated successfully!"
+  else
+    mark_failed "Mise update"
+  fi
   echo "Cleaning up Mise cache..."
-  mise prune --yes
-  mise cache clear --yes
-  echo "Mise cache cleaned successfully!"
+  step_failed=0
+  mise prune --yes || step_failed=1
+  mise cache clear --yes || step_failed=1
+  if [ "$step_failed" -eq 0 ]; then
+    echo "Mise cache cleaned successfully!"
+  else
+    mark_failed "Mise cache cleanup"
+  fi
 fi
 #########################################################################
 # Node
 if has_cmd npm; then
   echo "Updating global npm modules..."
-  npm outdated -g --parseable --depth=0 | cut -d: -f4 | xargs -r npm install -g
-  echo "Global npm modules updated successfully!"
+  if npm outdated -g --parseable --depth=0 | cut -d: -f4 | xargs -r npm install -g; then
+    echo "Global npm modules updated successfully!"
+  else
+    mark_failed "npm global update"
+  fi
   echo "Cleaning up npm cache..."
-  npm cache clean --force
-  # npm cache clean leaves npx's package installs behind.
-  npm_cache="$(npm config get cache)"
-  [ -n "$npm_cache" ] && rm -rf "${npm_cache}/_npx"
-  echo "npm cache cleaned successfully!"
+  if npm cache clean --force; then
+    # npm cache clean leaves npx's package installs behind.
+    npm_cache="$(npm config get cache)"
+    if [ -n "$npm_cache" ]; then
+      rm -rf "${npm_cache}/_npx"
+    fi
+    echo "npm cache cleaned successfully!"
+  else
+    mark_failed "npm cache cleanup"
+  fi
 fi
 #########################################################################
 # PNPM
 if has_cmd pnpm; then
   echo "Updating global pnpm modules..."
-  pnpm -g update --latest --yes
-  echo "Global pnpm modules updated successfully!"
+  if pnpm -g update --latest --yes; then
+    echo "Global pnpm modules updated successfully!"
+  else
+    mark_failed "pnpm global update"
+  fi
   echo "Cleaning up pnpm cache..."
-  pnpm store prune
-  pnpm cache delete
-  echo "pnpm cache cleaned successfully!"
+  step_failed=0
+  pnpm store prune || step_failed=1
+  pnpm cache delete || step_failed=1
+  if [ "$step_failed" -eq 0 ]; then
+    echo "pnpm cache cleaned successfully!"
+  else
+    mark_failed "pnpm cache cleanup"
+  fi
 fi
 #########################################################################
 # Bun
 if has_cmd bun; then
   echo "Updating global bun modules..."
-  bun -g update --latest
-  echo "Global bun modules updated successfully!"
+  if bun -g update --latest; then
+    echo "Global bun modules updated successfully!"
+  else
+    mark_failed "bun global update"
+  fi
   echo "Cleaning up bun cache..."
-  bun -g pm cache rm
-  echo "bun cache cleaned successfully!"
+  if bun -g pm cache rm; then
+    echo "bun cache cleaned successfully!"
+  else
+    mark_failed "bun cache cleanup"
+  fi
 fi
 #########################################################################
 # UV
 if has_cmd uv; then
   echo "Updating UV packages..."
-  uv tool upgrade --all
-  echo "UV packages updated successfully!"
+  if uv tool upgrade --all; then
+    echo "UV packages updated successfully!"
+  else
+    mark_failed "UV update"
+  fi
   echo "Cleaning up uv cache..."
-  uv cache clean --force
-  echo "UV cache cleaned successfully!"
+  if uv cache clean --force; then
+    echo "UV cache cleaned successfully!"
+  else
+    mark_failed "UV cache cleanup"
+  fi
 fi
 #########################################################################
 # Pipx
 if has_cmd pipx; then
   echo "Updating Pipx packages..."
-  pipx upgrade-all
-  echo "Pipx packages updated successfully!"
+  if pipx upgrade-all; then
+    echo "Pipx packages updated successfully!"
+  else
+    mark_failed "Pipx update"
+  fi
   echo "Cleaning up Pipx cache..."
-  rm -rf ~/.cache/pipx
-  echo "Pipx cache cleaned successfully!"
+  if rm -rf ~/.cache/pipx; then
+    echo "Pipx cache cleaned successfully!"
+  else
+    mark_failed "Pipx cache cleanup"
+  fi
 fi
 #########################################################################
 # Pip
 if has_cmd pip; then
   echo "Updating Pip packages..."
-  pip install --upgrade pip
-  pip list --outdated --format=json | jq -r '.[].name' | xargs -r -n1 pip install -U
-  echo "Pip packages updated successfully!"
+  step_failed=0
+  pip install --upgrade pip || step_failed=1
+  if pip_outdated=$(pip list --outdated --format=json) &&
+    outdated_packages=$(printf '%s' "$pip_outdated" | jq -r '.[].name'); then
+    if [ -n "$outdated_packages" ]; then
+      printf '%s\n' "$outdated_packages" | xargs -r -n1 pip install -U || step_failed=1
+    fi
+  else
+    step_failed=1
+  fi
+  if [ "$step_failed" -eq 0 ]; then
+    echo "Pip packages updated successfully!"
+  else
+    mark_failed "Pip update"
+  fi
   echo "Cleaning up Pip cache..."
-  pip cache purge
-  echo "Pip cache cleaned successfully!"
+  if pip cache purge; then
+    echo "Pip cache cleaned successfully!"
+  else
+    mark_failed "Pip cache cleanup"
+  fi
 fi
 #########################################################################
 # RustUp
 if has_cmd rustup; then
   echo "Updating RustUp and its components..."
-  rustup update
-  echo "RustUp and its components updated successfully!"
+  if rustup update; then
+    echo "RustUp and its components updated successfully!"
+  else
+    mark_failed "RustUp update"
+  fi
 fi
 #########################################################################
 # Cargo
 if has_cmd cargo; then
   echo "Updating Cargo packages..."
-  cargo install-update -a
-  echo "Cargo packages updated successfully!"
+  if cargo install-update -a; then
+    echo "Cargo packages updated successfully!"
+  else
+    mark_failed "Cargo update"
+  fi
   echo "Cleaning up cargo cache..."
-  cargo cache -e
-  echo "Cargo cache cleaned successfully!"
+  if cargo cache -e; then
+    echo "Cargo cache cleaned successfully!"
+  else
+    mark_failed "Cargo cache cleanup"
+  fi
 fi
 #########################################################################
 # Pi
 if has_cmd pi; then
   echo "Updating Pi packages..."
   # Mise owns the Pi CLI; Pi only updates its extension packages here.
-  pi update --extensions
-  echo "Pi packages updated successfully!"
-  (
-    echo "Cleaning up Pi cache..."
-    cd ~/.pi/agent/npm || exit
+  if pi update --extensions; then
+    echo "Pi packages updated successfully!"
+  else
+    mark_failed "Pi update"
+  fi
+  echo "Cleaning up Pi cache..."
+  if (
+    cd ~/.pi/agent/npm || exit 1
     npm cache clean --force
+  ); then
     echo "Pi cache cleaned successfully!"
-  )
+  else
+    mark_failed "Pi cache cleanup"
+  fi
 fi
 #########################################################################
 # Hermes
 if has_cmd hermes; then
   echo "Updating Hermes agent..."
-  hermes update --yes
-  echo "Hermes agent updated successfully!"
+  if hermes update --yes; then
+    echo "Hermes agent updated successfully!"
+  else
+    mark_failed "Hermes update"
+  fi
 fi
 #########################################################################
 # Skills
@@ -203,61 +306,98 @@ elif has_cmd bunx; then
 fi
 if [ ${#SKILLS_CMD[@]} -ne 0 ]; then
   echo "Updating global skills..."
-  "${SKILLS_CMD[@]}" update -g
-  echo "Global skills updated successfully!"
+  if "${SKILLS_CMD[@]}" update -g; then
+    echo "Global skills updated successfully!"
+  else
+    mark_failed "Global skills update"
+  fi
 fi
 #########################################################################
 # Yazi
 if has_cmd ya; then
   echo "Updating Yazi packages..."
-  ya pkg upgrade --discard
-  echo "Yazi packages updated successfully!"
+  if ya pkg upgrade --discard; then
+    echo "Yazi packages updated successfully!"
+  else
+    mark_failed "Yazi update"
+  fi
 fi
 ####################################################################
 # Camoufox browser
 if has_cmd camoufox; then
   echo "Updating Camoufox browser..."
-  camoufox fetch
-  echo "Camoufox browser updated successfully!"
+  if camoufox fetch; then
+    echo "Camoufox browser updated successfully!"
+  else
+    mark_failed "Camoufox update"
+  fi
 fi
 ####################################################################
 # Package manifests
 if has_cmd sync-package-manifests; then
   echo "Exporting package inventory..."
-  sync-package-manifests
-  echo "Package inventory exported successfully!"
+  if sync-package-manifests; then
+    echo "Package inventory exported successfully!"
+  else
+    mark_failed "Package inventory export"
+  fi
 fi
 ####################################################################
 # Dotfiles
 if [ -d "$HOME/src/dotfiles/.git" ]; then
   echo "Updating dotfiles..."
-  git -C "$HOME/src/dotfiles" pull --ff-only --autostash
-  echo "Dotfiles updated successfully!"
+  if git -C "$HOME/src/dotfiles" pull --ff-only --autostash; then
+    echo "Dotfiles updated successfully!"
+  else
+    mark_failed "Dotfiles update"
+  fi
 fi
 ####################################################################
 # Local update script
 if [ -x "$HOME/.local/bin/local-upgrade-all" ]; then
   echo "Running local update script..."
-  "$HOME/.local/bin/local-upgrade-all"
-  echo "Local update script completed successfully!"
+  if "$HOME/.local/bin/local-upgrade-all"; then
+    echo "Local update script completed successfully!"
+  else
+    mark_failed "Local update script"
+  fi
 fi
 ####################################################################
 # Misc Cleanup
 if has_cmd docker; then
   echo "Cleaning up Docker system..."
-  docker system prune -af --volumes
-  echo "Docker system cleaned successfully!"
+  if docker system prune -af --volumes; then
+    echo "Docker system cleaned successfully!"
+  else
+    mark_failed "Docker system cleanup"
+  fi
 fi
 if has_cmd git; then
   echo "Running git garbage collection..."
-  find "$HOME" -type d -name ".git" -prune -exec sh -c 'cd "$(dirname "{}")" && git gc --auto' \; >/dev/null 2>&1
-  echo "Git garbage collection completed successfully!"
+  step_failed=0
+  while IFS= read -r -d '' gitdir; do
+    git -C "${gitdir%/.git}" gc --auto >/dev/null 2>&1 || step_failed=1
+  done < <(find "$HOME" -type d -name ".git" -prune -print0 2>/dev/null)
+  if [ "$step_failed" -eq 0 ]; then
+    echo "Git garbage collection completed successfully!"
+  else
+    mark_failed "Git garbage collection"
+  fi
 fi
 
 ####################################################################
 # Finished
 END_TIME=$(date +%s)
 ELAPSED_TIME=$((END_TIME - START_TIME))
+
+if [ ${#FAILED_STEPS[@]} -gt 0 ]; then
+  echo "Upgrade finished in $ELAPSED_TIME seconds with failed steps:" >&2
+  for step in "${FAILED_STEPS[@]}"; do
+    echo "  - $step" >&2
+  done
+  echo "Finished upgrade process at $(date)."
+  exit 1
+fi
 
 echo "All updates completed successfully in $ELAPSED_TIME seconds!"
 echo "Finished upgrade process at $(date)."

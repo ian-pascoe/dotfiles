@@ -31,7 +31,7 @@ fi
 
 ## Cargo
 if [ -f "$HOME/.cargo/env" ]; then
-  source "$HOME/.cargo/env"
+  . "$HOME/.cargo/env"
 fi
 
 ## Python Venv
@@ -47,7 +47,7 @@ if [ -f "$HOME/.venv/bin/activate" ]; then
 fi
 
 ## Mise
-if command -v mise &>/dev/null; then
+if command -v mise >/dev/null 2>&1; then
   eval "$(mise activate "$_shell_name")"
 fi
 
@@ -57,7 +57,7 @@ _shell_init_cache "tirith.$_shell_name" tirith init --shell "$_shell_name" &&
 
 ## Tailscale
 # One `tailscale status` per login (~40ms each), shared with egress-proxy.sh.
-if command -v tailscale &>/dev/null && command -v jq &>/dev/null; then
+if command -v tailscale >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
   _tailscale_status=$(tailscale status --json 2>/dev/null)
   TAILSCALE_DOMAIN=$(printf '%s' "$_tailscale_status" | jq -r '
     .Self.DNSName | sub("\\.$"; "") | split(".")[1:] | join(".")' 2>/dev/null)
@@ -68,12 +68,12 @@ fi
 
 ## Environment-Specific Env
 if [ -f "$HOME/.env" ]; then
-  source "$HOME/.env"
+  . "$HOME/.env"
 fi
 
 ## Egress Proxy (opt in via EGRESS_PROXY_HTTP in ~/.env)
 if [ -f "$HOME/.config/shell/egress-proxy.sh" ]; then
-  source "$HOME/.config/shell/egress-proxy.sh"
+  . "$HOME/.config/shell/egress-proxy.sh"
 fi
 unset _tailscale_status
 
@@ -89,11 +89,11 @@ if [ -n "${SSH_CONNECTION:-}" ] && [ "${TERM:-}" = "xterm-ghostty" ]; then
 fi
 
 ## Apply Base Path Order
-if [ -n "${BASH_VERSION:-}" ] && command -v _bash_apply_base_path_order &>/dev/null; then
+if [ -n "${BASH_VERSION:-}" ] && command -v _bash_apply_base_path_order >/dev/null 2>&1; then
   _bash_apply_base_path_order
 fi
 
-if [ -n "${ZSH_VERSION:-}" ] && command -v _zsh_apply_base_path_order &>/dev/null; then
+if [ -n "${ZSH_VERSION:-}" ] && command -v _zsh_apply_base_path_order >/dev/null 2>&1; then
   _zsh_apply_base_path_order
 fi
 

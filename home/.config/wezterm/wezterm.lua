@@ -40,11 +40,19 @@ local function ghostty_colors(path)
     return nil
   end
 
-  local ansi, brights = {}, {}
-  for i = 0, 7 do
-    ansi[i + 1] = palette[i]
-    brights[i + 1] = palette[i + 8]
+  local function complete_palette(offset)
+    local entries = {}
+    for i = 0, 7 do
+      local hex = palette[i + offset]
+      if not hex then
+        return nil
+      end
+      entries[i + 1] = hex
+    end
+    return entries
   end
+  local ansi = complete_palette(0)
+  local brights = complete_palette(8)
   local muted = palette[8] or foreground
   local inactive_tab = { bg_color = background, fg_color = muted }
 
@@ -56,8 +64,8 @@ local function ghostty_colors(path)
     cursor_fg = values["cursor-text"] or background,
     selection_bg = values["selection-background"],
     selection_fg = values["selection-foreground"],
-    ansi = #ansi == 8 and ansi or nil,
-    brights = #brights == 8 and brights or nil,
+    ansi = ansi,
+    brights = brights,
     split = muted,
     tab_bar = {
       background = background,
