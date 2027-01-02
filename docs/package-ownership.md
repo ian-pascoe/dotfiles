@@ -14,8 +14,8 @@ tools belong to Mise even though the backend is called `pipx`.
   `apt.txt`. Install it once with the official tarball script
   (`curl -fsSL https://github.com/zen-browser/updates-server/raw/refs/heads/main/install.sh | bash`),
   which puts it in `~/.tarball-installations/zen` with a `~/.local/bin/zen`
-  launcher; it updates itself. macOS uses the `zen` cask and Windows the
-  `zen-browser` Scoop app.
+  launcher; it updates itself. Windows uses the `zen-browser` Scoop app; macOS
+  does not declare a Zen cask in `Brewfile`.
 - `home/.config/scoop/scoopfile.json`: Windows apps, fonts, native libraries,
   toolchains and bootstrap tools.
 - `Brewfile`: macOS apps, native libraries, services and bootstrap tools.
@@ -27,18 +27,17 @@ still install runtime/library dependencies transitively; removing an explicit
 selection does not remove those dependencies. Matching names are not enough to
 replace system development libraries with a Mise executable.
 
-Most tools keep the existing `latest` policy, not identical version pins across
-machines. Global Zig is pinned to `0.15.2` for terminal-control's Ghostty source
-build on Linux. macOS uses upstream's architecture-specific
-`@kitlangton/terminal-control-darwin-*` npm binaries instead: Zig 0.15.2 cannot
-link against the arm64e-only system-library stubs in newer macOS SDKs.
-Upstream platform support still matters: `tmux` and `terminal-control` are
-restricted to Linux/macOS, and `btop` and `mold` to Linux.
+Most tools, including `zig`, keep the existing `latest` policy, not identical
+version pins across machines. Both Linux and macOS install `terminal-control`
+via upstream's architecture-specific `@kitlangton/terminal-control-*` npm
+binaries. Upstream platform support still matters: in
+`.config/mise/config.toml`, `terminal-control` is restricted to Linux/macOS and
+`btop` and `mold` to Linux. macOS's `Brewfile` also installs `btop` and `tmux`
+(`tmux` is not in `apt.txt` or `.config/mise/config.toml`).
 Windows persistent-session support for terminal-control is awaiting
 [upstream PR #16](https://github.com/anomalyco/terminal-control/pull/16)
 (unmerged when checked on 2026-09-09). Revisit that guard after a supported
-release. Native Windows/macOS installations have not been exercised by the
-Linux-hosted regression tests.
+release.
 
 ## Installing and pruning
 
@@ -157,15 +156,3 @@ write fails. `--dry-run` still collects and validates, but writes nothing.
 
 Promote entries into Mise deliberately rather than replacing cross-platform
 install configs with one host's inventory. The exporter never installs or prunes.
-
-## Checks
-
-Run from the source root; these use isolated fixtures, not real installs:
-
-```sh
-python3 tests/test-package-pruning.py
-python3 tests/test-package-pruning-windows.py
-python3 tests/test-package-ownership.py
-python3 tests/test-package-inventory.py
-python3 tests/test-minuet-pi-resolution.py
-```

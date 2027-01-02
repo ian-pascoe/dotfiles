@@ -52,15 +52,15 @@ mise bootstrap --yes # converge everything (tools, macOS defaults/launchd, dotfi
 
 ## What's inside
 
-| Area              | Tools                                                                                                  |
-| ----------------- | ------------------------------------------------------------------------------------------------------ |
-| Shells            | Zsh, Bash, PowerShell, [Starship](https://starship.rs/) prompt                                         |
-| Editor            | [Neovim](https://neovim.io/) ([LazyVim](https://www.lazyvim.org/)), [Zed](https://zed.dev/) (vim mode) |
-| Terminals         | Ghostty, WezTerm, Tern, Rex, Herdr                                                                     |
-| Window management | AeroSpace, JankyBorders, Karabiner-Elements, Hammerspoon (macOS); GlazeWM, YASB, AutoHotkey (Windows)  |
-| CLI tools         | bat, btop, fastfetch, k9s, lsd, yazi, spotify-player                                                   |
-| Coding agents     | [Pi](https://github.com/badlogic/pi-mono) config, extensions, and skills                               |
-| Themes            | 100+ coordinated themes with wallpapers, in light and dark variants                                    |
+| Area              | Tools                                                                                                 |
+| ----------------- | ----------------------------------------------------------------------------------------------------- |
+| Shells            | Zsh, Bash, PowerShell, [Starship](https://starship.rs/) prompt                                        |
+| Editor            | [Neovim](https://neovim.io/) ([LazyVim](https://www.lazyvim.org/))                                    |
+| Terminals         | Ghostty, WezTerm, Tern, Rex, Herdr                                                                    |
+| Window management | AeroSpace, JankyBorders, Karabiner-Elements, Hammerspoon (macOS); GlazeWM, YASB, AutoHotkey (Windows) |
+| CLI tools         | bat, btop, fastfetch, k9s, lsd, yazi, spotify-player                                                  |
+| Coding agents     | [Pi](https://github.com/badlogic/pi-mono) config, extensions, and skills                              |
+| Themes            | 100+ coordinated themes with wallpapers, in light and dark variants                                   |
 
 ## Layout
 
@@ -121,7 +121,7 @@ pnpm install        # also installs the pre-commit hook
 pnpm format         # vp fmt
 pnpm lint           # vp lint
 pnpm typecheck      # tsc, then each package's typecheck via vp run
-pnpm test           # vp test
+pnpm test           # vp test run
 vp check            # format + lint + type-aware checks in one pass
 ```
 
@@ -137,11 +137,11 @@ My own work in this repo is licensed under the [MIT License](LICENSE).
 
 Third-party content keeps its original license and is not covered by it:
 
-- Agent skills in `home/.agents/skills/` from other authors; their sources are
-  recorded in
-  [`home/.local/state/skills/.skill-lock.json`](home/.local/state/skills/.skill-lock.json).
+- Agent skills in `home/.agents/skills/` and `home/.gemini/config/skills/` from
+  other authors. Sources for `skills`-CLI-managed skills are recorded in
+  [`home/.local/state/skills/.skill-lock.json`](home/.local/state/skills/.skill-lock.json);
+  `ian-voice` is Ian's own skill, `ardia` and `cua-driver` carry `.ardia-skill`
+  manifests, and `rex` is an installed CLI stub.
 - Wallpapers, whether stored in `themes/*/backgrounds/` or listed in
   [`themes/wallpapers.toml`](themes/wallpapers.toml).
 - Color palettes ported from upstream themes, which belong to their authors.
-- Bible passages, which are public domain or CC0; see
-  [docs/licenses/bible-translations.md](docs/licenses/bible-translations.md).

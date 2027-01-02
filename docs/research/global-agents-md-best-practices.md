@@ -1,9 +1,11 @@
 # Global AGENTS.md / CLAUDE.md best practices
 
+> **Historical snapshot (2026-11-04):** this research was written when the repository used `chezmoi`. It has since migrated to `mise dot` and now deploys global agent instructions via `templates/agents/*-AGENTS.md.tera` in `.config/mise/conf.d/10-dotfiles.toml`.
+
 Scope: a user-level instruction file that every coding-agent session loads, regardless of repository.
 Method: primary sources only (vendor docs, the agents.md spec, pi's installed source and docs, arXiv papers). Every claim carries a source ID `[Sn]`; the full URL or local path is in the Sources section. Claims marked **(inference)** are my synthesis, not a source's statement.
 
-Status of this machine (checked, not changed): no global instruction file is deployed for any harness. `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.config/opencode/AGENTS.md` and `~/.pi/agent/AGENTS.md` are all absent. The chezmoi source has `dot_pi/agent/AGENTS.md` (0 bytes, untracked), so it would deploy to `~/.pi/agent/AGENTS.md` on apply [S23]. Per the repo's own rules, deployment needs user approval [S23].
+Status of this machine when researched (2026-11-04, checked, not changed): no global instruction file is deployed for any harness. `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.config/opencode/AGENTS.md` and `~/.pi/agent/AGENTS.md` are all absent. The chezmoi source then had `dot_pi/agent/AGENTS.md` (0 bytes, untracked), so it would have deployed to `~/.pi/agent/AGENTS.md` on apply [S23]. Per the repo's own rules, deployment needs user approval [S23].
 
 ---
 
@@ -153,7 +155,7 @@ Note on the interaction: a global line and a project line can conflict. Claude s
 5. **Codex project_doc section.** The Codex AGENTS.md guide links to `config-advanced#project-instructions-discovery` [S5], but the fetched config-advanced page did not contain a `project_doc_max_bytes` section (I could not confirm the anchor). The 32 KiB default is from the AGENTS.md guide [S5].
 6. **Primacy vs. recency.** IFScale finds earlier instructions are better followed [S20]. Claude says user-level rules load first and project rules later, so project rules appear "later in Claude's context" [S2]. These do not directly conflict, but where to put a global rule is not settled by any source.
 7. **IFScale generalization.** Keyword inclusion is not rule-following in coding. Its threshold numbers should not be applied to a global file without a local test (inference).
-8. **Pi global path vs. local state.** Pi reads `~/.pi/agent/AGENTS.md` by default [S11], and chezmoi manages `dot_pi/agent/AGENTS.md` as an empty file [S23]. Deploying an empty file is harmless, but it would also replace any hand-written file that exists on the target. Verify before apply.
+8. **Pi global path vs. local state.** Pi reads `~/.pi/agent/AGENTS.md` by default [S11], and at the time of writing chezmoi managed `dot_pi/agent/AGENTS.md` as an empty file [S23]. Deploying an empty file is harmless, but it would also replace any hand-written file that exists on the target. Verify before apply.
 9. **Enforcement.** Claude says CLAUDE.md is advisory [S2][S3]. Pi says it loads "regardless of project trust" [S13]. Neither source says a global file can override harness permissions. Rely on settings for hard limits.
 
 ---

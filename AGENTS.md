@@ -44,8 +44,11 @@
 - Theme variants live in `themes/` (with wallpapers listed in
   `themes/wallpapers.toml`): adding one or changing what a variant touches →
   `themes/docs/adding-a-variant.md`.
-- Installed skill changes are complete only when `home/.agents/skills/` and the
-  provenance lockfile at `home/.local/state/skills/.skill-lock.json` agree.
+- `skills`-CLI-managed skill changes are complete only when
+  `home/.agents/skills/` and the provenance lockfile at
+  `home/.local/state/skills/.skill-lock.json` agree. Local `ian-voice`,
+  `.ardia-skill` vendor skills (`ardia`, `cua-driver`), and the `rex` CLI stub
+  are not tracked in `.skill-lock.json`.
 - Global agent instructions live in `templates/agents/GLOBAL_AGENTS.md.tera`;
   `templates/agents/{opencode,gemini,pi}-AGENTS.md.tera` include it.
 

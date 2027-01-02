@@ -6,8 +6,8 @@ live in `docs/adr/`.
 
 ## Contexts
 
-- [Pi agent configuration](./home/.pi/agent/GLOSSARY.md): Pi settings,
-  extensions, and runtime behavior under `home/.pi/agent/`
+- **Pi agent configuration** (`home/.pi/agent/GLOSSARY.md`, not yet created):
+  Pi settings, extensions, and runtime behavior under `home/.pi/agent/`
 - [Theming](./themes/GLOSSARY.md): theme folders under `themes/`, the
   `set-theme` family of scripts in `home/.local/bin/`, and the per-app wiring to
   `~/.config/theme`
